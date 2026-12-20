@@ -18,19 +18,29 @@ nav,article{margin-top:14px}.row{padding:12px 0;border-top:1px solid #eee;overfl
 .row span{flex:1;min-width:100px}.warning{background:#ffebcf}#error{color:#953813}
 @media(max-width:750px){main{display:block}form{margin-bottom:18px}}
 @media print{form,button,header small{display:none}main{display:block}article{break-inside:avoid}.hero,.hero b{color:black}}
+#dates button{margin:6px 4px 0 0;background:#f6f5ef}
+#list article:first-child{border-left:5px solid #609576}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:750px){h1{font-size:32px}}
 </style>
 <header><strong>✳ StudyRescue</strong><small id="storage">Offline study planner</small></header>
-<h1>Make time for what matters.</h1>
-<main><form id="setup"><h2>Your syllabus</h2>
+<h1>Study around your workweek.</h1>
+<main><form id="setup"><h2>Certification plan</h2>
 <small>Start with the most important topic. Use one line per topic. Add | minutes or leave it out for 45 minutes.</small>
 <label>Topics and estimates<textarea id="raw" rows="6" required></textarea></label>
-<label>Exam date<input type="date" id="exam" required></label>
-<label>Study minutes per day<input id="daily" type="number" min="1" max="1440" required></label>
+<label>Exam or target date<input type="date" id="exam" required></label>
+<label>Mon–Fri · minutes per day<input id="daily" type="number" min="0" max="1440" required></label>
+<label>Sat–Sun · minutes per day<input id="weekend" type="number" min="0" max="1440" required></label>
+<small>Use 0 for days you want to keep free.</small>
+<label>Overtime, travel or days off<input type="date" id="away"></label>
+<button type="button" id="add">+ Block date</button>
+<div id="dates"></div>
 <p id="error" role="alert"></p><button class="primary">Update plan →</button>
 <nav><button type="button" id="clear">Start fresh</button><button type="button" id="print">Print / PDF</button></nav>
 </form><section id="output" aria-live="polite">
 <div class="hero"><div id="caption"></div><b id="summary"></b>
 <progress id="meter" aria-label="Study progress"></progress><div id="hint"></div></div>
 <nav><button id="skip"></button><button id="undo">Undo last session</button></nav>
-<div id="list"></div></section></main>
+<nav><button id="calendar">Download calendar (.ics)</button><small>All-day study entries</small></nav><div id="list"></div></section></main>
 <script src="plan.js"></script><script src="app.js"></script></html>
+

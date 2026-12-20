@@ -36,3 +36,9 @@ test('weekends only and no available hours',()=>{
  a.equal(schedule(s,'2027-01-01').days.length,2)
  a.deepEqual(schedule({...s,weekend:0},'2027-01-01').left,s.topics)
 })
+test('calendar escapes topic text and folds Unicode by bytes',()=>{
+ const ics=require('./plan').calendar([{day:'2027-01-01',blocks:[{name:'A,B;'+ '学'.repeat(60),minutes:35}]}],new Date())
+ a.ok(ics.includes('A\\,B\\;'))
+ a.ok(ics.includes('DTEND;VALUE=DATE:20270102'))
+ a.ok(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75))
+})

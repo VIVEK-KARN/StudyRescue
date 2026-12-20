@@ -43,3 +43,29 @@ function schedule({topics,exam,daily,weekend=daily,off=[],log,skip},today){
 if(typeof module!=='undefined')module.exports={schedule,offset,parse}
 
 
+function calendar(days,now){
+ const stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyRescue//Planner//EN']
+ for(const {day,blocks} of days){
+  const date=day.replaceAll('-','')
+  const minutes=blocks.reduce((sum,b)=>sum+b.minutes,0)
+  const description=blocks.map(b=>b.name+' ('+b.minutes+' min)').join('\n')
+    .replace(/([\\,;])/g,'\\$1').replace(/\r?\n/g,'\\n')
+  lines.push('BEGIN:VEVENT','UID:'+date+'@studyrescue.local','DTSTAMP:'+stamp,
+    'DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+offset(day,1).replaceAll('-',''),
+    'TRANSP:TRANSPARENT','SUMMARY:StudyRescue - '+minutes+' min','DESCRIPTION:'+description,'END:VEVENT')
+ }
+ lines.push('END:VCALENDAR')
+ const encoder=new TextEncoder()
+ return lines.map(line=>{
+  let out='',size=0
+  for(const char of line){
+   const bytes=encoder.encode(char).length
+   if(size+bytes>75){out+='\r\n ';size=1}
+   out+=char
+   size+=bytes
+  }
+  return out
+ }).join('\r\n')+'\r\n'
+}
+if(typeof module!=='undefined')module.exports.calendar=calendar
