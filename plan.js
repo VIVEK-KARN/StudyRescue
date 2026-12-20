@@ -14,7 +14,7 @@ function parse(raw){
 function offset(day,n){
   return new Date(Date.parse(day+'T00:00:00Z')+86400000*n).toISOString().slice(0,10)
 }
-function schedule({topics,exam,daily,log,skip},today){
+function schedule({topics,exam,daily,weekend=daily,off=[],log,skip},today){
   const days=[],left=[],total=topics.reduce((sum,t)=>sum+t.minutes,0)
   let done=0,day=today,room=0
   const used=log.filter(x=>x.day===today).reduce((s,x)=>s+x.minutes,0)
@@ -25,7 +25,9 @@ function schedule({topics,exam,daily,log,skip},today){
     while(remaining>0){
       if(!room){
         if(day>=exam){left.push({name:topic.name,minutes:remaining});break}
-        room=day===today?(skip===today?0:Math.max(0,daily-used)):daily
+        const weekday=new Date(day+'T00:00:00Z').getUTCDay()
+        const budget=weekday===0||weekday===6?weekend:daily
+        room=off.includes(day)||skip===day?0:Math.max(0,budget-(day===today?used:0))
         if(room)days.push({day,blocks:[]})
         day=offset(day,1)
         if(!room)continue
@@ -39,4 +41,5 @@ function schedule({topics,exam,daily,log,skip},today){
   return {days,left,total,done}
 }
 if(typeof module!=='undefined')module.exports={schedule,offset,parse}
+
 

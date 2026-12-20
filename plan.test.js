@@ -25,3 +25,14 @@ test('conserve minutes under changing budgets',()=>{
  a.equal(sum(p.days.flatMap(d=>d.blocks))+sum(p.left)+p.done,p.total)
  }
 })
+test('Friday overtime, Saturday shift and Sunday recovery',()=>{
+ const s={...base,exam:'2027-01-05',daily:30,weekend:90,off:['2027-01-02'],skip:'2027-01-01'}
+ const p=schedule(s,'2027-01-01')
+ a.deepEqual(p.days.map(d=>d.day),['2027-01-03','2027-01-04'])
+ a.equal(p.left[0].minutes,5)
+})
+test('weekends only and no available hours',()=>{
+ const s={...base,exam:'2027-01-05',daily:0,weekend:60}
+ a.equal(schedule(s,'2027-01-01').days.length,2)
+ a.deepEqual(schedule({...s,weekend:0},'2027-01-01').left,s.topics)
+})
