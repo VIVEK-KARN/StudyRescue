@@ -1,8 +1,8 @@
 # StudyRescue
 
-When a student loses a study day, rewriting an exam timetable wastes time and can hide an impossible workload. StudyRescue rebuilds the remaining schedule and reports exactly how much work will not fit.
+When a professional loses an evening to overtime, rewriting an exam timetable wastes time and can hide an impossible workload. StudyRescue rebuilds the remaining schedule and reports exactly how much work will not fit.
 
-Open index.html locally in Edge or Chrome. Enter one topic per line, optionally followed by | minutes. Put important topics first. Set an exam date and daily minutes. The exam day is reserved. The example is fictional.
+Open index.html locally in Edge or Chrome. Enter one topic per line, optionally followed by | minutes. Put important topics first. Set a target date and separate weekday and weekend budgets. The exam day is reserved. The example is fictional.
 
 Design goals
 - Keep completed work when availability changes.
@@ -18,3 +18,10 @@ Progress follows exact topic names. Updating a plan keeps matching progress. Sta
 ## Checks
 
 Run node --test with Node 24. For the browser check run node smoke.js followed by the quoted path to Edge or Chrome. The check uses a temporary profile. GitHub Actions runs the Node tests and packages the app.
+
+
+## Demo for working professionals
+
+The fictional cloud certification plan needs 420 minutes. Five 45-minute evenings and two 120-minute weekend sessions give 465 minutes. To demonstrate recovery, set both budgets to 60 minutes, block tomorrow using Block date and select Update plan. The gap is now 60 minutes. Complete the first 45-minute block and skip the rest of today. The gap grows to 75 minutes.
+
+Use zero minutes on weekdays for weekend-only study. Click a blocked date to remove it, then Update plan. Calendar export includes only remaining scheduled work as transparent all-day events. The file includes topic names. Import into a separate calendar and replace it when the plan changes to avoid stale entries. Use generic labels for confidential workplace topics.

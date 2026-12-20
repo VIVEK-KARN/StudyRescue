@@ -12,3 +12,12 @@ The workshop screenshot identifies Understand and Automate. Intermediate labels 
 8. Automate — The GitHub workflow tests pushes and pull requests before packaging. Remote execution pending.
 
 Codex used GPT-6 for requirements, implementation, tests and release preparation. Reasoning effort was not visible. No model comparison or effort settings are claimed. Keep the original chat and add real settings if available. Browser persistence across restarts, mobile layout and printing have not been tested.
+
+## Revision for working professionals
+
+The participant identified as a working professional. Certification study and overtime are illustrative scenarios selected by Codex. No interviews or workplace observations were conducted.
+
+- b31fcd5 adds separate budgets and unavailable dates. 9fcafaa implements the interface and calendar export.
+- Eight tests passed including zero availability, a weekend recovery case and UTF-8 calendar folding.
+- The first revised Edge test omitted the weekend and date inputs. After repairing the fixture, Edge confirmed the 60 to 75 minute shortfall change documented in README, undo and removal of a blocked date.
+- Import into external calendars remains unverified. No public release or remote workflow run yet.
