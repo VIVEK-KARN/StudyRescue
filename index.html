@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyRescue</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:26px 4%;background:#f6f5ef;color:#203a33;font:16px/1.5 system-ui}
+header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #d5ddd6}strong{font-size:23px;letter-spacing:-1px}
+h1{font:normal clamp(36px,5vw,58px) Georgia;letter-spacing:-2px;margin:32px 0 24px}
+main{display:grid;grid-template-columns: minmax(300px, 38%) 1fr;gap:24px;align-items:start}
+form,article,.hero{padding:22px;background:white;border-radius:20px;border:1px solid #dde1d9}
+h2,h3,p{margin:0 0 12px}small{color:#576d64}label{display:block;margin:16px 0;font-weight:600}
+input,textarea,button{font:inherit;color:inherit;border-radius:10px;padding:10px;border:1px solid #c9d2ca;background:white}
+input,textarea{display:block;width:100%;margin-top:6px;font-weight:400}textarea{resize:vertical}
+button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#deefaf;color:#173e34}
+.primary,.hero{background:#163f35;color:white}.primary{width:100%;padding:14px;font-size:16px}
+.hero b{color:#dcf897;font:normal 36px Georgia}progress{width:100%;accent-color:#bce56a;margin:12px 0}
+nav,article{margin-top:14px}.row{padding:12px 0;border-top:1px solid #eee;overflow-wrap:anywhere}
+.row span{flex:1;min-width:100px}.warning{background:#ffebcf}#error{color:#953813}
+@media(max-width:750px){main{display:block}form{margin-bottom:18px}}
+@media print{form,button,header small{display:none}main{display:block}article{break-inside:avoid}.hero,.hero b{color:black}}
+</style>
+<header><strong>✳ StudyRescue</strong><small id="storage">Offline study planner</small></header>
+<h1>Make time for what matters.</h1>
+<main><form id="setup"><h2>Your syllabus</h2>
+<small>Start with the most important topic. Use one line per topic. Add | minutes or leave it out for 45 minutes.</small>
+<label>Topics and estimates<textarea id="raw" rows="6" required></textarea></label>
+<label>Exam date<input type="date" id="exam" required></label>
+<label>Study minutes per day<input id="daily" type="number" min="1" max="1440" required></label>
+<p id="error" role="alert"></p><button class="primary">Update plan →</button>
+<nav><button type="button" id="clear">Start fresh</button><button type="button" id="print">Print / PDF</button></nav>
+</form><section id="output" aria-live="polite">
+<div class="hero"><div id="caption"></div><b id="summary"></b>
+<progress id="meter" aria-label="Study progress"></progress><div id="hint"></div></div>
+<nav><button id="skip"></button><button id="undo">Undo last session</button></nav>
+<div id="list"></div></section></main>
+<script src="plan.js"></script><script src="app.js"></script></html>
