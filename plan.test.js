@@ -42,3 +42,17 @@ test('calendar escapes topic text and folds Unicode by bytes',()=>{
  a.ok(ics.includes('DTEND;VALUE=DATE:20270102'))
  a.ok(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75))
 })
+const {recovery,prioritize}=require('./plan')
+test('minimum extra time rounds up and respects skipped days',()=>{
+ a.deepEqual(recovery(base,today),{daily:63,weekend:63})
+ a.deepEqual(recovery({...base,skip:today,weekend:0},today),{daily:125,weekend:0})
+ a.equal(recovery({...base,daily:0},today),null)
+ a.equal(recovery(base,base.exam),null)
+})
+test('preview shows the cost of prioritizing without changing the original',()=>{
+ const p=prioritize(base,'Logic',today)
+ a.equal(p.gain,5)
+ a.deepEqual(p.losses,[{name:'Math',minutes:5}])
+ a.equal(base.topics[0].name,'Math')
+ a.equal(prioritize({...base,daily:0},'Logic',today),null)
+})

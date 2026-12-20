@@ -69,3 +69,34 @@ function calendar(days,now){
  }).join('\r\n')+'\r\n'
 }
 if(typeof module!=='undefined')module.exports.calendar=calendar
+
+// Search for the smallest uniform increase on already active days.
+function recovery(state,now){
+ const original={daily:state.daily,weekend:state.weekend??state.daily}
+ function raised(extra){
+  const grow=n=>n?Math.min(1440,n+extra):0
+  return {daily:grow(original.daily),weekend:grow(original.weekend)}
+ }
+ const fits=n=>!schedule({...state,...raised(n)},now).left.length
+ if(fits(0)||!fits(1440))return null
+ let lo=1,hi=1440
+ while(lo<hi){
+  const mid=Math.floor((lo+hi)/2)
+  if(fits(mid))hi=mid
+  else lo=mid+1
+ }
+ return raised(lo)
+}
+function prioritize(state,name,now){
+ const topics=state.topics.slice()
+ const i=topics.findIndex(t=>t.name===name)
+ if(i<=0)return null
+ topics.unshift(...topics.splice(i,1))
+ const before=new Map(schedule(state,now).left.map(t=>[t.name,t.minutes]))
+ const after=schedule({...state,topics},now).left
+ const gain=(before.get(name)||0)-(after.find(t=>t.name===name)?.minutes||0)
+ if(gain<=0)return null
+ const losses=after.map(t=>({...t,minutes:t.minutes-(before.get(t.name)||0)})).filter(t=>t.minutes>0)
+ return {topics,gain,losses}
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{recovery,prioritize})
