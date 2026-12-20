@@ -56,3 +56,19 @@ test('preview shows the cost of prioritizing without changing the original',()=>
  a.equal(base.topics[0].name,'Math')
  a.equal(prioritize({...base,daily:0},'Logic',today),null)
 })
+const {availability}=require('./plan')
+test('capacity matches allocated work for irregular weeks and reduced hours',()=>{
+ for(let i=0;i<60;i++){
+  const s={...base,exam:offset(today,i),daily:i%4*15,weekend:i%3*25,
+   off:[offset(today,3),offset(today,3),offset(today,9)],skip:offset(today,i%5),
+   log:[{day:today,name:'Math',minutes:35}]}
+  const {balance}=availability(s,today)
+  const deficit=schedule(s,today).left.reduce((n,t)=>n+t.minutes,0)
+  a.equal(Math.max(0,-balance()),deficit)
+  const bonus=recovery(s,today)
+  if(bonus)a.equal(schedule({...s,...bonus},today).left.length,0)
+ }
+})
+test('a full week with one skipped weekday leaves the correct reserve',()=>{
+ a.equal(availability({...base,exam:offset(today,7),daily:30,weekend:90,skip:today},today).balance(),175)
+})

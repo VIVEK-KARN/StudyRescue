@@ -82,6 +82,32 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
 @media(max-width:850px){.columns{display:block}.hero{padding:28px}h1{max-width:82%}}
 @media(max-width:600px){body>header{padding:16px 0}strong{font-size:25px}body>header nav{width:100%;justify-content:start}body>header button{font-size:12px;padding:9px 10px}#edit{margin-left:auto}.hero{padding:24px 18px 88px}h1,#hint{max-width:100%}#caption{font-size:10px;letter-spacing:1px}article,.chart{padding:17px}.row span{flex-basis:60%}.row{justify-content:start}.row small{margin-left:auto}.columns{margin-top:20px}.hero nav{gap:10px}#focus{padding:11px 14px}.toolbar{gap:8px}}
 @media print{canvas{display:none}.columns{display:block}.hero,#hint,#caption,#duration{color:black;background:white}body>header nav{display:none}}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:19px 0;border-bottom:1px solid var(--line)}
+.metrics div{padding-left:clamp(12px,3vw,42px);border-left:1px solid #ded8cc}
+.metrics div:first-child{border:0;padding-left:8px}
+.metrics small{font-weight:600;font-size:12px;letter-spacing:.3px}
+.metrics b{display:block;font:26px Georgia;margin-top:4px}
+#margin{color:#146254}#margin.short{color:#ac462e}
+#bars{gap:3px}
+#bars button{flex:1;min-width:0;padding:7px 0;font-size:12px;color:#52616d;border:1px solid transparent;background:transparent}
+#bars button[aria-pressed=true]{background:#f7edda;border-color:#e7ce9f;color:#80511e}
+#bars button[aria-pressed=true] i{background:#b98540}
+#bars button:hover{background:#f2eee5}
+#dayDetail{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;overflow-wrap:anywhere}
+#dayDetail p{margin-top:5px;color:#52616d}
+#session{color:#fffaf0;background:radial-gradient(ellipse at top,#284964,#101f31 72%);border:1px solid #bb9863;box-shadow:0 25px 100px #08192466}
+#session::backdrop{background:#0918279c;backdrop-filter:blur(7px)}
+#session .eyebrow{color:#f8d595}
+#session small{color:#d8e1eb}
+#session button,#minutes{color:#172d40}
+#session .primary{background:#ffdda6;border:0;margin-top:16px}
+#session button:hover{background:#f1c380}
+#dial{border-radius:50%;padding:5px;margin:22px auto;width:min(222px,100%);background:conic-gradient(#f1cd8b var(--time,100%),#ffffff22 0);box-shadow:0 0 32px #ffd89818;transition:box-shadow .4s}
+#clock{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#142c43;font:clamp(38px,10vw,54px) Georgia;padding:0}
+#session form{padding:0}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr;gap:14px 0}.metrics div:nth-child(odd){border:none;padding-left:6px}.metrics b{font-size:22px}.metrics small{font-size:11px}#session{padding:20px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .18s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
+@media print{#bars button{display:block}#dayDetail{display:none}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
@@ -90,17 +116,22 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
 <div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
 </section>
-<div id="rescue"></div>
+<section class="metrics" aria-label="Plan overview">
+<div><small>Today’s plan</small><b id="load"></b></div>
+<div><small>Study remaining</small><b id="remaining"></b></div>
+<div><small id="marginLabel">Spare time</small><b id="margin"></b></div>
+<div><small>Until target</small><b id="until"></b></div>
+</section><div id="rescue"></div>
 <div class="columns"><section>
 <div class="toolbar flex"><h2>Study schedule</h2><nav><button id="skip"></button><button id="undo">Undo last session</button></nav></div>
 <div id="empty" hidden></div><div id="list"></div></section>
 <aside>
-<section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div></section>
+<section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div><div id="dayDetail" aria-live="polite"></div></section>
 <section class="chart"><div class="flex"><h3>Topic progress</h3><span class="eyebrow" id="percent"></span></div><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><div id="topics"></div></section>
 </aside></div></main>
 <footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
 <dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
-<div id="clock" role="timer"></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
+<div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
 <form id="record"><label>Minutes studied<input type="number" id="minutes" min="1" required></label>
 <small id="limit"></small><button class="primary">Save progress</button></form></dialog><dialog id="editor" aria-labelledby="title">
 <form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Example syllabus<select id="sample"><option value="">Choose an example</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
@@ -117,4 +148,5 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
 <nav><button type="button" id="clear">Start fresh</button></nav>
 
 </form></dialog><script src="plan.js"></script><script src="app.js"></script></body></html>
+
 

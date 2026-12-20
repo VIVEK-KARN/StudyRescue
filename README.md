@@ -45,3 +45,9 @@ The calculator searches for the smallest whole-minute increase shared by all act
 Start focus opens a countdown for the next block today. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
 
 Only saved progress persists. Closing the timer or refreshing the page discards unsaved timer time. Calendar downloads are snapshots.
+
+## Reading the dashboard
+
+Select a day in Next 7 days for its topic breakdown. Spare time is available study time before the target date minus all unfinished work. A shortfall means some work will not fit. Try skipping a busy day to compare the recovery options. Restore today to reverse the skip.
+
+[Preview the focus timer](docs/focus.png)

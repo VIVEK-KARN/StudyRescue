@@ -61,7 +61,20 @@ function editPlan(){
 }
 $('edit').onclick=editPlan
 $('cancel').onclick=()=>$('editor').close()
+let selectedDay
+function durationText(n){
+ return n<60?n+' min':Math.floor(n/60)+'h'+(n%60?' '+n%60+'m':'')
+}
 function drawWeek(p,now){
+ const {span,balance}=availability(state,now)
+ const margin=balance()
+ const todayBlocks=p.days.find(d=>d.day===now)?.blocks||[]
+ $('load').textContent=durationText(todayBlocks.reduce((s,b)=>s+b.minutes,0))
+ $('remaining').textContent=durationText(p.total-p.done)
+ $('marginLabel').textContent=margin<0?'Time shortfall':'Spare time'
+ $('margin').classList.toggle('short',margin<0)
+ $('margin').textContent=p.total?durationText(Math.abs(margin)):'—'
+ $('until').textContent=span+(span===1?' day':' days')
  const bars=$('bars')
  bars.replaceChildren()
  const week=Array.from({length:7},(_,i)=>{
@@ -71,12 +84,26 @@ function drawWeek(p,now){
  })
  const peak=Math.max(1,...week.map(d=>d.minutes))
  for(const [i,d] of week.entries()){
-  const col=add(bars,'div','')
+  const col=add(bars,'button','')
+  col.onclick=()=>{
+   selectedDay=d.day
+   for(const button of bars.children)button.setAttribute('aria-pressed',String(button===col))
+   const detail=$('dayDetail')
+   detail.replaceChildren()
+   const label=new Date(d.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})
+   add(detail,'b',label+' · '+durationText(d.minutes))
+   const totals=new Map()
+   for(const b of p.days.find(day=>day.day===d.day)?.blocks||[])totals.set(b.name,(totals.get(b.name)||0)+b.minutes)
+   for(const [name,n] of totals)add(detail,'p',name+' · '+durationText(n))
+   if(!totals.size)add(detail,'p',d.day===state.exam?'Target day':d.day>state.exam?'After your target date':state.off?.includes(d.day)||state.skip===d.day?'Kept free':'No remaining sessions')
+  }
   col.title=d.day+' · '+d.minutes+' minutes'
+  col.setAttribute('aria-label',col.title)
   add(col,'b',d.minutes)
   add(col,'i','').style.height=Math.max(3,82*d.minutes/peak)+'px'
   add(col,'span',i?new Date(d.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'}):'Today')
  }
+ bars.children[Math.max(0,week.findIndex(d=>d.day===selectedDay))].onclick()
 }
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
@@ -141,8 +168,10 @@ function render(){
  $('focus').onclick=active?()=>startSession(block,now):editPlan
  $('percent').textContent=(p.total?Math.round(100*p.done/p.total):0)+'% complete'
  $('topics').replaceChildren()
+ const topicLog=new Map()
+ for(const entry of state.log)topicLog.set(entry.name,(topicLog.get(entry.name)||0)+entry.minutes)
  for(const topic of state.topics){
-  const done=state.log.filter(x=>x.name===topic.name).reduce((sum,x)=>sum+x.minutes,0)
+  const done=topicLog.get(topic.name)||0
   const row=add($('topics'),'div','')
   add(row,'span',topic.name)
   add(row,'small',Math.min(done,topic.minutes)+' / '+topic.minutes+' min')
@@ -235,6 +264,7 @@ function startSession(block,day){
  $('limit').textContent='Log up to '+block.minutes+' minutes. Unfinished work stays in your plan.'
  function tick(){
   if(running)remaining=Math.max(0,end-Date.now())
+  $('dial').style.setProperty('--time',remaining/(block.minutes*600)+'%')
   const seconds=Math.ceil(remaining/1000)
   $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
   if(!remaining){
@@ -325,3 +355,4 @@ function drawLandscape(){
   ['#112638','#112638fd','#112638ef','#112638bd','#11263800','#11263800'])
 }
 new ResizeObserver(drawLandscape).observe($('scene'))
+
