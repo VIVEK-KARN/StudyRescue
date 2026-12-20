@@ -21,3 +21,11 @@ The participant identified as a working professional. Certification study and ov
 - Eight tests passed including zero availability, a weekend recovery case and UTF-8 calendar folding.
 - The first revised Edge test omitted the weekend and date inputs. After repairing the fixture, Edge confirmed the 60 to 75 minute shortfall change documented in README, undo and removal of a blocked date.
 - Import into external calendars remains unverified. No public release or remote workflow run yet.
+
+## Broader audience and recovery decisions
+
+A learner [asked how to prioritize a backlog](https://www.reddit.com/r/GetStudying/comments/1rx3f3n/im_behind_by_2_3_weeks_how_do_i_catch_up_on/). [Autelos](https://autelosapp.com/study-planner) describes missed-session shifting and [Shovel](https://courses.shovelapp.io/lessons/ways-to-plan/) covers planning and time allocation. These are qualitative signals. They do not establish market size, willingness to pay or uniqueness.
+
+Hypothesis for a pilot: when a plan overflows, learners can choose between increasing time and moving a topic up if the app shows the cost. Ask learners to recover a fictional missed day without guidance and explain what they traded away. Record completion, misunderstandings and whether they return after another missed day. No pilot has been run.
+
+Codex added budget search and displacement calculations in 40c2294. Ten Node tests passed. Edge exercised all five examples, previewing a priority change, increasing 60 to 70 minutes without saving until confirmed, applying the budget, skipping and restoring a day, and undoing progress.
