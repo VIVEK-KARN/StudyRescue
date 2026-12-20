@@ -43,20 +43,66 @@ form .primary{width:100%;margin:12px 0}#error{color:#923c14}
 footer{padding:26px 0}#empty{padding:18px 0}
 @media(max-width:740px){.grid,#list{grid-template-columns:1fr}.intro{margin:20px 0 14px}header{padding:14px 0}nav{gap:6px}button{padding:10px}article,.hero,.chart{padding:16px}#hint{max-width:79%}.row{gap:7px}.hero{min-height:184px}}
 @media print{button,dialog,footer,.hero svg,#rescue{display:none}.grid,#list{display:block}.hero,.hero small{color:black}article{break-inside:avoid}}
+:root{--ink:#172d40;--line:#e4dfd5;--gold:#9a6626}
+body{background:#f8f6f1;color:var(--ink);width:min(1180px,91%);font-family:"Segoe UI",sans-serif}
+strong,h1,h2,#clock{font-family:Georgia,serif;font-weight:400}
+strong{font-size:28px;letter-spacing:-1.3px}
+body>header{padding:24px 0;border:none}
+h2{font-size:27px}h3{font-weight:600;font-size:16px}
+button,input,select,textarea{border-color:#dad8cf;border-radius:9px}
+button{font-size:14px;background:#fffefa}
+.primary,.row button{background:var(--ink)}
+button:hover:enabled,.primary:hover:enabled,.row button:hover:enabled{background:#f3e3c4;color:#142639;border-color:#c7a367}
+.hero{padding:38px 44px;background:#132b41;border-radius:22px;box-shadow:0 12px 32px #162c4014}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#caption,.eyebrow{color:#f4d399;font-size:11px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:clamp(34px,4vw,54px);line-height:1.1;margin:14px 0;max-width:65%;overflow-wrap:anywhere}
+#hint{color:#f6f4ed;font-size:15px;margin:0 0 24px;max-width:58%}
+#focus{background:#f7d59b;color:#1a3041;padding:13px 20px;border:none;font-weight:700}
+#focus:hover:enabled{background:#ffebc5;transform:translateY(-2px)}
+.hero nav{justify-content:flex-start;gap:18px}
+#duration{color:#fff;font-weight:500}
+.columns{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:26px;margin-top:28px}
+#list{display:block}article,.chart{border:1px solid var(--line);background:#fffefa;box-shadow:0 3px 12px #42371904;margin-bottom:14px;border-radius:16px;padding:22px 24px}
+.toolbar{margin:0 0 16px}.toolbar button{font-size:13px;padding:8px 11px}
+.today{border-color:#d3b789}.today h3,.eyebrow{color:var(--gold)}
+.row{border-color:#ece8de;padding-top:14px;margin-top:14px}
+.row span{font-size:16px}.row button{font-size:13px;padding:9px 14px}
+.row button.session{background:transparent;color:var(--ink);border-color:#dbd6c9}
+small{color:#5b6874}
+#bars{margin-top:20px}#bars i{background:#d6dfe4;width:54%;border-radius:4px}
+#bars div:first-child i{background:#b98540}#bars div:first-child{color:#885620}
+#summary{font:25px Georgia;margin:14px 0 6px}
+progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background:#ede8dc}progress::-webkit-progress-value{background:#b67f38}
+#topics div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;overflow-wrap:anywhere}
+#topics small{white-space:nowrap}#topics{margin-top:12px}
+#session{padding:28px;text-align:center;overflow-wrap:anywhere}#clock{font-variant-numeric:tabular-nums;font-size:68px;padding:20px 0}
+#session nav{justify-content:center}#session label{margin:24px auto 12px}#minutes{max-width:140px;margin:10px auto;text-align:center}
+#session h2{margin-top:8px}#session .primary{margin-top:4px}
+@media(max-width:850px){.columns{display:block}.hero{padding:28px}h1{max-width:82%}}
+@media(max-width:600px){body>header{padding:16px 0}strong{font-size:25px}body>header nav{width:100%;justify-content:start}body>header button{font-size:12px;padding:9px 10px}#edit{margin-left:auto}.hero{padding:24px 18px 88px}h1,#hint{max-width:100%}#caption{font-size:10px;letter-spacing:1px}article,.chart{padding:17px}.row span{flex-basis:60%}.row{justify-content:start}.row small{margin-left:auto}.columns{margin-top:20px}.hero nav{gap:10px}#focus{padding:11px 14px}.toolbar{gap:8px}}
+@media print{canvas{display:none}.columns{display:block}.hero,#hint,#caption,#duration{color:black;background:white}body>header nav{display:none}}
 </style></head><body>
-<header><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#116553"/><path d="M7 20L15 27L29 10M7 11L15 18L21 11" fill="none" stroke="#c5ffcd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>StudyRescue</strong>
-<nav><button id="calendar">Export calendar</button><button id="print">Print / PDF</button></nav></header>
+<header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
+<nav><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
 <main id="output">
-<div class="intro flex"><div><div id="caption"></div><h1>Study dashboard</h1></div><button class="primary" id="edit">Edit study plan</button></div>
-<div class="grid"><section class="hero" aria-live="polite">
-<svg viewBox="0 0 520 155" aria-hidden="true"><circle cx="460" cy="83" r="32" fill="#ffe0a0"/><path fill="#307768" d="M170 155Q240 100 330 124T520 55V155Z"/><path fill="#549d7e" d="M290 155Q380 88 445 116T520 90V155Z"/><path fill="#93d5a1" d="M300 155Q360 162 520 113V155Z"/></svg>
-<small>Overall progress</small><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><p id="hint"></p></section>
-<section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div></section></div>
+<section class="hero" aria-live="polite"><canvas id="scene" aria-hidden="true"></canvas>
+<div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
+<nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
+</section>
 <div id="rescue"></div>
+<div class="columns"><section>
 <div class="toolbar flex"><h2>Study schedule</h2><nav><button id="skip"></button><button id="undo">Undo last session</button></nav></div>
-<div id="empty" hidden></div><div id="list"></div></main>
+<div id="empty" hidden></div><div id="list"></div></section>
+<aside>
+<section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div></section>
+<section class="chart"><div class="flex"><h3>Topic progress</h3><span class="eyebrow" id="percent"></span></div><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><div id="topics"></div></section>
+</aside></div></main>
 <footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
-<dialog id="editor" aria-labelledby="title">
+<dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
+<div id="clock" role="timer"></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
+<form id="record"><label>Minutes studied<input type="number" id="minutes" min="1" required></label>
+<small id="limit"></small><button class="primary">Save progress</button></form></dialog><dialog id="editor" aria-labelledby="title">
 <form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Example syllabus<select id="sample"><option value="">Choose an example</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
 <small>Start with the most important topic. Use one line per topic. Add | minutes or leave it out for 45 minutes.</small>
 <label>Topics and estimates<textarea id="raw" rows="6" required></textarea></label>
@@ -71,3 +117,4 @@ footer{padding:26px 0}#empty{padding:18px 0}
 <nav><button type="button" id="clear">Start fresh</button></nav>
 
 </form></dialog><script src="plan.js"></script><script src="app.js"></script></body></html>
+

@@ -39,3 +39,9 @@ With a 60-minute gap across six available days, Preview new hours fills in 70 mi
 
 The calculator searches for the smallest whole-minute increase shared by all active day types. It respects zero budgets, skipped days and blocked dates. It measures available time, not the probability of passing.
 
+
+## Focus sessions
+
+Start focus opens a countdown for the next block today. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
+
+Only saved progress persists. Closing the timer or refreshing the page discards unsaved timer time. Calendar downloads are snapshots.

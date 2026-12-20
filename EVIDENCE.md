@@ -37,3 +37,9 @@ Codex implemented a seven-day forecast of remaining scheduled minutes, an editab
 - Edge passed desktop and 320px and 390px frame checks for layout overflow, editor cancellation, chart presence, recovery, completion, undo and five examples.
 - [Desktop](docs/dashboard.png) and [390px frame](docs/mobile.png) show synthetic data. These checks do not cover physical phones.
 - Reproduce with node smoke.js followed by a quoted Edge path and optionally 390,844 for the narrow test.
+
+## Focus workflow
+
+A learner interrupted during a block needs credit for time already spent. The dashboard now shows the next topic, a focus countdown and per-topic totals. Codex implemented the timer and a locally drawn landscape, then inspected updated [desktop](docs/dashboard.png) and [mobile-width](docs/mobile.png) previews.
+
+Edge smoke checks passed on desktop and in 320px and 390px frames. They opened a 45-minute timer, paused, resumed, recorded 12 minutes, verified the progress meter and undid the entry. The tests did not wait for an entire countdown or use physical mobile devices.

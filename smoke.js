@@ -27,6 +27,15 @@ document.querySelector('#rescue button').click()
 if(+$('daily').value!==70||state.daily!==60)throw Error('preview')
 $('setup').requestSubmit()
 if($('rescue').children.length)throw Error('apply')
+$('focus').click()
+if(!$('session').open||$('clock').textContent!=='45:00')throw Error('timer')
+$('toggle').click()
+if($('toggle').textContent!=='Resume')throw Error('pause')
+$('toggle').click()
+$('minutes').value=12
+$('record').requestSubmit()
+if($('meter').value!==12||$('session').open)throw Error('partial')
+$('undo').click()
 document.getElementById('edit').click()
 $('daily').value=$('weekend').value=60
 $('setup').requestSubmit()
@@ -60,6 +69,7 @@ if(process.argv[3]){
 const out=require('node:child_process').execFileSync(process.argv[2],['--headless','--window-size='+(process.argv[3]||'1366,900'),'--disable-gpu','--no-first-run','--user-data-dir='+path.join(dir,'profile'),'--dump-dom',require('url').pathToFileURL(file).href],{timeout:20000,stdio:['ignore','pipe','ignore']})
 require('node:assert')(out.toString().includes('<title>PASS</title>'))
 console.log('PASS: budget, done, skip, undo')
+
 
 
 

@@ -134,6 +134,19 @@ function render(){
   link.click()
   setTimeout(()=>URL.revokeObjectURL(url),5000)
  }
+ const first=p.days[0],active=first?.day===now,block=first?.blocks[0]
+ $('next').textContent=block?.name||(!p.total?'Plan your first session':missing?'Review your schedule':'All topics complete')
+ $('duration').textContent=block?block.minutes+' min'+(active?' · Today':' · '+first.day):''
+ $('focus').textContent=active?'▶  Start focus':'Edit study plan'
+ $('focus').onclick=active?()=>startSession(block,now):editPlan
+ $('percent').textContent=(p.total?Math.round(100*p.done/p.total):0)+'% complete'
+ $('topics').replaceChildren()
+ for(const topic of state.topics){
+  const done=state.log.filter(x=>x.name===topic.name).reduce((sum,x)=>sum+x.minutes,0)
+  const row=add($('topics'),'div','')
+  add(row,'span',topic.name)
+  add(row,'small',Math.min(done,topic.minutes)+' / '+topic.minutes+' min')
+ }
  const rescue=$('rescue')
  rescue.replaceChildren()
  if(missing){
@@ -181,10 +194,15 @@ function render(){
    row.className='row'
    add(row,'span',b.name)
    add(row,'small',b.minutes+' min')
-   if(active)add(row,'button','Done ✓').onclick=()=>{
+   if(active){
+   add(row,'button','Done ✓').onclick=()=>{
     if(today()!==now)return render()
     state.log.push({...b,day:now})
     save()
+   }
+   const session=add(row,'button','Focus / log')
+   session.className='session'
+   session.onclick=()=>startSession(b,now)
    }
   }
   return box
@@ -203,3 +221,107 @@ setInterval(()=>{if(today()!==last){last=today();render()}},30000)
 
 
 
+
+function startSession(block,day){
+ if(today()!==day)return render()
+ const dialog=$('session'),field=$('minutes')
+ let remaining=block.minutes*60000,end=Date.now()+remaining,running=true
+ $('subject').textContent=block.name
+ $('toggle').disabled=false
+ $('toggle').textContent='Pause'
+ field.max=block.minutes
+ field.value=''
+ field.placeholder='1–'+block.minutes
+ $('limit').textContent='Log up to '+block.minutes+' minutes. Unfinished work stays in your plan.'
+ function tick(){
+  if(running)remaining=Math.max(0,end-Date.now())
+  const seconds=Math.ceil(remaining/1000)
+  $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
+  if(!remaining){
+   running=false
+   $('toggle').disabled=true
+   $('toggle').textContent='Time is up'
+   if(!field.value)field.value=block.minutes
+  }
+ }
+ tick()
+ const interval=setInterval(tick,250)
+ $('toggle').onclick=()=>{
+  if(running){
+   tick()
+   if(!remaining)return
+   running=false
+   const elapsed=block.minutes-Math.ceil(remaining/60000)
+   if(elapsed>0)field.value=elapsed
+  }else{
+   end=Date.now()+remaining
+   running=true
+   field.value=''
+  }
+  $('toggle').textContent=running?'Pause':'Resume'
+ }
+ dialog.onclose=()=>clearInterval(interval)
+ $('leave').onclick=()=>dialog.close()
+ $('record').onsubmit=e=>{
+  e.preventDefault()
+  state.log.push({name:block.name,minutes:Number(field.value),day})
+  clearInterval(interval)
+  dialog.close()
+  save()
+ }
+ dialog.showModal()
+}
+
+// Layered dusk landscape. Keep all decorative drawing local and deterministic.
+function drawLandscape(){
+ const canvas=$('scene'),ctx=canvas.getContext('2d')
+ const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(devicePixelRatio,2)
+ canvas.width=w*scale
+ canvas.height=h*scale
+ ctx.scale(scale,scale)
+ let seed=23
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const narrow=w<620,x=w*.79,y=h*(narrow?.79:.42)
+ function fill(gradient,colors){
+  colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
+  ctx.fillStyle=gradient
+  ctx.fillRect(0,0,w,h)
+ }
+ fill(ctx.createLinearGradient(0,0,0,y*1.4),['#162b48','#58627b','#d0977f','#ffd99a'])
+ fill(ctx.createRadialGradient(x,y,0,x,y,w*.34),['#ffd998cc','#ffd69800'])
+ for(let i=0;i<95;i++){
+  ctx.fillStyle='rgba(255,246,208,'+rand()*.75+')'
+  ctx.fillRect(rand()*w,rand()*y*.88,1.4,1.4)
+ }
+ const radius=Math.min(w*.052,h*.145)
+ ctx.fillStyle='#ffedbe'
+ ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()
+ ctx.strokeStyle='#ffefbf66'
+ ctx.beginPath();ctx.arc(x,y,radius*1.31,0,Math.PI*2);ctx.stroke()
+ const base=narrow?h*.86:h*.62
+ const height=narrow?70:h
+ for(const [j,color] of ['#a68179','#796779','#4b5269','#273d55','#122b41'].entries()){
+  ctx.fillStyle=color
+  ctx.beginPath();ctx.moveTo(0,h)
+  const points=[]
+  let noise=0
+  for(let i=0;i<=w;i+=2){
+   noise=noise*.93+(rand()-.5)*2.6
+   const u=i/w
+   const v=base+height*(j*.115-.82*Math.abs(u-.79)+.052*Math.sin(26*u+2*j)+.025*Math.cos(u*59+j)+.014*Math.cos(117*u+j))+noise
+   ctx.lineTo(i,v);points.push([i,v])
+  }
+  ctx.lineTo(w,h);ctx.fill()
+  if(j>=3)for(const [a,b] of points){
+   if(rand()<.48)continue
+   const size=(j===4?45:18)*(.2+rand())*(narrow?.48:1)
+   for(let k=0;k<4;k++){
+    const top=b-size+k*size*.17,r=size*(.05+k*.025)
+    ctx.beginPath();ctx.moveTo(a,top);ctx.lineTo(a-r,top+size*.55);ctx.lineTo(a+r,top+size*.55);ctx.fill()
+   }
+  }
+ }
+ fill(narrow?ctx.createLinearGradient(0,0,0,h):ctx.createLinearGradient(0,0,w,0),
+  ['#112638','#112638fd','#112638ef','#112638bd','#11263800','#11263800'])
+}
+new ResizeObserver(drawLandscape).observe($('scene'))
