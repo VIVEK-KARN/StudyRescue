@@ -3,9 +3,9 @@
 The workshop screenshot identifies Understand and Automate. Intermediate labels are provisional. This is a record of development, pending the official evidence format and the student's own experience.
 
 1. Understand — The student selected an adaptive syllabus planner. The working assumption is that missed sessions force manual replanning. Collect personal feedback before claiming validation.
-2. Define — ba780d9 documents priority order, capacity limits and privacy.
+2. Define — 0e4fb01 documents priority order, capacity limits and privacy.
 3. Design — Keep a dated log of completed minutes. Rebuild remaining blocks from today, reserving exam day. Use calendar dates to avoid daylight-saving drift.
-4. Implement — 06b7ca0 covers scheduling. 6821d44 adds the offline interface.
+4. Implement — 2cda4c6 covers scheduling. 375edd0 adds the offline interface.
 5. Test — Five Node tests passed including leap day, duplicates, missed days and budget conservation for 180 budgets.
 6. Verify — Edge headless passed. In the four-day example, changing 90 to 60 minutes left 120 unscheduled. Completing 45 minutes then skipping the remaining 15 increased the gap to 135. Restore and undo passed.
 7. Package — StudyRescue.zip contains index.html, plan.js, app.js and README.md.
@@ -17,7 +17,7 @@ Codex used GPT-6 for requirements, implementation, tests and release preparation
 
 The participant identified as a working professional. Certification study and overtime are illustrative scenarios selected by Codex. No interviews or workplace observations were conducted.
 
-- b31fcd5 adds separate budgets and unavailable dates. 9fcafaa implements the interface and calendar export.
+- 762f72b adds separate budgets and unavailable dates. 338cc76 implements the interface and calendar export.
 - Eight tests passed including zero availability, a weekend recovery case and UTF-8 calendar folding.
 - The first revised Edge test omitted the weekend and date inputs. After repairing the fixture, Edge confirmed the 60 to 75 minute shortfall change documented in README, undo and removal of a blocked date.
 - Import into external calendars remains unverified. No public release or remote workflow run yet.
@@ -28,7 +28,7 @@ A learner [asked how to prioritize a backlog](https://www.reddit.com/r/GetStudyi
 
 Hypothesis for a pilot: when a plan overflows, learners can choose between increasing time and moving a topic up if the app shows the cost. Ask learners to recover a fictional missed day without guidance and explain what they traded away. Record completion, misunderstandings and whether they return after another missed day. No pilot has been run.
 
-Codex added budget search and displacement calculations in 40c2294. Ten Node tests passed. Edge exercised all five examples, previewing a priority change, increasing 60 to 70 minutes without saving until confirmed, applying the budget, skipping and restoring a day, and undoing progress.
+Codex added budget search and displacement calculations in 62595c2. Ten Node tests passed. Edge exercised all five examples, previewing a priority change, increasing 60 to 70 minutes without saving until confirmed, applying the budget, skipping and restoring a day, and undoing progress.
 
 ## Dashboard verification
 
