@@ -2,12 +2,18 @@
 
 When a learner misses a session, rewriting an exam timetable wastes time and can hide an impossible workload. StudyRescue rebuilds the remaining schedule and reports exactly how much work will not fit.
 
-Open index.html locally in Edge or Chrome. Enter one topic per line, optionally followed by | minutes. Put important topics first. Set a target date and separate weekday and weekend budgets. The exam day is reserved. Choose a sample syllabus for school, university, competitive exams, certification or independent study. Estimates are fictional.
+Open index.html in Edge or Chrome and select **Edit study plan**. Enter one topic per line, optionally followed by | minutes. Put important topics first. Set a target date and separate weekday and weekend budgets. The exam day is reserved. Choose a sample syllabus for school, university, competitive exams, certification or independent study. Estimates are fictional.
 
 Design goals
 - Keep completed work when availability changes.
 - Show unscheduled minutes, even after the exam.
 - Keep the syllabus on the device. No accounts or network calls.
+
+## Dashboard
+
+![Example dashboard showing study progress and seven days of planned minutes](docs/dashboard.png)
+
+[View the narrow screen example](docs/mobile.png). The chart tracks remaining scheduled minutes. Completing a session reduces the scheduled minutes and increases overall progress.
 
 ## Using the planner
 
@@ -32,3 +38,4 @@ Use zero minutes on weekdays for weekend-only study. Click a blocked date to rem
 With a 60-minute gap across six available days, Preview new hours fills in 70 minutes instead of 60. Select Update plan to save. Alternatively choose Prioritize on an unfinished topic to see which other topics lose minutes. Use this order stages the new syllabus for review. The preview uses the last saved plan, so apply any other edits first.
 
 The calculator searches for the smallest whole-minute increase shared by all active day types. It respects zero budgets, skipped days and blocked dates. It measures available time, not the probability of passing.
+

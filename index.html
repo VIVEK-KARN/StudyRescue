@@ -1,35 +1,63 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StudyRescue</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyRescue · Study dashboard</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:26px 4%;background:#f6f5ef;color:#203a33;font:16px/1.5 system-ui}
-header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header{padding-bottom:20px;border-bottom:1px solid #d5ddd6}strong{font-size:23px;letter-spacing:-1px}
-h1{font:normal clamp(36px,5vw,58px) Georgia;letter-spacing:-2px;margin:32px 0 24px}
-main{display:grid;grid-template-columns: minmax(300px, 38%) 1fr;gap:24px;align-items:start}
-form,article,.hero{padding:22px;background:white;border-radius:20px;border:1px solid #dde1d9}
-h2,h3,p{margin:0 0 12px}small{color:#576d64}label{display:block;margin:16px 0;font-weight:600}
-input,textarea,button{font:inherit;color:inherit;border-radius:10px;padding:10px;border:1px solid #c9d2ca;background:white}
-input,textarea{display:block;width:100%;margin-top:6px;font-weight:400}textarea{resize:vertical}
-button{cursor:pointer;font-weight:600;font-size:14px}button:hover{background:#deefaf;color:#173e34}
-.primary,.hero{background:#163f35;color:white}.primary{width:100%;padding:14px;font-size:16px}
-.hero b{color:#dcf897;font:normal 36px Georgia}progress{width:100%;accent-color:#bce56a;margin:12px 0}
-nav,article{margin-top:14px}.row{padding:12px 0;border-top:1px solid #eee;overflow-wrap:anywhere}
-.row span{flex:1;min-width:100px}.warning{background:#ffebcf}#error{color:#953813}
-@media(max-width:750px){main{display:block}form{margin-bottom:18px}}
-@media print{form,button,header small{display:none}main{display:block}article{break-inside:avoid}.hero,.hero b{color:black}}
-#dates button{margin:6px 4px 0 0;background:#f6f5ef}
-#list article:first-child{border-left:5px solid #609576}
-button:disabled{opacity:.55;cursor:default}
-@media(max-width:750px){h1{font-size:32px}}
-select{display:block;padding:10px;margin-top:6px;width:100%;font:inherit;border-radius:10px;color:inherit;background:white;border:1px solid #c9d2ca}
-#rescue article{background:#ecf5d9}
-#rescue button{margin:4px 0;overflow-wrap:anywhere;max-width:100%}
-@media print{#rescue{display:none}}
-</style>
-<header><strong>✳ StudyRescue</strong><small id="storage">Offline study planner</small></header>
-<h1>Get your study plan back on track.</h1>
-<main><form id="setup"><h2>Study plan</h2><label>Example syllabus<select id="sample"><option value="">Choose an example</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1120px,92%);color:#172f36;background:#f4f7f6;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header,nav,.row,.flex{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #dce5e1}
+strong{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.8px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,39px);letter-spacing:-1.5px;line-height:1.25}h2{font-size:21px;letter-spacing:-.55px}h3{font-size:17px}
+small{color:#51696c;font-size:14px}
+input,textarea,select,button{font:inherit;color:inherit;padding:10px 14px;border:1px solid #cedbd7;background:white;border-radius:10px;max-width:100%}
+button{cursor:pointer;font-size:14px;font-weight:600;transition:background .15s,transform .15s}
+button:hover:enabled{background:#def4e9;border-color:#6bb89f}button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #248dca;outline-offset:2px}
+.primary,.row button{background:#126653;color:white;border-color:transparent}
+.primary:hover:enabled,.row button:hover{background:#084839}
+.intro{margin:30px 0 20px}#caption{font-size:13px;letter-spacing:.7px;font-weight:650;color:#45665f;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+article,.hero,.chart{background:white;border-radius:18px;border:1px solid #dce6e2;min-width:0;padding:22px;box-shadow:0 3px 7px #163a3105}
+.hero{position:relative;overflow:hidden;background:#103f40;color:white;border:0;padding:26px;isolation:isolate}
+.hero svg{position:absolute;right:0;bottom:0;width:100%;z-index:-1}
+.hero small{color:#b1e6d5}#summary{font-size:clamp(21px,3vw,30px);font-weight:600;letter-spacing:-.7px;margin:6px 0}
+#hint{max-width:76%;font-size:14px;margin-top:12px}
+progress{appearance:none;width:72%;height:8px;border:none;border-radius:6px;background:#48706f}
+progress::-webkit-progress-bar{background:#48706f;border-radius:6px}progress::-webkit-progress-value{background:#b5f5b0;border-radius:6px}
+#bars{display:flex;gap:6px;margin-top:12px;align-items:end}
+#bars div{flex:1;text-align:center;min-width:0;font-size:12px;color:#50656a}
+#bars i{display:block;background:#a5d9c5;margin:4px auto;width:68%;border-radius:5px 5px 2px 2px}
+#bars div:first-child i{background:#107660}#bars div:first-child{color:#075344;font-weight:700}
+.toolbar{margin:26px 0 14px}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article{overflow-wrap:anywhere}article.today,.warning{grid-column:1/-1}
+.today{border-color:#8bcab7}.today h3{color:#106351}
+.row{padding-top:12px;margin-top:12px;border-top:1px solid #e4ede8}.row span{flex:1;min-width:86px;font-weight:500}
+.warning,#rescue article{background:#fff5e0;border-color:#edd6a8}
+#rescue article{margin-top:16px}#rescue p{margin:10px 0}#rescue button,#dates button{margin:4px 6px 4px 0;overflow-wrap:anywhere}
+dialog{width:min(540px,96%);border:none;border-radius:20px;padding:0;color:inherit;max-height:92dvh}
+dialog::backdrop{background:#0e292e85}form{padding:0 22px 20px}form header{background:white;position:sticky;top:0}
+label{display:block;margin:12px 0;font-weight:600}input,textarea,select{width:100%;display:block;margin-top:4px;font-weight:400}textarea{resize:vertical}
+form .primary{width:100%;margin:12px 0}#error{color:#923c14}
+footer{padding:26px 0}#empty{padding:18px 0}
+@media(max-width:740px){.grid,#list{grid-template-columns:1fr}.intro{margin:20px 0 14px}header{padding:14px 0}nav{gap:6px}button{padding:10px}article,.hero,.chart{padding:16px}#hint{max-width:79%}.row{gap:7px}.hero{min-height:184px}}
+@media print{button,dialog,footer,.hero svg,#rescue{display:none}.grid,#list{display:block}.hero,.hero small{color:black}article{break-inside:avoid}}
+</style></head><body>
+<header><strong><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#116553"/><path d="M7 20L15 27L29 10M7 11L15 18L21 11" fill="none" stroke="#c5ffcd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>StudyRescue</strong>
+<nav><button id="calendar">Export calendar</button><button id="print">Print / PDF</button></nav></header>
+<main id="output">
+<div class="intro flex"><div><div id="caption"></div><h1>Study dashboard</h1></div><button class="primary" id="edit">Edit study plan</button></div>
+<div class="grid"><section class="hero" aria-live="polite">
+<svg viewBox="0 0 520 155" aria-hidden="true"><circle cx="460" cy="83" r="32" fill="#ffe0a0"/><path fill="#307768" d="M170 155Q240 100 330 124T520 55V155Z"/><path fill="#549d7e" d="M290 155Q380 88 445 116T520 90V155Z"/><path fill="#93d5a1" d="M300 155Q360 162 520 113V155Z"/></svg>
+<small>Overall progress</small><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><p id="hint"></p></section>
+<section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div></section></div>
+<div id="rescue"></div>
+<div class="toolbar flex"><h2>Study schedule</h2><nav><button id="skip"></button><button id="undo">Undo last session</button></nav></div>
+<div id="empty" hidden></div><div id="list"></div></main>
+<footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
+<dialog id="editor" aria-labelledby="title">
+<form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Example syllabus<select id="sample"><option value="">Choose an example</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
 <small>Start with the most important topic. Use one line per topic. Add | minutes or leave it out for 45 minutes.</small>
 <label>Topics and estimates<textarea id="raw" rows="6" required></textarea></label>
 <label>Exam or target date<input type="date" id="exam" required></label>
@@ -40,12 +68,6 @@ select{display:block;padding:10px;margin-top:6px;width:100%;font:inherit;border-
 <button type="button" id="add">+ Block date</button>
 <div id="dates"></div>
 <p id="error" role="alert"></p><button class="primary">Update plan →</button>
-<nav><button type="button" id="clear">Start fresh</button><button type="button" id="print">Print / PDF</button></nav>
-</form><section id="output" aria-live="polite">
-<div class="hero"><div id="caption"></div><b id="summary"></b>
-<progress id="meter" aria-label="Study progress"></progress><div id="hint"></div></div>
-<nav><button id="skip"></button><button id="undo">Undo last session</button></nav>
-<nav><button id="calendar">Download calendar (.ics)</button><small>All-day study entries</small></nav><div id="rescue"></div><div id="list"></div></section></main>
-<script src="plan.js"></script><script src="app.js"></script></html>
+<nav><button type="button" id="clear">Start fresh</button></nav>
 
-
+</form></dialog><script src="plan.js"></script><script src="app.js"></script></body></html>

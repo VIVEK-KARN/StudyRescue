@@ -29,3 +29,11 @@ A learner [asked how to prioritize a backlog](https://www.reddit.com/r/GetStudyi
 Hypothesis for a pilot: when a plan overflows, learners can choose between increasing time and moving a topic up if the app shows the cost. Ask learners to recover a fictional missed day without guidance and explain what they traded away. Record completion, misunderstandings and whether they return after another missed day. No pilot has been run.
 
 Codex added budget search and displacement calculations in 40c2294. Ten Node tests passed. Edge exercised all five examples, previewing a priority change, increasing 60 to 70 minutes without saving until confirmed, applying the budget, skipping and restoring a day, and undoing progress.
+
+## Dashboard verification
+
+Codex implemented a seven-day forecast of remaining scheduled minutes, an editable modal with cancel, and a separate view of today's tasks. The first narrow screenshot used a cropped desktop window. The browser test now embeds a fixed-width frame for accurate layout checks.
+
+- Edge passed desktop and 320px and 390px frame checks for layout overflow, editor cancellation, chart presence, recovery, completion, undo and five examples.
+- [Desktop](docs/dashboard.png) and [390px frame](docs/mobile.png) show synthetic data. These checks do not cover physical phones.
+- Reproduce with node smoke.js followed by a quoted Edge path and optionally 390,844 for the narrow test.

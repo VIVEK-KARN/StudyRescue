@@ -52,6 +52,32 @@ function fill(){
  $('exam').value=state.exam
  $('daily').value=state.daily
 }
+function editPlan(){
+ fill()
+ $('away').value=''
+ $('error').textContent=''
+ $('editor').showModal()
+ $('editor').scrollTop=0
+}
+$('edit').onclick=editPlan
+$('cancel').onclick=()=>$('editor').close()
+function drawWeek(p,now){
+ const bars=$('bars')
+ bars.replaceChildren()
+ const week=Array.from({length:7},(_,i)=>{
+  const day=offset(now,i)
+  const blocks=p.days.find(d=>d.day===day)?.blocks||[]
+  return {day,minutes:blocks.reduce((n,b)=>n+b.minutes,0)}
+ })
+ const peak=Math.max(1,...week.map(d=>d.minutes))
+ for(const [i,d] of week.entries()){
+  const col=add(bars,'div','')
+  col.title=d.day+' · '+d.minutes+' minutes'
+  add(col,'b',d.minutes)
+  add(col,'i','').style.height=Math.max(3,82*d.minutes/peak)+'px'
+  add(col,'span',i?new Date(d.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'}):'Today')
+ }
+}
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
  render()
@@ -67,6 +93,7 @@ $('setup').onsubmit=e=>{
    log:state.log.filter(x=>names.has(x.name)),demo:false}
   $('error').textContent=''
   fill();save()
+  $("editor").close()
   if(innerWidth<751)$('output').scrollIntoView()
  }catch(err){$('error').textContent=err.message}
 }
@@ -86,6 +113,9 @@ function add(parent,tag,text){
 }
 function render(){
  const now=today(),p=schedule(state,now)
+ drawWeek(p,now)
+ $('empty').hidden=!!p.total
+ $('empty').textContent='Open Edit study plan to add topics or try an example.'
  const missing=p.left.reduce((s,b)=>s+b.minutes,0)
  $('caption').textContent=(state.demo?'EXAMPLE PLAN':'YOUR PLAN')+' · Target '+state.exam
  $('summary').textContent=p.done+' / '+p.total+' min studied'
@@ -113,7 +143,8 @@ function render(){
   if(budget){
    add(box,'p','To fit all topics, try '+budget.daily+' min per weekday and '+budget.weekend+' min per weekend day. Blocked dates stay free.')
    add(box,'button','Preview new hours').onclick=()=>{
-    $('daily').value=budget.daily
+    editPlan()
+    $("daily").value=budget.daily
     $('weekend').value=budget.weekend
     $('daily').focus()
     $('error').textContent='Select Update plan to apply these hours.'
@@ -130,6 +161,7 @@ function render(){
      add(preview,'p',topic.name+' gains '+change.gain+' min. Time taken from '+change.losses.map(t=>t.name+' ('+t.minutes+' min)').join(', ')+'.')
      add(preview,'button','Use this order').onclick=()=>{
       if($('raw').value!==state.topics.map(t=>t.name+' | '+t.minutes).join('\n')&&!confirm('Replace the topic draft with this order?'))return
+      editPlan()
       $('raw').value=change.topics.map(t=>t.name+' | '+t.minutes).join('\n')
       $('raw').focus()
       $('error').textContent='Select Update plan to apply this order.'
@@ -142,6 +174,7 @@ function render(){
  list.replaceChildren()
  function card(title,blocks,active=false){
   const box=add(list,'article','')
+  if(active)box.className='today'
   add(box,'h3',title)
   for(const b of blocks){
    const row=add(box,'div','')
@@ -167,5 +200,6 @@ fill()
 render()
 let last=today()
 setInterval(()=>{if(today()!==last){last=today();render()}},30000)
+
 
 
