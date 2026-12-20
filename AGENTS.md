@@ -1,0 +1,1 @@
+Keep the planner deterministic and independent of the browser. Use local calendar days. Test that every estimated minute is completed, scheduled or explicitly unallocated. Run node --test before packaging. Never commit real student data.
