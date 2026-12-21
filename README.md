@@ -71,3 +71,9 @@ Set the target three days from today, both daily budgets to 60 minutes and no bl
 Choose Customize layout. Drag the grip or use the arrow buttons to reorder overview cards and charts within their groups. The grip also accepts keyboard arrows. Swap columns changes which group appears first. Reset layout restores the original order. Done hides the controls. This browser stores the layout separately from study progress.
 
 Move the pointer over the scene to shift the background. Pause motion stops the decorative movement. The app also respects system reduced-motion preferences.
+
+## Reminders
+
+Open Reminders and choose a local start time. Download the ICS file and import it into a separate calendar. Each scheduled day has one timed event containing the remaining topics and a display alarm at the start. Some calendars ignore imported alarms. Check the first event and enable calendar notifications. StudyRescue itself does not send background pushes, track attendance or sync calendar changes. Replace old events after rescheduling. The all-day export remains available without alerts.
+
+Log actual work with Done or Save progress in the same browser. The planner recalculates automatically from the saved minutes.

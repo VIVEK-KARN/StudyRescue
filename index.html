@@ -261,9 +261,29 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
  @keyframes haloTurn{to{transform:rotate(360deg)}}
  @keyframes breathe{from{opacity:.3}to{opacity:1;box-shadow:0 0 30px #eab77c40}}
 }
+#alerts p,#alerts h3{margin-top:14px}
+#alerts li{margin-bottom:8px}
+#alarmNotice{font-size:14px;color:#674198}
+#topics .topicTrack{display:block;grid-column:1/-1;height:6px;border-radius:8px;overflow:hidden;background:#eae7f3;position:relative}
+#topics .topicTrack b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6550bc,#bc80d8)}
+#topics .complete .topicTrack b{background:#168575}
+#topics .topicLine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:14px 0 4px}
+#topics .complete small{color:#176c57}
+#list article,#topics .topicLine{--delay:0ms}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .reveal{animation:unfold .54s var(--delay) cubic-bezier(.2,.75,.22,1) backwards}
+ body:not(.still) #list .today.reveal .row{animation:unfold .45s var(--delay) ease-out backwards}
+ body:not(.still) #topics .reveal .topicTrack b{transform-origin:left;animation:growTopic .82s var(--delay) cubic-bezier(.2,.8,.2,1) backwards}
+ body:not(.still) .topicTrack::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffffa8,transparent 70%);animation:glint 4s var(--delay) infinite}
+ body:not(.still) #list .today h3::before{content:"";display:inline-block;width:8px;height:8px;background:#8261cb;margin:0 11px 2px 3px;border-radius:50%;animation:pulseStudy 2.8s infinite}
+ body:not(.still) .topicLine:hover{background:#a585e610;border-radius:8px}
+ @keyframes pulseStudy{0%,100%{box-shadow:0 0 0 0 #9874e65e}65%{box-shadow:0 0 0 8px #9874e600}}
+ @keyframes unfold{from{opacity:.25;transform:translateY(12px)}}
+ @keyframes growTopic{from{transform:scaleX(0)}}
+}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
-<nav><button id="help">How to use</button><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
+<nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
 <main id="output" class="arrive">
 <section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
@@ -292,6 +312,20 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <section class="chart"><div class="flex"><h3>Topic progress</h3><span class="eyebrow" id="percent"></span></div><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><div id="topics"></div></section>
 </aside></div></main>
 <div id="reward" hidden role="status"></div><footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
+<dialog id="alerts" aria-labelledby="alertsTitle">
+<form id="exportForm">
+<header><h2 id="alertsTitle">Study reminders</h2><button id="closeAlerts" type="button">Close</button></header>
+<p>Choose a time for each scheduled study day. Your calendar app delivers the alerts, even when StudyRescue is closed.</p>
+<label>Daily start time (local)<input id="alarmTime" type="time" required value="19:00"></label>
+<p id="alarmNotice" role="status"></p>
+<button class="primary">Download reminders (.ics)</button>
+<button type="button" id="allDay">Export all-day plan without alarms</button>
+<h3>Finish setup in your calendar</h3>
+<ol><li>Import the file into a separate study calendar. It includes your topic names.</li>
+<li>Check the first event for a notification at the start time. Add one if missing and allow calendar notifications.</li>
+<li>After changing your plan, replace the old entries with a new export. They do not sync automatically.</li></ol>
+<a href="https://support.google.com/calendar/answer/37118?hl=en" target="_blank" rel="noopener">Google Calendar import instructions ↗</a>
+</form></dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">How to use</h2><button id="dismiss">Close</button></header>
 <h3>1. Make your plan</h3>
@@ -311,7 +345,7 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <h3>4. Recover a missed day</h3>
 <p>Choose <b>Skip rest of today</b>. If time runs short, preview new hours or move an important topic up. Select <b>Update plan</b> to apply your changes. Use <b>Restore today</b> to undo a skip.</p>
 <h3>Where is my plan saved?</h3>
-<p>This browser keeps one active plan. Export the calendar or print a copy before replacing it.</p>
+<p>This browser keeps one active plan. Use Reminders to export the calendar or print a copy before replacing it.</p>
 </dialog>
 <dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>

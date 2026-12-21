@@ -24,6 +24,9 @@ function checkWidth(){
 }
 checkWidth()
 if($('bars').children.length!==7)throw Error('chart')
+$('calendar').click()
+if(!$('alerts').open||!$('alarmNotice').textContent.includes('scheduled')||$('alerts').scrollWidth>$('alerts').clientWidth)throw Error('reminders')
+$('closeAlerts').click()
 $('arrange').click()
 checkWidth()
 const snapshot=JSON.stringify(state)
@@ -68,6 +71,7 @@ $('toggle').click()
 $('minutes').value=12
 $('record').requestSubmit()
 if($('meter').value!==12||$('session').open)throw Error('partial')
+if(parseFloat(document.querySelector('.topicTrack b').style.width)!==20)throw Error('topic percentage')
 $('undo').click()
 document.getElementById('edit').click()
 $('daily').value=$('weekend').value=60

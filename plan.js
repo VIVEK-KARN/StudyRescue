@@ -46,7 +46,8 @@ function schedule({topics,exam,daily,weekend=daily,off=[],log,skip},today){
 if(typeof module!=='undefined')module.exports={schedule,offset,parse}
 
 
-function calendar(days,now){
+function calendar(days,now,time=''){
+ if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Choose a valid start time.')
  const stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyRescue//Planner//EN']
  for(const {day,blocks} of days){
@@ -54,9 +55,16 @@ function calendar(days,now){
   const minutes=blocks.reduce((sum,b)=>sum+b.minutes,0)
   const description=blocks.map(b=>b.name+' ('+b.minutes+' min)').join('\n')
     .replace(/([\\,;])/g,'\\$1').replace(/\r?\n/g,'\\n')
-  lines.push('BEGIN:VEVENT','UID:'+date+'@studyrescue.local','DTSTAMP:'+stamp,
-    'DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+offset(day,1).replaceAll('-',''),
-    'TRANSP:TRANSPARENT','SUMMARY:StudyRescue - '+minutes+' min','DESCRIPTION:'+description,'END:VEVENT')
+  lines.push('BEGIN:VEVENT','UID:'+date+'@studyrescue.local','DTSTAMP:'+stamp)
+  if(time){
+   lines.push('DTSTART:'+date+'T'+time.replace(':','')+'00','DURATION:PT'+minutes+'M')
+  }else{
+   lines.push('DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+offset(day,1).replaceAll('-',''))
+  }
+  lines.push('TRANSP:TRANSPARENT','SUMMARY:StudyRescue - '+minutes+' min','DESCRIPTION:'+description)
+  if(time)lines.push('URL:https://vivek-karn.github.io/StudyRescue/','BEGIN:VALARM',
+   'ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:Time to study with StudyRescue','END:VALARM')
+  lines.push('END:VEVENT')
  }
  lines.push('END:VCALENDAR')
  const encoder=new TextEncoder()

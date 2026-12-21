@@ -72,3 +72,14 @@ test('capacity matches allocated work for irregular weeks and reduced hours',()=
 test('a full week with one skipped weekday leaves the correct reserve',()=>{
  a.equal(availability({...base,exam:offset(today,7),daily:30,weekend:90,skip:today},today).balance(),175)
 })
+test('calendar reminders cover only scheduled days and preserve all-day mode',()=>{
+ const {calendar}=require('./plan')
+ const days=schedule(base,today).days
+ const timed=calendar(days,new Date(),'19:30')
+ a.equal(timed.match(/BEGIN:VALARM/g).length,days.length)
+ a.ok(timed.includes('DTSTART:20280228T193000'))
+ a.ok(timed.includes('DURATION:PT60M'))
+ a.ok(timed.includes('TRIGGER:PT0S'))
+ a.ok(!calendar(days,new Date()).includes('VALARM'))
+ a.throws(()=>calendar(days,new Date(),'24:99'))
+})

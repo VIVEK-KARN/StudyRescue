@@ -155,7 +155,14 @@ function add(parent,tag,text){
  parent.append(el)
  return el
 }
+const revealItems=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.classList.add('reveal')
+  revealItems.unobserve(entry.target)
+ }
+})
 function render(){
+ revealItems.disconnect()
  const now=today(),p=schedule(state,now)
  drawWeek(p,now)
  $('empty').hidden=!!p.total
@@ -171,11 +178,27 @@ function render(){
  $('skip').disabled=!p.total||now>=state.exam||state.off?.includes(now)
   $('calendar').disabled=!p.days.length
  $('calendar').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([calendar(p.days,new Date())],{type:'text/calendar'}))
+  const field=$('alarmTime')
+  const notice=$('alarmNotice')
+  const update=()=>{
+   const past=field.value&&new Date(p.days[0].day+'T'+field.value)<=new Date()
+   notice.textContent=p.days.length+' scheduled day(s). '+(past?'Today’s time has passed. Choose a later time for an alert today.':'One event per day, with an alert at the start.')
+  }
+  field.oninput=update
+  update()
+  $('closeAlerts').onclick=()=>$('alerts').close()
+  $('exportForm').onsubmit=e=>{e.preventDefault();download(field.value)}
+  $('allDay').onclick=()=>download('')
+  $('alerts').showModal()
+  $('alerts').scrollTop=0
+ }
+ function download(time){
+  const url=URL.createObjectURL(new Blob([calendar(p.days,new Date(),time)],{type:'text/calendar'}))
   const link=document.createElement('a')
   link.href=url
-  link.download='StudyRescue.ics'
+  link.download=time?'StudyRescue-reminders.ics':'StudyRescue.ics'
   link.click()
+  $('alarmNotice').textContent='Next, import the downloaded file into your calendar. No reminders are active until you do.'
   setTimeout(()=>URL.revokeObjectURL(url),5000)
  }
  const first=p.days[0],active=first?.day===now,block=first?.blocks[0]
@@ -191,7 +214,14 @@ function render(){
   const done=topicLog.get(topic.name)||0
   const row=add($('topics'),'div','')
   add(row,'span',topic.name)
-  add(row,'small',Math.min(done,topic.minutes)+' / '+topic.minutes+' min')
+  row.className='topicLine'+(done>=topic.minutes?' complete':'')
+  row.style.setProperty('--delay',Math.min(6,row.parentNode.childElementCount-1)*65+'ms')
+  add(row,'small',(done>=topic.minutes?'✓ ':'')+Math.min(done,topic.minutes)+' / '+topic.minutes+' min')
+  const track=add(row,'span','')
+  track.className='topicTrack'
+  track.setAttribute('aria-hidden','true')
+  add(track,'b','').style.width=Math.min(100,100*done/topic.minutes)+'%'
+  revealItems.observe(row)
  }
  const rescue=$('rescue')
  rescue.replaceChildren()
@@ -235,10 +265,13 @@ function render(){
  function card(title,blocks,active=false){
   const box=add(list,'article','')
   if(active)box.className='today'
+  box.style.setProperty('--delay',Math.min(4,list.childElementCount-1)*65+'ms')
+  revealItems.observe(box)
   add(box,'h3',title)
   for(const b of blocks){
    const row=add(box,'div','')
    row.className='row'
+   row.style.setProperty('--delay',Math.min(5,box.childElementCount)*75+'ms')
    add(row,'span',b.name)
    add(row,'small',b.minutes+' min')
    if(active){
