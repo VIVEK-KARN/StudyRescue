@@ -56,9 +56,16 @@ if(state.off.length||schedule(state,today()).left.length)throw Error('restore da
 for(let i=1;i<=5;i++){
 document.getElementById('edit').click()
  $('sample').selectedIndex=i
- $('sample').onchange()
+ $('sample').dispatchEvent(new Event('change'))
+ if($('sample').selectedIndex!==i)throw Error('selection reset')
  $('setup').requestSubmit()
  if(state.topics.length!==6||state.topics[0].name!==examples[i][0])throw Error('sample')
+ $('edit').click()
+ if($('sample').selectedIndex!==i)throw Error('selection lost on reopen')
+ $('raw').value+=' extra'
+ $('raw').dispatchEvent(new Event('input'))
+ if($('sample').selectedIndex!==0)throw Error('custom label')
+ $('cancel').click()
 }
 checkWidth()
 document.title='PASS';parent.postMessage('PASS','*')

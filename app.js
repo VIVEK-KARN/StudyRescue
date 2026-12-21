@@ -19,8 +19,15 @@ state.topics=parse(sampleText(3))
 $('sample').onchange=()=>{
  const i=$('sample').selectedIndex
  if(i)$('raw').value=sampleText(i)
- $('sample').selectedIndex=0
 }
+function syncExample(){
+ const text=$('raw').value
+ const match=examples.findIndex((_,i)=>i>0&&sampleText(i)===text)
+ $('sample').options[0].textContent=text.trim()?'Custom syllabus':'Choose an example'
+ $('sample').options[0].disabled=true
+ $('sample').selectedIndex=Math.max(0,match)
+}
+$('raw').oninput=syncExample
 function warn(){$('storage').textContent='Storage unavailable · print to keep a copy'}
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{warn()}
 let blocked=[]
@@ -49,6 +56,7 @@ function fill(){
  showDates()
  $('weekend').value=state.weekend??state.daily
  $('raw').value=state.topics.map(t=>t.name+' | '+t.minutes).join('\n')
+ syncExample()
  $('exam').value=state.exam
  $('daily').value=state.daily
 }
@@ -205,6 +213,7 @@ function render(){
       if($('raw').value!==state.topics.map(t=>t.name+' | '+t.minutes).join('\n')&&!confirm('Replace the topic draft with this order?'))return
       editPlan()
       $('raw').value=change.topics.map(t=>t.name+' | '+t.minutes).join('\n')
+      syncExample()
       $('raw').focus()
       $('error').textContent='Select Update plan to apply this order.'
      }
