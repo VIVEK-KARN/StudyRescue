@@ -415,3 +415,4 @@ $('useSQL').onclick=()=>{
  showDates()
  $('error').textContent='Editing a copy of the original example. Update plan replaces your saved plan. Cancel keeps it.'
 }
+setTimeout(()=>$('output').classList.remove('arrive'),1200)

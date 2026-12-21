@@ -120,10 +120,28 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
 #breakdown p{border-bottom:1px solid #ded8cc;padding:6px 0;font-size:14px}
 #guide .primary{margin-top:12px}
 @media(max-width:600px){#guide{padding:0 14px 16px}body>header nav{gap:5px}body>header button{padding:8px}#edit{margin-left:0}}
+/* One arrival sequence. The planner stays usable throughout. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 79% 42%,#ffcf7888,transparent 31%);opacity:0;animation:dawn 3.6s ease-in-out}
+ #scene{animation:panorama 3.8s cubic-bezier(.22,.64,.34,1);transform-origin:79% 42%}
+ .hero h1,.hero nav,.metrics,.columns{animation:rise .65s cubic-bezier(.2,.78,.25,1) backwards}
+ .hero nav{animation-delay:.08s}.metrics{animation-delay:.14s}.columns{animation-delay:.21s}
+ .arrive #bars i{animation:grow .65s .35s ease-out backwards;transform-origin:bottom}
+ #focus{position:relative;overflow:hidden}
+ #focus::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#fff8 50%,transparent 68%);transform:translateX(-100%);animation:glint 1.1s 1.1s ease-in-out}
+ #bars button{transition:background .2s,transform .2s}
+ #bars button:hover{transform:translateY(-3px)}
+ @keyframes dawn{45%{opacity:.75}}
+ @keyframes panorama{from{transform:scale(1.045)}}
+ @keyframes rise{from{opacity:.45;transform:translateY(9px)}}
+ @keyframes grow{from{transform:scaleY(.08)}}
+ @keyframes glint{to{transform:translateX(100%)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
-<main id="output">
+<main id="output" class="arrive">
 <section class="hero" aria-live="polite"><canvas id="scene" aria-hidden="true"></canvas>
 <div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
