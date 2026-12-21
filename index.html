@@ -138,19 +138,66 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
  @keyframes glint{to{transform:translateX(100%)}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#switchScene{position:absolute;right:18px;bottom:16px;border:1px solid #ffffff57;background:#12152a99;color:white;border-radius:24px;font-size:12px;backdrop-filter:blur(8px);padding:8px 14px}
+#switchScene:hover{background:#252344;color:white}
+body.orbit{--ink:#201d40;--gold:#5e48ac;--line:#e4e0f1;background:radial-gradient(ellipse at 83% 0,#eae5ff,transparent 530px),#f7f7fc}
+.orbit strong{font:700 25px "Segoe UI",sans-serif;letter-spacing:-1.3px}
+.orbit strong circle:first-child{fill:#382d75}
+.orbit strong path{fill:#eedbff}
+.orbit h1{font:600 clamp(32px,4.1vw,60px)/1.09 "Segoe UI",sans-serif;letter-spacing:-.05em;max-width:55%;text-wrap:balance}
+.orbit h2{font:600 25px "Segoe UI",sans-serif;letter-spacing:-.9px}
+.orbit .hero{padding:42px 44px;border-radius:26px;box-shadow:0 10px 30px #24204b20}
+.orbit #caption{color:#e7dcff;letter-spacing:1.55px}
+.orbit #focus{background:#fce0ad;border-radius:30px;box-shadow:0 4px 22px #ffcb8529}
+.orbit .chart,.orbit article:not(.warning){background:#fff;box-shadow:0 6px 18px #30255e06}
+.orbit .today{border-color:#cec6ec}
+.orbit .metrics{gap:12px;border:0;padding-bottom:0}
+.orbit .metrics div{position:relative;border:1px solid #e7e3f2;border-radius:17px;background:white;padding:15px 12px 15px 66px;min-width:0}
+.orbit .metrics div::before{content:"";position:absolute;left:14px;top:50%;translate:0 -50%;width:40px;height:40px;background:#eeeaff;border-radius:14px}
+.orbit .metrics div:nth-child(2)::before{background:#ffeae3}
+.orbit .metrics div:nth-child(3)::before{background:#ddf6ef}
+.orbit .metrics div:nth-child(4)::before{background:#e6f0ff}
+.metrics svg{display:none}
+.orbit .metrics svg{display:block;position:absolute;left:23px;top:50%;translate:0 -50%;color:#51439f}
+.orbit .metrics div:nth-child(2) svg{color:#af5137}
+.orbit .metrics div:nth-child(3) svg{color:#16765f}
+.orbit .metrics div:nth-child(4) svg{color:#2759a8}
+.orbit .metrics b,.orbit #summary{font:600 23px "Segoe UI",sans-serif;letter-spacing:-.7px}
+.orbit .row{border-color:#eceaf4}
+.orbit .today{counter-reset:block}
+.orbit .today .row::before{counter-increment:block;content:counter(block,decimal-leading-zero);color:#5c489b;background:#f2effe;border-radius:9px;padding:7px;font:600 12px monospace}
+.orbit .primary,.orbit .row button:not(.session){background:#433486;border:0;color:white}
+.orbit .primary:hover,.orbit .row button:not(.session):hover{background:#5946a9}
+.orbit #bars button[aria-pressed=true]{background:#f2eeff;border-color:#dcd3ff;color:#513798}
+.orbit #bars button[aria-pressed=true] i{background:linear-gradient(#a08bee,#5840ac)}
+.orbit #bars i{background:#ded9f5;border-radius:9px 9px 3px 3px}
+.orbit progress::-webkit-progress-value{background:#755dc7}
+.orbit #session{background:radial-gradient(ellipse at top,#393467,#101129 80%)}
+.orbit #session .primary{background:#ffdda6;color:#172d40}
+.orbit #rescue article,.orbit .warning{background:#fff5e4}
+@media(max-width:930px){.orbit .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.orbit .hero{padding:24px 20px 136px}.orbit h1,.orbit #hint{max-width:100%}.orbit .metrics div{padding:12px}.orbit .metrics svg,.orbit .metrics div::before{display:none}#switchScene{right:auto;left:16px;bottom:14px}.orbit .metrics b{font-size:20px}.orbit .today .row::before{display:none}body>header nav{flex-wrap:wrap}}
+@media print{.orbit .hero{padding:12px}.orbit h1{max-width:100%}.orbit #caption{color:black}}
+@media(max-width:600px){
+ body>header nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ body>header button{min-height:38px}
+ #edit{grid-area:1/2;width:100%}
+}
+@media(min-width:601px) and (max-width:700px){.orbit .hero{padding-bottom:185px}}
+@media(min-width:701px) and (max-width:850px){.orbit .hero{padding:32px 26px}.orbit h1{max-width:53%}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
 <main id="output" class="arrive">
 <section class="hero" aria-live="polite"><canvas id="scene" aria-hidden="true"></canvas>
-<div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
+<button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
 </section>
 <section class="metrics" aria-label="Plan overview">
-<div><small>Today’s plan</small><b id="load"></b></div>
-<div><small>Study remaining</small><b id="remaining"></b></div>
-<div><small id="marginLabel">Spare time</small><b id="margin"></b></div>
-<div><small>Until target</small><b id="until"></b></div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><small>Today’s plan</small><b id="load"></b></div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4"/></svg><small>Study remaining</small><b id="remaining"></b></div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l5 5L21 4 M11 20h10"/></svg><small id="marginLabel">Spare time</small><b id="margin"></b></div>
+<div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h3"/></svg><small>Until target</small><b id="until"></b></div>
 </section><div id="rescue"></div>
 <div class="columns"><section>
 <div class="toolbar flex"><h2>Study schedule</h2><nav><button id="skip"></button><button id="undo">Undo last session</button></nav></div>

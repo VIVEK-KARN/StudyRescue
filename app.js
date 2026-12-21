@@ -320,6 +320,85 @@ function startSession(block,day){
 }
 
 // Layered dusk landscape. Keep all decorative drawing local and deterministic.
+let orbit=true
+try{orbit=localStorage.getItem('study-scene')!=='sunrise'}catch{}
+function setScene(){
+ document.body.classList.toggle('orbit',orbit)
+ $('switchScene').textContent=orbit?'☼  Sunrise':'✦  Orbit'
+ $('switchScene').title=orbit?'Switch to the sunrise landscape':'Switch to the orbit illustration'
+ drawLandscape()
+}
+$('switchScene').onclick=()=>{
+ orbit=!orbit
+ try{localStorage.setItem('study-scene',orbit?'orbit':'sunrise')}catch{}
+ setScene()
+}
+function drawOrbit(ctx,w,h,rand){
+ const mobile=innerWidth<=700
+ const r=Math.min(w*.118,h*.36),x=w*(mobile?.69:.765),y=mobile?h-r*1.42:h*.49
+ const tau=Math.PI*2
+ function circle(x,y,r,c){
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()
+ }
+ function glow(x,y,r,c){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,c);g.addColorStop(1,'transparent')
+  circle(x,y,r,g)
+ }
+ ctx.fillStyle='#11132e';ctx.fillRect(0,0,w,h)
+ glow(x-r,y-r,5*r,'#553da0')
+ glow(x+r*1.6,y+r,4*r,'#1e6c98')
+ glow(x-r*.8,y+r,2.7*r,'#be6080')
+ for(let i=0;i<Math.floor(w*h/420);i++){
+  const a=rand()*w,b=rand()*h
+  circle(a,b,.22+rand()*.85,'rgba(255,250,237,'+(.13+rand()*.76)+')')
+ }
+ for(const [u,v] of [[-1.48,-.83],[1.34,.65],[-2.42,.36],[.97,-1.23]]){
+  const a=x+u*r,b=y+v*r
+  glow(a,b,12,'#fff1c7af')
+  ctx.fillStyle='#fff5d9'
+  ctx.beginPath()
+  for(let i=0;i<8;i++){
+   const d=i%2?1.45:7
+   ctx.lineTo(a+Math.cos(i*tau/8)*d,b+Math.sin(i*tau/8)*d)
+  }
+  ctx.fill()
+ }
+ ctx.save();ctx.translate(x,y);ctx.rotate(-.31);ctx.scale(r,r)
+ function ring(size,ratio,front,c,width){
+  ctx.beginPath();ctx.ellipse(0,0,size,size*ratio,0,front?0:Math.PI,front?Math.PI:tau)
+  ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke()
+ }
+ const rings=Array.from({length:102},(_,i)=>[1.18+i*.008,i>72&&i<80?'#27234b55':'rgba(255,229,196,'+(.14+rand()*.68)+')'])
+ function belt(front){
+  for(const [s,c] of rings)ring(s,.205,front,c,.006)
+  for(const size of [2.15,2.36,3.34])ring(size,.29,front,'#efdeff66',.006)
+ }
+ belt(false)
+ const g=ctx.createLinearGradient(0,-1,0,1)
+ ;['#fff4c7','#ffc18e','#f39088','#af72ad','#7458a0','#29295e'].forEach((c,i)=>g.addColorStop(i/5,c))
+ circle(0,0,1,g)
+ ctx.save();ctx.clip()
+ for(let i=0;i<210;i++){
+  const b=rand()*2-1
+  ctx.strokeStyle=rand()>.5?'#ffefd924':'#3a24571e'
+  ctx.lineWidth=.002+rand()*.024
+  ctx.beginPath();ctx.moveTo(-1,b);ctx.quadraticCurveTo(0,b+.18+rand()*.05,1,b);ctx.stroke()
+ }
+ const shade=ctx.createRadialGradient(-.62,-.68,.14,-.62,-.68,1.85)
+ shade.addColorStop(0,'#fff7df44');shade.addColorStop(.52,'#14133311');shade.addColorStop(1,'#100f38da')
+ circle(0,0,1,shade);ctx.restore()
+ belt(true)
+ for(const [a,b,d] of [[-1.84,-.45,.1],[1.79,.85,.175],[2.28,-.18,.045]]){
+  const moon=ctx.createRadialGradient(a-d*.45,b-d*.64,.01,a,b,d)
+  moon.addColorStop(0,'#fff2be');moon.addColorStop(.55,'#dc9abd');moon.addColorStop(1,'#473e7f')
+  circle(a,b,d,moon)
+ }
+ ctx.restore()
+ const veil=mobile?ctx.createLinearGradient(0,0,0,h):ctx.createLinearGradient(0,0,w,0)
+ veil.addColorStop(0,'#10122bfa');veil.addColorStop(mobile?.5:.28,'#141534e6');veil.addColorStop(mobile?.74:.62,'#14153400')
+ ctx.fillStyle=veil;ctx.fillRect(0,0,w,h)
+}
 function drawLandscape(){
  const canvas=$('scene'),ctx=canvas.getContext('2d')
  const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(devicePixelRatio,2)
@@ -328,6 +407,7 @@ function drawLandscape(){
  ctx.scale(scale,scale)
  let seed=23
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ if(orbit)return drawOrbit(ctx,w,h,rand)
  const narrow=w<620,x=w*.79,y=h*(narrow?.79:.42)
  function fill(gradient,colors){
   colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
@@ -371,6 +451,7 @@ function drawLandscape(){
  fill(narrow?ctx.createLinearGradient(0,0,0,h):ctx.createLinearGradient(0,0,w,0),
   ['#112638','#112638fd','#112638ef','#112638bd','#11263800','#11263800'])
 }
+setScene()
 new ResizeObserver(drawLandscape).observe($('scene'))
 
 

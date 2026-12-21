@@ -3,6 +3,10 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studyrescue-'))
 for(const file of ['plan.js','app.js'])fs.copyFileSync(file,path.join(dir,file))
 const html=fs.readFileSync('index.html','utf8')+`
 <script>
+$('switchScene').click()
+if(orbit)throw Error('sunrise')
+$('switchScene').click()
+if(!orbit)throw Error('orbit')
 const motion=getComputedStyle($('scene')).animationName
 if(matchMedia('(prefers-reduced-motion: reduce)').matches?motion!=='none':motion!=='panorama')throw Error('motion preference')
 function checkWidth(){
