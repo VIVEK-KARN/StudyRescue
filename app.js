@@ -862,7 +862,7 @@ $('analytics').onclick=()=>{
  add(top,'h3',durationText(r.current)+' · last 7 days')
  add(top,'small','Previous 7 days · '+durationText(r.previous)+'   /   Plan total · '+durationText(r.total)+' logged of '+durationText(r.target)+' estimated')
  add(box,'h3','Activity · last 28 days')
- add(box,'small',r.active+' active days out of 28 ('+Math.round(r.active/28*100)+'%). Select a date to see minutes logged.')
+ add(box,'small',r.active+(r.active===1?' active day':' active days')+' out of 28 ('+Math.round(r.active/28*100)+'%). Select a date to see minutes logged.')
  const heat=add(box,'div','')
  heat.id='heat'
  const detail=add(box,'p','')
@@ -886,4 +886,46 @@ $('analytics').onclick=()=>{
   const bar=add(box,'progress','')
   bar.max=t.minutes;bar.value=n;bar.setAttribute('aria-label',t.name)
  }
+}
+
+let installPrompt
+let offlineStatus='Open the live HTTPS website to enable offline access.'
+function statusOffline(status){
+ offlineStatus=status
+ if($('offlineStatus'))$('offlineStatus').textContent=status
+}
+if('serviceWorker' in navigator&&['http:','https:'].includes(location.protocol)){
+ statusOffline('Preparing offline files…')
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
+ .then(()=>statusOffline('Ready offline on this browser.'))
+ .catch(()=>statusOffline('Offline setup unavailable. Retry online in a regular browser window.'))
+}
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault()
+ installPrompt=e
+ if($('installNow'))$('installNow').hidden=false
+})
+window.addEventListener('appinstalled',()=>{
+ installPrompt=null
+ if($('installNow'))$('installNow').hidden=true
+})
+$('install').onclick=()=>{
+ const box=openPanel('Install StudyRescue')
+ add(insight(box),'p',offlineStatus).id='offlineStatus'
+ const install=add(box,'button','Install on this device')
+ install.id='installNow'
+ install.className='primary'
+ install.hidden=!installPrompt
+ install.onclick=async()=>{
+  if(!installPrompt)return
+  const prompt=installPrompt
+  installPrompt=null
+  install.hidden=true
+  await prompt.prompt()
+ }
+ add(box,'h3','Phone or tablet')
+ add(box,'p','On iPhone or iPad, open the live site in Safari and choose Share → Add to Home Screen. On Android, look for Install app or Add to Home screen in the browser menu.')
+ add(box,'h3','Laptop')
+ add(box,'p','In Edge or Chrome, use the install icon in the address bar or the browser menu if available.')
+ add(box,'small','Open once online and check offline readiness before disconnecting. Plans and timers stay in this browser or installed app. Different devices, browsers and some installed copies use separate storage.')
 }

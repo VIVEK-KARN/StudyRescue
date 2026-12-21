@@ -18,6 +18,9 @@ jobs:
             index.html
             app.js
             plan.js
+            sw.js
+            manifest.webmanifest
+            icon-*.png
             README.md
             EVIDENCE.md
             docs/

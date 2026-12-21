@@ -107,3 +107,11 @@ Run node smoke.js followed by the quoted path to Edge. Append 390,844 reduce for
 ### Boundaries and provenance
 
 The browser saves one plan locally. Clearing site data removes it. Physical phones, external calendar import and a full timer countdown remain unverified. Before publication, Git author metadata was corrected to Vivek Karn. The original 12 file trees were verified unchanged. Commit references use the public history.
+
+## Follow-up verification | mobile and offline
+
+Codex added [timer recovery](https://github.com/VIVEK-KARN/StudyRescue/commit/8c48923) and [planning tools](https://github.com/VIVEK-KARN/StudyRescue/commit/0c9df48). The expanded Node suite passes 16 tests. The original CI run above records an earlier build.
+
+[Browser checks](browser-check.cjs) exercised a desktop viewport and touch emulation at 390 and 320 pixels. Reloaded running and paused timers, simulated an expired deadline, checked the single 45-minute entry, inspected the activity chart, moved an essential topic first, rated a due review and reloaded offline. [Rescue preview](docs/rescue-390.png) · [Analytics preview](docs/analytics-390.png)
+
+The service worker caches the app shell after an online visit. The timer measures elapsed time and reconciles on reopening. No continuous background process, phone installation, actual device lock, physical iOS/Android or cross-device synchronization is claimed.

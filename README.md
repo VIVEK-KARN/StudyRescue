@@ -46,9 +46,9 @@ The calculator searches for the smallest whole-minute increase shared by all act
 
 ## Focus sessions
 
-Start focus opens a countdown for the next block today. Keep the page open. When the timer reaches zero the app logs that block automatically. It measures timer time, so pause for breaks. Background tabs may delay completion until the browser resumes. Time studied shows the current plan total, today, the last seven days and a consecutive-day streak through today or yesterday. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
+Start focus opens a countdown for the next block today. The timer stores its deadline in this browser. When the timer reaches zero the app logs that block automatically. It measures timer time, so pause for breaks. Background tabs may delay completion until the browser resumes. Time studied shows the current plan total, today, the last seven days and a consecutive-day streak through today or yesterday. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
 
-Only saved progress persists. Closing the timer or refreshing the page discards unsaved timer time. Calendar downloads are snapshots.
+Refreshing or reopening the app in the same browser restores a running or paused timer. Closing the timer intentionally discards it. Returning after expiry credits at most the original block to its start day. Timer time includes unattended time, so pause for breaks or undo an incorrect entry. Calendar downloads are snapshots.
 
 ## Reading the dashboard
 
@@ -77,3 +77,14 @@ Move the pointer over the scene to shift the background. Pause motion stops the 
 Open Reminders and choose a local start time. Download the ICS file and import it into a separate calendar. Each scheduled day has one timed event containing the remaining topics and a display alarm at the start. Some calendars ignore imported alarms. Check the first event and enable calendar notifications. StudyRescue itself does not send background pushes, track attendance or sync calendar changes. Replace old events after rescheduling. The all-day export remains available without alerts.
 
 For work outside the timer, use Done or Save progress in the same browser. The planner recalculates automatically from the saved minutes.
+
+## Study tools
+
+- Rescue plan previews a priority order with a day-by-day breakdown, exact shortfall and deferred topics. Only Apply priority order changes the plan.
+- Revision uses four in-app recall checks. Medium ratings on time give days 1, 3, 7 and 14. Hard halves the next gap (rounded, minimum one day). Easy increases it by half. Blocked and zero-budget days roll forward. Review prompts are separate from study minutes and calendar notifications.
+- Analytics compares the last two seven-day periods, shows 28 days of activity, breaks down actual and estimated study by topic and groups timestamped entries by local finish time.
+- Install app shows setup steps and offline readiness on the live site. Open online first. Install and start a timer in the same browser or installed copy you plan to use. Device storage is local and clearing site data removes it. There is no cloud sync or background push service.
+
+## Extended checks
+
+Run node --test, then node smoke.js with the Edge executable path. For reload and offline checks run node browser-check.cjs with that same path and Playwright available to Node. The script serves the app on loopback and checks desktop plus two touch-emulated widths in isolated profiles.
