@@ -65,3 +65,9 @@ Open Edit study plan and choose Custom syllabus. You can also type directly over
     Practice questions | 45
 
 Set the target three days from today, both daily budgets to 60 minutes and no blocked dates. Select Update plan. Starting with no previous sessions, you have 180 minutes for 150 minutes of study. Skip today and the 30 minutes of spare time become a 30-minute shortfall. Preview new hours suggests 75 minutes on each remaining day. Restore today to undo the skip.
+
+## Personalize the dashboard
+
+Choose Customize layout. Drag the grip or use the arrow buttons to reorder overview cards and charts within their groups. The grip also accepts keyboard arrows. Swap columns changes which group appears first. Reset layout restores the original order. Done hides the controls. This browser stores the layout separately from study progress.
+
+Move the pointer over the scene to shift the background. Pause motion stops the decorative movement. The app also respects system reduced-motion preferences.

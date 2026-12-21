@@ -185,14 +185,68 @@ body.orbit{--ink:#201d40;--gold:#5e48ac;--line:#e4e0f1;background:radial-gradien
 }
 @media(min-width:601px) and (max-width:700px){.orbit .hero{padding-bottom:185px}}
 @media(min-width:701px) and (max-width:850px){.orbit .hero{padding:32px 26px}.orbit h1{max-width:53%}}
+.sky{position:absolute;inset:-3%;pointer-events:none;z-index:-1;translate:var(--dx,0) var(--dy,0);transition:translate .65s ease-out}
+.sky #scene{z-index:0}
+#sparkles{position:absolute;inset:0}
+#sparkles i{position:absolute;width:3px;height:3px;background:#fff9de;box-shadow:0 0 8px #fff6b9;border-radius:50%;opacity:.3}
+.meteor{position:absolute;right:9%;top:3%;width:88px;height:2px;border-radius:50%;background:linear-gradient(90deg,#fff8de,transparent);opacity:0;transform:rotate(-24deg)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #sparkles i{animation:twinkle 3.4s ease-in-out infinite alternate;animation-delay:var(--delay)}
+ body.orbit:not(.still) .meteor{animation:shoot 8s 1.5s infinite ease-in}
+ body:not(.still) #sparkles{animation:drift 12s ease-in-out infinite alternate}
+ .metrics>div,.chart,.today .row{transition:box-shadow .22s,translate .22s}
+ @media(hover:hover){
+ body:not(.still):not(.editing) .metrics>div:hover,body:not(.still):not(.editing) .chart:hover{translate:0 -4px;box-shadow:0 12px 26px #27206317}
+ body:not(.still) .today .row:hover{translate:4px 0}
+ }
+ @keyframes twinkle{0%,20%{opacity:.05;scale:.6}80%,100%{opacity:.92;scale:1.25}}
+ @keyframes drift{to{translate:-16px 6px}}
+ @keyframes shoot{0%{opacity:0}5%{opacity:1}16%,100%{opacity:0;translate:-245px 110px}}
+}
+.still .sky{translate:0 0}
+.still #scene,.still .hero::after,.still #focus::after,.still #bars i{animation:none!important}
+.workspace{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px}
+.workspace nav,#tools nav,.handles{display:flex;gap:6px;flex-wrap:wrap}
+.workspace button,#tools button,.handles button{font-size:13px;padding:8px 12px}
+#dayStamp{font-weight:600;font-size:15px}
+#tools{background:#fffefa;border-radius:14px;padding:16px;border:1px solid var(--line);margin-top:10px}
+#tools nav{justify-content:flex-start;margin-top:10px}
+#layoutStatus{display:block;margin-top:6px}
+.handles{display:none}
+.editing .handles{display:flex;align-items:center;justify-content:center;margin-top:12px}
+.editing .metrics>div,.editing aside>.chart{outline:1px dashed #968acc;background:#fff;border-radius:14px;padding:14px;text-align:center}
+.editing .metrics>div svg,.editing .metrics>div::before{display:none}
+.editing .metrics>div{border:0}
+.handles button{min-width:32px;min-height:36px;padding:5px;color:#312b56;background:white}
+.grip{cursor:grab;touch-action:none;user-select:none;letter-spacing:-3px}
+.dragging{position:relative;z-index:5;pointer-events:none;opacity:.87;box-shadow:0 14px 34px #1915403b!important}
+.destination{outline:3px solid #8260ed!important}
+.columns.flipped{grid-template-columns:minmax(0,1fr) minmax(0,1.62fr)}
+.columns.flipped aside{grid-column:1;grid-row:1}
+.columns.flipped>section{grid-column:2;grid-row:1}
+@media(max-width:850px){.columns.flipped{display:flex;flex-direction:column-reverse}.columns.flipped>*{width:100%}#dayStamp{display:none}.workspace nav{width:100%}.editing .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.editing .metrics>div{padding:10px 2px}#sparkles{top:52%}.meteor{top:60%}.workspace{margin-top:12px}.workspace button{font-size:12px}#tools button{font-size:12px;padding:7px}}
+@media print{.workspace,#tools,.handles,.sky{display:none!important}}
+.columns,.metrics{overflow:clip;overflow-clip-margin:16px}
+.editing .metrics{overflow:visible}
+@media(max-width:600px){.columns,.metrics{overflow-clip-margin:8px}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
 <main id="output" class="arrive">
-<section class="hero" aria-live="polite"><canvas id="scene" aria-hidden="true"></canvas>
+<section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
 </section>
+<div class="workspace">
+ <span id="dayStamp"></span>
+ <nav><button id="motion">Pause motion</button><button id="arrange" aria-expanded="false" aria-controls="tools">Customize layout</button></nav>
+</div>
+<div id="tools" hidden>
+ <p>Drag a card by its grip, or use the arrows to move it within its group.</p>
+ <nav><button id="flip">Swap columns</button><button id="restore">Reset layout</button><button id="finish" class="primary">Done</button></nav>
+ <small id="layoutStatus" role="status"></small>
+</div>
 <section class="metrics" aria-label="Plan overview">
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg><small>Today’s plan</small><b id="load"></b></div>
 <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4"/></svg><small>Study remaining</small><b id="remaining"></b></div>

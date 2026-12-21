@@ -497,3 +497,143 @@ $('useSQL').onclick=()=>{
  $('error').textContent='Editing a copy of the original example. Update plan replaces your saved plan. Cancel keeps it.'
 }
 setTimeout(()=>$('output').classList.remove('arrive'),1200)
+
+// Presentation preferences are independent of study progress.
+function dashboardControls(){
+ const hero=document.querySelector('.hero')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const groups=[document.querySelector('.metrics'),document.querySelector('.columns aside')]
+ const columns=document.querySelector('.columns')
+ const defaults=groups.map(g=>Array.from(g.children))
+ const key='study-layout-v1'
+ let prefs={}
+ try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const quiet=()=>reduced.matches||document.body.classList.contains('still')
+ function storeLayout(message){
+  prefs.order=groups.map((g,i)=>Array.from(g.children,c=>defaults[i].indexOf(c)))
+  prefs.flip=columns.classList.contains('flipped')
+  try{localStorage.setItem(key,JSON.stringify(prefs));$('layoutStatus').textContent=message}
+  catch{$('layoutStatus').textContent='Layout changes last until you reload this page.'}
+ }
+ function motion(){
+  document.body.classList.toggle('still',!!prefs.paused)
+  $('motion').textContent=reduced.matches?'Reduced motion':prefs.paused?'Play motion':'Pause motion'
+  $('motion').disabled=reduced.matches
+ }
+ motion()
+ reduced.addEventListener('change',motion)
+ $('motion').onclick=()=>{prefs.paused=!prefs.paused;motion();storeLayout('Motion preference saved.')}
+ $('dayStamp').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+ for(let i=1;i<=28;i++){
+  const dot=add($('sparkles'),'i','')
+  dot.style.cssText='left:'+(44+i*37%55)+'%;top:'+(5+i*31%65)+'%;--delay:-'+i*.38+'s'
+ }
+ function moveSky(x,y){
+  hero.style.setProperty('--dx',x+'px')
+  hero.style.setProperty('--dy',y+'px')
+ }
+ hero.onpointermove=e=>{
+  if(quiet()||e.pointerType==='touch')return
+  const r=hero.getBoundingClientRect()
+  moveSky(((e.clientX-r.left)/r.width-.5)*-18,((e.clientY-r.top)/r.height-.5)*-10)
+ }
+ hero.onpointerleave=()=>moveSky(0,0)
+ function stopMovement(nodes){
+  for(const node of nodes)for(const a of node.getAnimations())if(a.id==='rearrange')a.cancel()
+ }
+ function shift(nodes,change){
+  stopMovement(nodes)
+  const before=nodes.map(n=>n.getBoundingClientRect())
+  change()
+  if(quiet())return
+  nodes.forEach((node,i)=>{
+   const rect=node.getBoundingClientRect()
+   const dx=before[i].left-rect.left,dy=before[i].top-rect.top
+   if(dx||dy)node.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{id:'rearrange',duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})
+  })
+ }
+ function updateButtons(g){
+  for(const card of g.children){
+   const buttons=card.querySelectorAll('.handles button')
+   buttons[0].disabled=card===g.firstElementChild
+   buttons[2].disabled=card===g.lastElementChild
+  }
+ }
+ function swap(g,card,target){
+  if(!target||card===target)return
+  const siblings=Array.from(g.children)
+  const forward=siblings.indexOf(card)<siblings.indexOf(target)
+  shift(siblings,()=>g.insertBefore(card,forward?target.nextSibling:target))
+  updateButtons(g)
+  card.querySelector('.grip').focus({preventScroll:true})
+  storeLayout('Layout saved in this browser.')
+ }
+ function buildHandles(g,card){
+  const title=card.querySelector('h3,small').textContent
+  const bar=add(card,'nav','')
+  bar.className='handles'
+  const up=add(bar,'button','←'),grip=add(bar,'button','⠿'),down=add(bar,'button','→')
+  if(g===groups[1]){up.textContent='↑';down.textContent='↓'}
+  grip.className='grip'
+  for(const [b,action] of [[up,'Move earlier'],[grip,'Drag or use arrow keys'],[down,'Move later']]){
+   b.title=action+' · '+title
+   b.setAttribute('aria-label',b.title)
+  }
+  up.onclick=()=>swap(g,card,card.previousElementSibling)
+  down.onclick=()=>swap(g,card,card.nextElementSibling)
+  grip.onkeydown=e=>{
+   if(!e.key.startsWith('Arrow'))return
+   e.preventDefault()
+   if(['ArrowLeft','ArrowUp'].includes(e.key))up.click()
+   else down.click()
+  }
+  grip.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return
+   const boxes=Array.from(g.children,n=>[n,n.getBoundingClientRect()])
+   let target=null
+   grip.setPointerCapture(e.pointerId)
+   grip.onpointermove=p=>{
+    const dx=p.clientX-e.clientX,dy=p.clientY-e.clientY
+    card.classList.add('dragging')
+    card.style.transform='translate('+dx+'px,'+dy+'px)'
+    target?.classList.remove('destination')
+    target=boxes.find(([n,b])=>n!==card&&p.clientX>=b.left&&p.clientX<=b.right&&p.clientY>=b.top&&p.clientY<=b.bottom)?.[0]
+    target?.classList.add('destination')
+   }
+   grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=p=>{
+    grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null
+    card.style.transform=''
+    card.classList.remove('dragging')
+    target?.classList.remove('destination')
+    if(p.type==='pointerup')swap(g,card,target)
+   }
+  }
+ }
+ groups.forEach((g,i)=>{
+  defaults[i].forEach(card=>buildHandles(g,card))
+  const order=prefs.order?.[i]
+  if(Array.isArray(order)&&order.length===defaults[i].length&&new Set(order).size===order.length&&order.every(n=>Number.isInteger(n)&&defaults[i][n]))g.append(...order.map(n=>defaults[i][n]))
+  updateButtons(g)
+ })
+ columns.classList.toggle('flipped',!!prefs.flip)
+ function editing(open){
+  $('tools').hidden=!open
+  $('arrange').setAttribute('aria-expanded',String(open))
+  document.body.classList.toggle('editing',open)
+  $('arrange').textContent=open?'Close layout tools':'Customize layout'
+  if(!open)$('arrange').focus()
+ }
+ $('arrange').onclick=()=>editing($('tools').hidden)
+ $('finish').onclick=()=>editing(false)
+ $('flip').onclick=()=>{
+  shift(Array.from(columns.children),()=>columns.classList.toggle('flipped'))
+  storeLayout('Schedule and charts swapped.')
+ }
+ $('restore').onclick=()=>{
+  stopMovement([...columns.children,...defaults.flat()])
+  columns.classList.remove('flipped')
+  groups.forEach((g,i)=>{g.append(...defaults[i]);updateButtons(g)})
+  storeLayout('Original layout restored.')
+ }
+}
+dashboardControls()

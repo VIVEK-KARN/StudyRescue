@@ -3,6 +3,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studyrescue-'))
 for(const file of ['plan.js','app.js'])fs.copyFileSync(file,path.join(dir,file))
 const html=fs.readFileSync('index.html','utf8')+`
 <script>
+window.onerror=message=>document.title=String(message)
 $('switchScene').click()
 if(orbit)throw Error('sunrise')
 $('switchScene').click()
@@ -14,6 +15,19 @@ function checkWidth(){
 }
 checkWidth()
 if($('bars').children.length!==7)throw Error('chart')
+$('arrange').click()
+checkWidth()
+const snapshot=JSON.stringify(state)
+const metric=document.querySelector('.metrics')
+const original=metric.firstElementChild
+original.querySelector('.grip').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))
+if(metric.children[1]!==original)throw Error('move')
+$('flip').click()
+if(!document.querySelector('.flipped'))throw Error('flip')
+$('restore').click()
+$('finish').click()
+if(metric.firstElementChild!==original||!$('tools').hidden)throw Error('reset')
+if(snapshot!==JSON.stringify(state))throw Error('plan changed')
 $('edit').click()
 checkWidth()
 $('daily').value=99
@@ -119,7 +133,7 @@ if(process.argv[3]){
  fs.writeFileSync(file,'<!doctype html><title>WAIT</title><iframe width="'+width+'" height="844" src="test.html"></iframe><script>onmessage=e=>{if(e.data==="PASS")document.title="PASS"}</script>')
 }
 const out=require('node:child_process').execFileSync(process.argv[2],['--headless',...(process.argv[4]==='reduce'?['--force-prefers-reduced-motion']:[]),'--window-size='+(process.argv[3]||'1366,900'),'--disable-gpu','--no-first-run','--user-data-dir='+path.join(dir,'profile'),'--dump-dom',require('url').pathToFileURL(file).href],{timeout:20000,stdio:['ignore','pipe','ignore']})
-require('node:assert')(out.toString().includes('<title>PASS</title>'))
+console.log(out.toString().match(/<title>.*?<\/title>/)?.[0]);require('node:assert')(out.toString().includes('<title>PASS</title>'))
 console.log('PASS: budget, done, skip, undo')
 
 
