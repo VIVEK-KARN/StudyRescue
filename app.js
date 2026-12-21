@@ -120,9 +120,12 @@ function drawWeek(p,now){
  }
  bars.children[Math.max(0,week.findIndex(d=>d.day===selectedDay))].onclick()
 }
-function save(){
+function persist(){
  $('reward').hidden=true
  try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
+}
+function save(){
+ persist()
  render()
 }
 $('setup').onsubmit=e=>{
@@ -277,7 +280,7 @@ function render(){
    if(active){
    add(row,'button','Done ✓').onclick=()=>{
     if(today()!==now)return render()
-    state.log.push({...b,day:now})
+    state.log.push({...b,day:now,at:Date.now()})
     save()
     reward(b.minutes)
    }
@@ -317,25 +320,38 @@ setInterval(()=>{if(today()!==last){last=today();render()}},30000)
 
 
 
-function startSession(block,day){
- if(today()!==day)return render()
+let detachTimer=()=>{}
+function startSession(block,day,restored=null){
+ if(!restored&&today()!==day)return render()
  const dialog=$('session'),field=$('minutes'),toggle=$('toggle')
  const full=block.minutes*60000
- let remaining=full,end=Date.now()+full,running=true,finished=false,interval
+ let remaining=restored?.remaining??full,end=restored?.end??(Date.now()+full)
+ let running=restored?.running??true,finished=false,interval
+ function checkpoint(){
+  state.timer={block,day,remaining,end,running,draft:field.value}
+  persist()
+ }
  $('subject').textContent=block.name
  toggle.disabled=false
  field.max=block.minutes
- field.value=''
+ field.value=restored?.draft??''
  field.placeholder='1–'+block.minutes
- function close(){
+ detachTimer=()=>{
   finished=true
   clearInterval(interval)
+  document.removeEventListener('visibilitychange',tick)
   dialog.close()
+ }
+ function close(){
+  detachTimer()
+  delete state.timer
+  persist()
  }
  function log(minutes,source){
   if(finished||!dialog.open)return
-  close()
-  state.log.push({name:block.name,minutes,day,source})
+  detachTimer()
+  delete state.timer
+  state.log.push({name:block.name,minutes,day,source,at:Date.now()})
   save()
   reward(minutes)
  }
@@ -348,7 +364,7 @@ function startSession(block,day){
   $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
   toggle.textContent=running?'Pause':'Resume'
   $('limit').textContent=running?
-   'Keep this page open. At zero, '+block.minutes+' minutes are logged automatically. Pause for breaks.':
+   'Return on this browser to recover your timer. At zero, '+block.minutes+' minutes are logged automatically. Pause for breaks.':
    'Paused. Save whole minutes now or resume. Closing discards unsaved time.'
   if(!remaining)log(block.minutes,'Timer')
  }
@@ -358,6 +374,7 @@ function startSession(block,day){
   running=false
   const elapsed=Math.floor((full-remaining)/60000)
   field.value=elapsed||''
+  checkpoint()
   tick()
  }
  toggle.onclick=()=>{
@@ -365,14 +382,17 @@ function startSession(block,day){
   end=Date.now()+remaining
   running=true
   field.value=''
+  checkpoint()
   tick()
  }
  field.onfocus=()=>{if(running)pause()}
- field.oninput=()=>{if(running){running=false;tick()}}
+ field.oninput=()=>{if(running){running=false;tick()}checkpoint()}
  dialog.oncancel=e=>{e.preventDefault();close()}
  $('leave').onclick=close
  $('record').onsubmit=e=>{e.preventDefault();log(Number(field.value),'Manual')}
  dialog.showModal()
+ if(!restored)checkpoint()
+ document.addEventListener('visibilitychange',tick)
  interval=setInterval(tick,250)
  tick()
 }
@@ -734,3 +754,20 @@ function dashboardControls(){
  }
 }
 dashboardControls()
+
+function restoreTimer(){
+ const t=state.timer
+ if(t)startSession(t.block,t.day,t)
+}
+window.addEventListener('storage',event=>{
+ if(event.key!==key||!event.newValue)return
+ const incoming=JSON.parse(localStorage.getItem(key)||'null')
+ if(!incoming)return
+ detachTimer()
+ state=incoming
+ if(state.timer)document.querySelectorAll('dialog[open]').forEach(d=>d.close())
+ fill()
+ render()
+ restoreTimer()
+})
+restoreTimer()

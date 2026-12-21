@@ -71,11 +71,17 @@ fake+=12*60000
 $('toggle').click()
 if(+$('minutes').value!==12)throw Error('elapsed')
 fake+=20*60000
+detachTimer()
+state=JSON.parse(localStorage.getItem(key))
+restoreTimer()
+if($('toggle').textContent!=='Resume'||+$('minutes').value!==12)throw Error('lost paused timer')
 $('toggle').click()
 if($('clock').textContent!=='33:00')throw Error('pause counted')
-fake+=33*60000
-$('toggle').click()
-$('toggle').click()
+detachTimer()
+fake+=90*60000
+state=JSON.parse(localStorage.getItem(key))
+restoreTimer()
+restoreTimer()
 if($('session').open||state.log.length!==1||state.log[0].source!=='Timer'||$('todayTime').textContent!=='45 min'||$('streak').textContent!=='1 day')throw Error('auto log')
 $('undo').click()
 if($('totalTime').textContent!=='0 min')throw Error('time reset')
