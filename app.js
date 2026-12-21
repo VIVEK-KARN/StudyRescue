@@ -121,6 +121,7 @@ function drawWeek(p,now){
  bars.children[Math.max(0,week.findIndex(d=>d.day===selectedDay))].onclick()
 }
 function save(){
+ $('reward').hidden=true
  try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
  render()
 }
@@ -245,6 +246,7 @@ function render(){
     if(today()!==now)return render()
     state.log.push({...b,day:now})
     save()
+    reward(b.minutes)
    }
    const session=add(row,'button','Focus / log')
    session.className='session'
@@ -282,6 +284,7 @@ function startSession(block,day){
  function tick(){
   if(running)remaining=Math.max(0,end-Date.now())
   $('dial').style.setProperty('--time',remaining/(block.minutes*600)+'%')
+  $('dial').classList.toggle('paused',!running||!remaining)
   const seconds=Math.ceil(remaining/1000)
   $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
   if(!remaining){
@@ -305,6 +308,7 @@ function startSession(block,day){
    running=true
    field.value=''
   }
+  tick()
   $('toggle').textContent=running?'Pause':'Resume'
  }
  dialog.onclose=()=>clearInterval(interval)
@@ -315,6 +319,7 @@ function startSession(block,day){
   clearInterval(interval)
   dialog.close()
   save()
+  reward(Number(field.value))
  }
  dialog.showModal()
 }
@@ -333,9 +338,47 @@ $('switchScene').onclick=()=>{
  try{localStorage.setItem('study-scene',orbit?'orbit':'sunrise')}catch{}
  setScene()
 }
+function reward(minutes){
+ const box=$('reward')
+ box.replaceChildren()
+ box.hidden=false
+ const finished=$('meter').value===$('meter').max
+ add(box,'b',finished?'✦  Plan complete':'✦  '+minutes+' min logged')
+ add(box,'span','  ·  '+$('percent').textContent)
+ if(!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(let i=0;i<26;i++){
+   const star=add(box,'i','')
+   const a=i*2.4,d=70+(i*31)%120
+   star.style.setProperty('--x',Math.cos(a)*d+'px')
+   star.style.setProperty('--y',-Math.abs(Math.sin(a))*d-20+'px')
+   star.style.setProperty('--tint',['#ffc864','#ff8aa5','#8866ff'][i%3])
+  }
+ }
+ clearTimeout(reward.timeout)
+ reward.timeout=setTimeout(()=>box.hidden=true,2600)
+}
+
+// Follow the outer tilted ring. Hide the far side behind the planet.
+function satellite(x,y,r){
+ const moon=$('satellite')
+ moon.getAnimations().forEach(a=>a.cancel())
+ if(!orbit||document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const frames=Array.from({length:181},(_,i)=>{
+  const angle=i*Math.PI/90+.7
+  const u=2.36*Math.cos(angle),v=2.36*.29*Math.sin(angle)
+  const left=x+r*(u*Math.cos(.31)+v*Math.sin(.31))-7.5
+  const top=y+r*(v*Math.cos(.31)-u*Math.sin(.31))-7.5
+  const depth=.76+.32*Math.sin(angle)
+  const size=Math.min(1,r/78)*depth
+  return {transform:'translate('+left+'px,'+top+'px) scale('+size+')',
+    opacity:v<0?Math.max(0,Math.min(1,(Math.hypot(u,v)-1)*9)):1}
+ })
+ moon.animate(frames,{duration:23000,iterations:Infinity})
+}
 function drawOrbit(ctx,w,h,rand){
  const mobile=innerWidth<=700
  const r=Math.min(w*.118,h*.36),x=w*(mobile?.69:.765),y=mobile?h-r*1.42:h*.49
+ satellite(x,y,r)
  const tau=Math.PI*2
  function circle(x,y,r,c){
   ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()
@@ -408,6 +451,7 @@ function drawLandscape(){
  let seed=23
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  if(orbit)return drawOrbit(ctx,w,h,rand)
+ satellite()
  const narrow=w<620,x=w*.79,y=h*(narrow?.79:.42)
  function fill(gradient,colors){
   colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
@@ -519,6 +563,7 @@ function dashboardControls(){
   document.body.classList.toggle('still',!!prefs.paused)
   $('motion').textContent=reduced.matches?'Reduced motion':prefs.paused?'Play motion':'Pause motion'
   $('motion').disabled=reduced.matches
+  drawLandscape()
  }
  motion()
  reduced.addEventListener('change',motion)

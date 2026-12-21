@@ -8,6 +8,15 @@ $('switchScene').click()
 if(orbit)throw Error('sunrise')
 $('switchScene').click()
 if(!orbit)throw Error('orbit')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+const moving=()=>$('satellite').getAnimations().length
+if(moving()!==(reducedMotion?0:1))throw Error('orbit animation')
+if(!reducedMotion){
+ $('motion').click()
+ if(moving())throw Error('pause orbit')
+ $('motion').click()
+ if(!moving())throw Error('restart orbit')
+}
 const motion=getComputedStyle($('scene')).animationName
 if(matchMedia('(prefers-reduced-motion: reduce)').matches?motion!=='none':motion!=='panorama')throw Error('motion preference')
 function checkWidth(){
@@ -65,6 +74,8 @@ $('daily').value=$('weekend').value=60
 $('setup').requestSubmit()
 document.querySelector('#list button').click()
 if($('meter').value!==45)throw Error('done')
+if($('reward').hidden||!$('reward').textContent.includes('45 min logged'))throw Error('feedback')
+if(reducedMotion&&$('reward').querySelector('i'))throw Error('reduced animation')
 $('skip').click()
 if(document.querySelector('#list button')||!$('hint').textContent.includes('75 min'))throw Error('skip')
 $('skip').click()

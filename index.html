@@ -230,11 +230,42 @@ body.orbit{--ink:#201d40;--gold:#5e48ac;--line:#e4e0f1;background:radial-gradien
 .columns,.metrics{overflow:clip;overflow-clip-margin:16px}
 .editing .metrics{overflow:visible}
 @media(max-width:600px){.columns,.metrics{overflow-clip-margin:8px}}
+.sky .aurora{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 24% 75% at 57% 14%,#5c79f647,transparent),radial-gradient(ellipse 22% 60% at 93% 86%,#62facb42,transparent)}
+body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#ffc176a6,transparent)}
+#satellite{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 28% 25%,#fffef6,#ffdf98 25%,#c0766d 52%,#3b254c 82%);box-shadow:0 0 7px #ffcb77,0 0 22px #ffc56dcc;opacity:0}
+#satellite::before{content:"";position:absolute;inset:-5px;border:1px solid #ffeab06e;border-radius:50%}
+.hero{isolation:isolate}
+#reward{position:fixed;bottom:26px;left:50%;translate:-50% 0;z-index:20;pointer-events:none;width:max-content;max-width:92vw;background:linear-gradient(115deg,#161833,#382865);border:1px solid #ffe3a0;border-radius:18px;padding:16px 24px;color:white;box-shadow:0 14px 48px #1d113652;text-align:center}
+#reward b{color:#ffe2a5}
+#reward i{position:absolute;left:50%;top:50%;background:var(--tint);width:8px;height:8px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .aurora{animation:aurora 8s ease-in-out infinite alternate}
+ body:not(.still) #reward:not([hidden]){animation:celebrate .4s cubic-bezier(.2,.86,.3,1.22)}
+ body:not(.still) #reward i{animation:burst 1.25s ease-out forwards}
+ body:not(.still) #focus:hover::after{animation:glint .9s ease-out}
+ body:not(.still) #bars button[aria-pressed=true] i{animation:highlight .42s ease-out;transform-origin:bottom}
+ body:not(.still) #dayDetail p{animation:rise .32s ease-out}
+ @keyframes highlight{50%{transform:scaleY(1.09)}}
+ @keyframes aurora{from{transform:translateX(-4%) scale(1.1);opacity:.45}to{transform:translateX(7%) scale(1.23);opacity:.94}}
+ @keyframes celebrate{from{opacity:0;transform:translateY(30px) scale(.88)}}
+ @keyframes burst{0%{opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(160deg) scale(.45);opacity:0}}
+}
+@media print{#reward{display:none}}
+#dial{position:relative;isolation:isolate}
+#dial::before,#dial::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid #f9d49240;pointer-events:none}
+#dial::after{inset:-16px;border:1px dashed #d8bfff47}
+#session{background-image:radial-gradient(ellipse at 50% 38%,#443470,#101129 72%)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #session[open] #dial:not(.paused)::after{animation:haloTurn 75s linear infinite}
+ body:not(.still) #session[open] #dial:not(.paused)::before{animation:breathe 4s ease-in-out infinite alternate}
+ @keyframes haloTurn{to{transform:rotate(360deg)}}
+ @keyframes breathe{from{opacity:.3}to{opacity:1;box-shadow:0 0 30px #eab77c40}}
+}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Export calendar</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
 <main id="output" class="arrive">
-<section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div id="sparkles"></div><i class="meteor"></i></div>
+<section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
 </section>
@@ -260,7 +291,7 @@ body.orbit{--ink:#201d40;--gold:#5e48ac;--line:#e4e0f1;background:radial-gradien
 <section class="chart"><div class="flex"><h3>Next 7 days</h3><small>Minutes planned</small></div><div id="bars"></div><div id="dayDetail" aria-live="polite"></div></section>
 <section class="chart"><div class="flex"><h3>Topic progress</h3><span class="eyebrow" id="percent"></span></div><div id="summary"></div><progress id="meter" aria-label="Study progress"></progress><div id="topics"></div></section>
 </aside></div></main>
-<footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
+<div id="reward" hidden role="status"></div><footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
 <dialog id="guide" aria-labelledby="guideTitle">
 <header><h2 id="guideTitle">How to use</h2><button id="dismiss">Close</button></header>
 <h3>1. Make your plan</h3>
