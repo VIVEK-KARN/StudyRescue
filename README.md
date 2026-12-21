@@ -46,7 +46,7 @@ The calculator searches for the smallest whole-minute increase shared by all act
 
 ## Focus sessions
 
-Start focus opens a countdown for the next block today. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
+Start focus opens a countdown for the next block today. Keep the page open. When the timer reaches zero the app logs that block automatically. It measures timer time, so pause for breaks. Background tabs may delay completion until the browser resumes. Time studied shows the current plan total, today, the last seven days and a consecutive-day streak through today or yesterday. Focus / log opens any other block scheduled today. Pause to see whole minutes elapsed, or enter your own time from 1 minute to the block length. Save progress records the minutes and recalculates remaining work. Done marks a full block complete. Undo last session reverses the latest entry.
 
 Only saved progress persists. Closing the timer or refreshing the page discards unsaved timer time. Calendar downloads are snapshots.
 
@@ -76,4 +76,4 @@ Move the pointer over the scene to shift the background. Pause motion stops the 
 
 Open Reminders and choose a local start time. Download the ICS file and import it into a separate calendar. Each scheduled day has one timed event containing the remaining topics and a display alarm at the start. Some calendars ignore imported alarms. Check the first event and enable calendar notifications. StudyRescue itself does not send background pushes, track attendance or sync calendar changes. Replace old events after rescheduling. The all-day export remains available without alerts.
 
-Log actual work with Done or Save progress in the same browser. The planner recalculates automatically from the saved minutes.
+For work outside the timer, use Done or Save progress in the same browser. The planner recalculates automatically from the saved minutes.

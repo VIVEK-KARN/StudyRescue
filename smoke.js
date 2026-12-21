@@ -63,6 +63,23 @@ document.querySelector('#rescue button').click()
 if(+$('daily').value!==70||state.daily!==60)throw Error('preview')
 $('setup').requestSubmit()
 if($('rescue').children.length)throw Error('apply')
+const realNow=Date.now
+let fake=realNow()
+Date.now=()=>fake
+$('focus').click()
+fake+=12*60000
+$('toggle').click()
+if(+$('minutes').value!==12)throw Error('elapsed')
+fake+=20*60000
+$('toggle').click()
+if($('clock').textContent!=='33:00')throw Error('pause counted')
+fake+=33*60000
+$('toggle').click()
+$('toggle').click()
+if($('session').open||state.log.length!==1||state.log[0].source!=='Timer'||$('todayTime').textContent!=='45 min'||$('streak').textContent!=='1 day')throw Error('auto log')
+$('undo').click()
+if($('totalTime').textContent!=='0 min')throw Error('time reset')
+Date.now=realNow
 $('focus').click()
 if(!$('session').open||$('clock').textContent!=='45:00')throw Error('timer')
 $('toggle').click()

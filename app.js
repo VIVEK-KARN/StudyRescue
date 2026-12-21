@@ -293,7 +293,21 @@ function render(){
   const label=new Date(d.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
   card((d.day===now?'Today · ':'')+label,d.blocks,d.day===now)
  }
- if(state.log.length)card('Completed',state.log.map(x=>({...x,name:x.day+' · '+x.name})))
+ const byDay=new Map()
+ let total=0
+ for(const entry of state.log){
+  total+=entry.minutes
+  byDay.set(entry.day,(byDay.get(entry.day)||0)+entry.minutes)
+ }
+ let week=0,streak=0
+ for(let i=0;i<7;i++)week+=byDay.get(offset(now,-i))||0
+ let cursor=byDay.has(now)?now:offset(now,-1)
+ while(byDay.has(cursor)){streak++;cursor=offset(cursor,-1)}
+ $('todayTime').textContent=durationText(byDay.get(now)||0)
+ $('weekTime').textContent=durationText(week)
+ $('totalTime').textContent=durationText(total)
+ $('streak').textContent=streak+(streak===1?' day':' days')
+ if(state.log.length)card('Completed · latest first',state.log.slice().reverse().map(x=>({...x,name:x.day+' · '+x.name+' · '+(x.source||'Manual')})))
 }
 fill()
 render()
@@ -305,58 +319,63 @@ setInterval(()=>{if(today()!==last){last=today();render()}},30000)
 
 function startSession(block,day){
  if(today()!==day)return render()
- const dialog=$('session'),field=$('minutes')
- let remaining=block.minutes*60000,end=Date.now()+remaining,running=true
+ const dialog=$('session'),field=$('minutes'),toggle=$('toggle')
+ const full=block.minutes*60000
+ let remaining=full,end=Date.now()+full,running=true,finished=false,interval
  $('subject').textContent=block.name
- $('toggle').disabled=false
- $('toggle').textContent='Pause'
+ toggle.disabled=false
  field.max=block.minutes
  field.value=''
  field.placeholder='1–'+block.minutes
- $('limit').textContent='Log up to '+block.minutes+' minutes. Unfinished work stays in your plan.'
- function tick(){
-  if(running)remaining=Math.max(0,end-Date.now())
-  $('dial').style.setProperty('--time',remaining/(block.minutes*600)+'%')
-  $('dial').classList.toggle('paused',!running||!remaining)
-  const seconds=Math.ceil(remaining/1000)
-  $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
-  if(!remaining){
-   running=false
-   $('toggle').disabled=true
-   $('toggle').textContent='Time is up'
-   if(!field.value)field.value=block.minutes
-  }
- }
- tick()
- const interval=setInterval(tick,250)
- $('toggle').onclick=()=>{
-  if(running){
-   tick()
-   if(!remaining)return
-   running=false
-   const elapsed=block.minutes-Math.ceil(remaining/60000)
-   if(elapsed>0)field.value=elapsed
-  }else{
-   end=Date.now()+remaining
-   running=true
-   field.value=''
-  }
-  tick()
-  $('toggle').textContent=running?'Pause':'Resume'
- }
- dialog.onclose=()=>clearInterval(interval)
- $('leave').onclick=()=>dialog.close()
- $('record').onsubmit=e=>{
-  e.preventDefault()
-  state.log.push({name:block.name,minutes:Number(field.value),day})
+ function close(){
+  finished=true
   clearInterval(interval)
   dialog.close()
-  save()
-  reward(Number(field.value))
  }
+ function log(minutes,source){
+  if(finished||!dialog.open)return
+  close()
+  state.log.push({name:block.name,minutes,day,source})
+  save()
+  reward(minutes)
+ }
+ function tick(){
+  if(finished||!dialog.open)return
+  if(running)remaining=Math.max(0,Math.min(full,end-Date.now()))
+  $('dial').style.setProperty('--time',remaining/full*100+'%')
+  $('dial').classList.toggle('paused',!running)
+  const seconds=Math.ceil(remaining/1000)
+  $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
+  toggle.textContent=running?'Pause':'Resume'
+  $('limit').textContent=running?
+   'Keep this page open. At zero, '+block.minutes+' minutes are logged automatically. Pause for breaks.':
+   'Paused. Save whole minutes now or resume. Closing discards unsaved time.'
+  if(!remaining)log(block.minutes,'Timer')
+ }
+ function pause(){
+  tick()
+  if(finished)return
+  running=false
+  const elapsed=Math.floor((full-remaining)/60000)
+  field.value=elapsed||''
+  tick()
+ }
+ toggle.onclick=()=>{
+  if(running)return pause()
+  end=Date.now()+remaining
+  running=true
+  field.value=''
+  tick()
+ }
+ field.onfocus=()=>{if(running)pause()}
+ field.oninput=()=>{if(running){running=false;tick()}}
+ dialog.oncancel=e=>{e.preventDefault();close()}
+ $('leave').onclick=close
+ $('record').onsubmit=e=>{e.preventDefault();log(Number(field.value),'Manual')}
  dialog.showModal()
+ interval=setInterval(tick,250)
+ tick()
 }
-
 // Layered dusk landscape. Keep all decorative drawing local and deterministic.
 let orbit=true
 try{orbit=localStorage.getItem('study-scene')!=='sunrise'}catch{}
