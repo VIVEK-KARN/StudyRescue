@@ -137,7 +137,7 @@ $('setup').onsubmit=e=>{
   if(importingExample && !state.demo && state.topics.length && !confirm('Replace your saved plan and its progress with this edited example?'))return
   if(!importingExample && state.log.some(x=>!names.has(x.name))&&!confirm('Discard progress for removed or renamed topics?'))return
   state={...state,name:$('planName').value.trim(),topics,off:[...blocked],weekend:Number($("weekend").value),daily:Number($('daily').value),exam:$('exam').value,
-   skip:importingExample?null:state.skip,log:importingExample?[]:state.log.filter(x=>names.has(x.name)),demo:false}
+   reviews:importingExample?[]:(state.reviews||[]).filter(r=>names.has(r.name)),skip:importingExample?null:state.skip,log:importingExample?[]:state.log.filter(x=>names.has(x.name)),demo:false}
   $('error').textContent=''
   fill();save()
   $("editor").close()
@@ -150,7 +150,9 @@ $('clear').onclick=()=>{
  fill();save();$('raw').focus()
 }
 $('skip').onclick=()=>{state.skip=state.skip===today()?null:today();save()}
-$('undo').onclick=()=>{state.log.pop();save()}
+$('undo').onclick=()=>{const removed=state.log.pop()
+ if(removed)state.reviews=(state.reviews||[]).filter(r=>r.name!==removed.name)
+ save()}
 $('print').onclick=()=>window.print()
 function add(parent,tag,text){
  const el=document.createElement(tag)
@@ -168,6 +170,8 @@ function render(){
  revealItems.disconnect()
  const now=today(),p=schedule(state,now)
  drawWeek(p,now)
+ const dueCount=reviewQueue(state,now).filter(r=>r.due===now).length
+ $('revision').textContent=dueCount?'Revision · '+dueCount+' due':'Revision'
  $('empty').hidden=!!p.total
  $('empty').textContent='Open Edit study plan to add topics or try an example.'
  const missing=p.left.reduce((s,b)=>s+b.minutes,0)
@@ -771,3 +775,115 @@ window.addEventListener('storage',event=>{
  restoreTimer()
 })
 restoreTimer()
+
+function openPanel(title){
+ const box=$('panelBody')
+ box.replaceChildren()
+ $('panelTitle').textContent=title
+ if(!$('panel').open)$('panel').showModal()
+ $('panel').scrollTop=0
+ return box
+}
+$('panelClose').onclick=()=>$('panel').close()
+function insight(parent){
+ const card=add(parent,'div','')
+ card.className='insight'
+ return card
+}
+$('emergency').onclick=()=>{
+ const box=openPanel('Emergency rescue')
+ const day=today(),priority=new Set()
+ add(box,'p','Choose the topics to protect. They move to the front in syllabus order. Completed minutes stay recorded.')
+ const pick=add(box,'div','')
+ const output=insight(box)
+ output.setAttribute('aria-live','polite')
+ const apply=add(box,'button','Apply priority order')
+ apply.className='primary'
+ const limit=add(box,'small','This changes only the order. Work that does not fit stays visible.')
+ for(const t of state.topics){
+  const left=t.minutes-state.log.filter(x=>x.name===t.name).reduce((s,x)=>s+x.minutes,0)
+  if(left<=0)continue
+  const label=add(pick,'label','')
+  label.className='choice'
+  const input=add(label,'input','')
+  input.type='checkbox'
+  add(label,'span',t.name+' · '+durationText(left))
+  input.onchange=()=>{if(input.checked)priority.add(t.name);else priority.delete(t.name);preview()}
+ }
+ function preview(){
+  const r=rescuePlan(state,day,priority)
+  output.replaceChildren()
+  add(output,'h3',durationText(r.fits)+' scheduled · '+durationText(r.missing)+' outside budget')
+  if(r.extra)add(output,'p','To fit everything, allow '+r.extra.daily+' min on weekdays and '+r.extra.weekend+' min on weekends.')
+  else if(r.missing)add(output,'p','Open a study day or move your target date.')
+  if(r.plan.left.length)add(output,'small','Deferred work · '+r.plan.left.map(b=>b.name+' ('+durationText(b.minutes)+')').join(', '))
+  if(r.plan.days.length)add(output,'h3','Daily recovery schedule')
+  for(const d of r.plan.days){
+   const totals=new Map()
+   for(const b of d.blocks)totals.set(b.name,(totals.get(b.name)||0)+b.minutes)
+   add(output,'p',d.day+' · '+Array.from(totals,([n,m])=>n+' '+durationText(m)).join(', '))
+  }
+  apply.disabled=!priority.size
+  apply.onclick=()=>{
+   if(day!==today())return $('emergency').click()
+   state.topics=r.topics
+   $('panel').close()
+   fill();save()
+  }
+ }
+ preview()
+}
+$('revision').onclick=()=>{
+ const box=openPanel('Revision planner'),day=today()
+ const queue=reviewQueue(state,day)
+ add(box,'p','Complete a topic to unlock four recall checks. On the usual schedule they fall 1, 3, 7 and 14 days after completion. Hard brings the next review closer. Easy spaces it out.')
+ add(box,'small','These are optional reminders inside this app. They do not add study minutes or send notifications.')
+ if(!queue.length)add(box,'h3',state.reviews?.length?'No more reviews scheduled.':'Finish a topic to see its first review here.')
+ for(const item of queue){
+  const card=insight(box)
+  add(card,'h3',item.name+' · '+item.round+'/4')
+  add(card,'small',item.due===day?'Due today · recall the key ideas, then rate your recall.':item.due?'Review on '+item.due:'No available review day before your target.')
+  if(item.due!==day)continue
+  const buttons=add(card,'nav','')
+  for(const rating of ['Hard','Medium','Easy'])add(buttons,'button',rating).onclick=()=>{
+   if(day===today()){
+    state.reviews??=[]
+    state.reviews.push({...item,day,rating})
+    save()
+   }
+   $('revision').click()
+  }
+ }
+ if(state.reviews?.length)add(box,'button','Undo last review').onclick=()=>{state.reviews.pop();save();$('revision').click()}
+}
+$('analytics').onclick=()=>{
+ const box=openPanel('Study analytics'),r=reportFor(state,today())
+ const top=insight(box)
+ add(top,'h3',durationText(r.current)+' · last 7 days')
+ add(top,'small','Previous 7 days · '+durationText(r.previous)+'   /   Plan total · '+durationText(r.total)+' logged of '+durationText(r.target)+' estimated')
+ add(box,'h3','Activity · last 28 days')
+ add(box,'small',r.active+' active days out of 28 ('+Math.round(r.active/28*100)+'%). Select a date to see minutes logged.')
+ const heat=add(box,'div','')
+ heat.id='heat'
+ const detail=add(box,'p','')
+ for(const d of r.days){
+  const b=add(heat,'button',d.date.slice(-2))
+  b.title=d.date+' · '+durationText(d.minutes)
+  b.setAttribute('aria-label',b.title)
+  b.className='l'+(d.minutes>=60?3:d.minutes>=30?2:d.minutes?1:0)
+  b.onclick=()=>{
+   for(const el of heat.children)el.setAttribute('aria-pressed',String(el===b))
+   detail.textContent=b.title
+  }
+ }
+ heat.lastChild.click()
+ const peak=Math.max(...r.hours)
+ add(box,'small',peak?'Most minutes logged by finish time · '+['00–06','06–12','12–18','18–24'][r.hours.indexOf(peak)]+' h local time. Older entries without timestamps are excluded.':'Complete a session to see your most active time of day.')
+ add(box,'h3','Actual vs estimated by topic')
+ for(const t of state.topics){
+  const n=state.log.filter(x=>x.name===t.name).reduce((sum,x)=>sum+x.minutes,0)
+  add(box,'small',t.name+' · '+durationText(n)+' / '+durationText(t.minutes))
+  const bar=add(box,'progress','')
+  bar.max=t.minutes;bar.value=n;bar.setAttribute('aria-label',t.name)
+ }
+}

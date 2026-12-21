@@ -83,3 +83,31 @@ test('calendar reminders cover only scheduled days and preserve all-day mode',()
  a.ok(!calendar(days,new Date()).includes('VALARM'))
  a.throws(()=>calendar(days,new Date(),'24:99'))
 })
+const {rescuePlan,reviewQueue,reportFor}=require('./plan')
+test('rescue preserves the backlog and moves selected topics first',()=>{
+ const r=rescuePlan(base,today,new Set(['Logic']))
+ a.equal(r.topics[0].name,'Logic')
+ a.equal(r.plan.left[0].name,'Math')
+ a.equal(r.fits+r.missing,125)
+ a.equal(base.topics[0].name,'Math')
+})
+test('revision intervals adapt and blocked days roll forward',()=>{
+ const s={...base,exam:'2028-04-01',log:[{name:'Math',day:today,minutes:80}],reviews:[]}
+ for(const n of [1,3,7,14]){
+  const [item]=reviewQueue(s,today)
+  a.equal(item.due,offset(today,n))
+  s.reviews.push({...item,day:item.due,rating:'Medium'})
+ }
+ a.equal(reviewQueue(s,today).length,0)
+ s.reviews.splice(1)
+ s.reviews[0].rating='Hard'
+ a.equal(reviewQueue(s,today)[0].due,offset(today,2))
+ s.off=[offset(today,2)]
+ a.equal(reviewQueue(s,today)[0].due,offset(today,3))
+ a.equal(reviewQueue({...s,exam:offset(today,3)},today)[0].due,null)
+})
+test('report excludes older days from weekly totals and ignores missing hours',()=>{
+ const r=reportFor({...base,log:[0,-6,-7,-14].map(n=>({day:offset(today,n),minutes:15}))},today)
+ a.equal(r.current,30);a.equal(r.previous,15);a.equal(r.active,4);a.equal(r.total,60)
+ a.deepEqual(r.hours,[0,0,0,0])
+})

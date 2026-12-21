@@ -133,3 +133,54 @@ function prioritize(state,name,now){
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{recovery,prioritize})
 
+
+// Preserve completed work while testing a different priority order.
+function rescuePlan(s,day,priority){
+ const topics=[...s.topics].sort((a,b)=>Number(priority.has(b.name))-Number(priority.has(a.name)))
+ const plan=schedule({...s,topics},day)
+ const missing=plan.left.reduce((n,t)=>n+t.minutes,0)
+ return {topics,plan,missing,fits:plan.total-plan.done-missing,extra:recovery(s,day)}
+}
+function reviewQueue(s,day){
+ const rows=[]
+ for(const t of s.topics){
+  let total=0,finished
+  for(const item of s.log){
+   if(item.name!==t.name)continue
+   total+=item.minutes
+   if(total>=t.minutes){finished=item.day;break}
+  }
+  if(!finished)continue
+  const past=(s.reviews||[]).filter(r=>r.name===t.name&&r.finished===finished)
+  const last=past.at(-1)
+  if(past.length>=4)continue
+  const factor=last?.rating==='Hard'?0.5:last?.rating==='Easy'?1.5:1
+  const gap=Math.max(1,Math.round([1,2,4,7][past.length]*factor))
+  const target=offset(last?.day||finished,gap)
+  let due=target<day?day:target
+  const blocked=new Set([...(s.off||[]),s.skip])
+  if(!s.daily&&!s.weekend)due=s.exam
+  while(due<s.exam){
+   const weekends=[0,6].includes(new Date(due).getUTCDay())
+   if(!blocked.has(due)&&(weekends?(s.weekend??s.daily):s.daily))break
+   due=offset(due,1)
+  }
+  rows.push({name:t.name,finished,due:due<s.exam?due:null,round:past.length+1})
+ }
+ return rows.sort((a,b)=>(a.due||'z').localeCompare(b.due||'z'))
+}
+function reportFor(s,day){
+ const byDay=new Map(),hours=[0,0,0,0]
+ for(const item of s.log){
+  byDay.set(item.day,(byDay.get(item.day)||0)+item.minutes)
+  if(item.at)hours[Math.floor(new Date(item.at).getHours()/6)]+=item.minutes
+ }
+ const days=Array.from({length:28},(_,i)=>{
+  const date=offset(day,i-27)
+  return {date,minutes:byDay.get(date)||0}
+ })
+ const sum=rows=>rows.reduce((n,r)=>n+r.minutes,0)
+ return {days,hours,current:sum(days.slice(-7)),previous:sum(days.slice(-14,-7)),
+  active:days.filter(d=>d.minutes).length,total:sum(s.log),target:s.topics.reduce((v,t)=>v+t.minutes,0)}
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{rescuePlan,reviewQueue,reportFor})
