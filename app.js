@@ -55,6 +55,7 @@ $('add').onclick=()=>{
  showDates()
 }
 function fill(){
+ $('planName').value=state.name||''
  customDraft=''
  blocked=[...(state.off||[])]
  showDates()
@@ -64,7 +65,9 @@ function fill(){
  $('exam').value=state.exam
  $('daily').value=state.daily
 }
+let importingExample=false
 function editPlan(){
+ importingExample=false
  fill()
  $('away').value=''
  $('error').textContent=''
@@ -127,9 +130,10 @@ $('setup').onsubmit=e=>{
   const topics=parse($('raw').value)
   if($('exam').value<=today() || $('exam').value.length!==10)throw Error('Choose a future target date.')
   const names=new Set(topics.map(t=>t.name))
-  if(state.log.some(x=>!names.has(x.name))&&!confirm('Discard progress for removed or renamed topics?'))return
-  state={...state,topics,off:[...blocked],weekend:Number($("weekend").value),daily:Number($('daily').value),exam:$('exam').value,
-   log:state.log.filter(x=>names.has(x.name)),demo:false}
+  if(importingExample && !state.demo && state.topics.length && !confirm('Replace your saved plan and its progress with this edited example?'))return
+  if(!importingExample && state.log.some(x=>!names.has(x.name))&&!confirm('Discard progress for removed or renamed topics?'))return
+  state={...state,name:$('planName').value.trim(),topics,off:[...blocked],weekend:Number($("weekend").value),daily:Number($('daily').value),exam:$('exam').value,
+   skip:importingExample?null:state.skip,log:importingExample?[]:state.log.filter(x=>names.has(x.name)),demo:false}
   $('error').textContent=''
   fill();save()
   $("editor").close()
@@ -156,7 +160,7 @@ function render(){
  $('empty').hidden=!!p.total
  $('empty').textContent='Open Edit study plan to add topics or try an example.'
  const missing=p.left.reduce((s,b)=>s+b.minutes,0)
- $('caption').textContent=(state.demo?'EXAMPLE PLAN':'YOUR PLAN')+' · Target '+state.exam
+ $('caption').textContent=(state.demo?'EXAMPLE PLAN':state.name||'YOUR PLAN')+' · Target '+state.exam
  $('summary').textContent=p.done+' / '+p.total+' min studied'
  $('meter').max=p.total||1
  $('meter').value=p.done
@@ -369,3 +373,45 @@ function drawLandscape(){
 }
 new ResizeObserver(drawLandscape).observe($('scene'))
 
+
+const sqlText='SQL basics | 45\nSQL joins | 60\nPractice questions | 45'
+$('sqlText').textContent=sqlText
+function lesson(skip=false,extra=false){
+ const now=today(),daily=extra?75:60
+ const demo={topics:parse(sqlText),daily,exam:offset(now,3),log:[],skip:skip?now:null}
+ const plan=schedule(demo,now)
+ const reserve=availability(demo,now).balance()
+ const breakdown=$('breakdown')
+ breakdown.replaceChildren()
+ if(skip)add(breakdown,'p','Day 1 · Skipped')
+ for(const d of plan.days){
+  const day=1+(Date.parse(d.day)-Date.parse(now))/86400000
+  const totals=new Map()
+  for(const b of d.blocks)totals.set(b.name,(totals.get(b.name)||0)+b.minutes)
+  add(breakdown,'p','Day '+day+' · '+[...totals].map(([name,n])=>name+' ('+n+' min)').join(' + '))
+ }
+ $('result').textContent=(plan.total+reserve)+' min available for '+plan.total+' min of study. '+(reserve<0?'You need '+(-reserve)+' more minutes.':reserve?reserve+' min spare.':'Everything fits.')
+ $('miss').textContent=skip?'Restore today':'Skip today'
+ $('miss').onclick=()=>lesson(!skip)
+ $('catchUp').hidden=!skip||extra
+ $('catchUp').onclick=()=>lesson(true,true)
+}
+$('help').onclick=()=>{
+ lesson()
+ $('guide').showModal()
+ $('guide').scrollTop=0
+}
+$('dismiss').onclick=()=>$('guide').close()
+$('useSQL').onclick=()=>{
+ $('guide').close()
+ editPlan()
+ importingExample=true
+ $('planName').value='SQL interview'
+ $('raw').value=sqlText
+ syncExample()
+ $('daily').value=$('weekend').value=60
+ $('exam').value=offset(today(),3)
+ blocked=[]
+ showDates()
+ $('error').textContent='Editing a copy of the original example. Update plan replaces your saved plan. Cancel keeps it.'
+}
