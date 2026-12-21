@@ -19,4 +19,6 @@ jobs:
             app.js
             plan.js
             README.md
+            EVIDENCE.md
+            docs/
 

@@ -1,51 +1,109 @@
-# StudyRescue · Codex evidence draft
+# StudyRescue | Codex Evidence Pack
 
-The workshop screenshot identifies Understand and Automate. Intermediate labels are provisional. This is a record of development, pending the official evidence format and the student's own experience.
+**Vivek Karn**  ·  [Live app](https://vivek-karn.github.io/StudyRescue/)  ·  [Source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Download PDF](docs/StudyRescue-Evidence.pdf)
 
-1. Understand — The student selected an adaptive syllabus planner. The working assumption is that missed sessions force manual replanning. Collect personal feedback before claiming validation.
-2. Define — 0e4fb01 documents priority order, capacity limits and privacy.
-3. Design — Keep a dated log of completed minutes. Rebuild remaining blocks from today, reserving exam day. Use calendar dates to avoid daylight-saving drift.
-4. Implement — 2cda4c6 covers scheduling. 375edd0 adds the offline interface.
-5. Test — Five Node tests passed including leap day, duplicates, missed days and budget conservation for 180 budgets.
-6. Verify — Edge headless passed. In the four-day example, changing 90 to 60 minutes left 120 unscheduled. Completing 45 minutes then skipping the remaining 15 increased the gap to 135. Restore and undo passed.
-7. Package — StudyRescue.zip contains index.html, plan.js, app.js and README.md.
-8. Automate — The GitHub workflow tests pushes and pull requests before packaging. Remote execution pending.
+## What happens when you miss a day?
 
-Codex used GPT-6 for requirements, implementation, tests and release preparation. Reasoning effort was not visible. No model comparison or effort settings are claimed. Keep the original chat and add real settings if available. Browser persistence across restarts, mobile layout and printing have not been tested.
+**PROBLEM WORTH SOLVING AND ORIGINALITY   /   10 points**
 
-## Revision for working professionals
+StudyRescue helps a learner decide whether to add study time or change priorities. It measures the gap in minutes and previews which topics lose time before the learner changes the plan.
 
-The participant identified as a working professional. Certification study and overtime are illustrative scenarios selected by Codex. No interviews or workplace observations were conducted.
+[Open the app](https://vivek-karn.github.io/StudyRescue/)  ·  [Review source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Commit history](https://github.com/VIVEK-KARN/StudyRescue/commits/main/)  ·  [Project instructions](https://github.com/VIVEK-KARN/StudyRescue/blob/main/AGENTS.md)
 
-- 762f72b adds separate budgets and unavailable dates. 338cc76 implements the interface and calendar export.
-- Eight tests passed including zero availability, a weekend recovery case and UTF-8 calendar folding.
-- The first revised Edge test omitted the weekend and date inputs. After repairing the fixture, Edge confirmed the 60 to 75 minute shortfall change documented in README, undo and removal of a blocked date.
-- Import into external calendars remains unverified. No public release or remote workflow run yet.
+### A one-minute demonstration
 
-## Broader audience and recovery decisions
+Open How to use. The SQL interview example needs 150 minutes over three days. At 60 minutes per day, 30 minutes are spare. Select Skip today to see a 30-minute shortfall. Try 75 min/day to fit the work into the final two days. The demo does not overwrite the active plan.
 
-A learner [asked how to prioritize a backlog](https://www.reddit.com/r/GetStudying/comments/1rx3f3n/im_behind_by_2_3_weeks_how_do_i_catch_up_on/). [Autelos](https://autelosapp.com/study-planner) describes missed-session shifting and [Shovel](https://courses.shovelapp.io/lessons/ways-to-plan/) covers planning and time allocation. These are qualitative signals. They do not establish market size, willingness to pay or uniqueness.
+### Why compare options?
 
-Hypothesis for a pilot: when a plan overflows, learners can choose between increasing time and moving a topic up if the app shows the cost. Ask learners to recover a fictional missed day without guidance and explain what they traded away. Record completion, misunderstandings and whether they return after another missed day. No pilot has been run.
+A learner discussion illustrates the difficulty of prioritizing a backlog. Existing tools already reschedule tasks. The design choice here is to show both the minimum uniform increase and the cost to other topics. This is a product hypothesis. No user study or market-size claim is made.
 
-Codex added budget search and displacement calculations in 62595c2. Ten Node tests passed. Edge exercised all five examples, previewing a priority change, increasing 60 to 70 minutes without saving until confirmed, applying the budget, skipping and restoring a day, and undoing progress.
+[Learner discussion](https://www.reddit.com/r/GetStudying/comments/1rx3f3n/im_behind_by_2_3_weeks_how_do_i_catch_up_on/)  ·  [Autelos](https://autelosapp.com/study-planner)  ·  [Shovel](https://courses.shovelapp.io/lessons/ways-to-plan/)
 
-## Dashboard verification
+## Eight stages, with evidence
 
-Codex implemented a seven-day forecast of remaining scheduled minutes, an editable modal with cancel, and a separate view of today's tasks. The first narrow screenshot used a cropped desktop window. The browser test now embeds a fixed-width frame for accurate layout checks.
+**LIFECYCLE COVERAGE AND DEPTH   /   30 points**
 
-- Edge passed desktop and 320px and 390px frame checks for layout overflow, editor cancellation, chart presence, recovery, completion, undo and five examples.
-- [Desktop](docs/dashboard.png) and [390px frame](docs/mobile.png) show synthetic data. These checks do not cover physical phones.
-- Reproduce with node smoke.js followed by a quoted Edge path and optionally 390,844 for the narrow test.
+The challenge graphic names Understand and Automate. The six intermediate labels below describe the work performed. The organizer’s exact intermediate labels were unavailable.
 
-## Focus workflow
+### 01   Understand  ·  [0e4fb01](https://github.com/VIVEK-KARN/StudyRescue/commit/0e4fb01)
 
-A learner interrupted during a block needs credit for time already spent. The dashboard now shows the next topic, a focus countdown and per-topic totals. Codex implemented the timer and a locally drawn landscape, then inspected updated [desktop](docs/dashboard.png) and [mobile-width](docs/mobile.png) previews.
+A missed session can invalidate a timetable. The participant chose an adaptive study planner and broadened the audience beyond working professionals.
 
-Edge smoke checks passed on desktop and in 320px and 390px frames. They opened a 45-minute timer, paused, resumed, recorded 12 minutes, verified the progress meter and undid the entry. The tests did not wait for an entire countdown or use physical mobile devices.
+### 02   Define  ·  [762f72b](https://github.com/VIVEK-KARN/StudyRescue/commit/762f72b)
 
-## Capacity and presentation
+Preserve completed minutes, treat zero-budget days as unavailable and reserve exam day. Explicitly identify every minute that cannot fit.
 
-Codex replaced repeated schedule construction during recovery with a weekly capacity calculation. Twelve Node tests passed, including a comparison against the scheduler over 60 different availability patterns. A local Node benchmark averaged about 1.5 ms per schedule and recovery pair over 100 runs with 1,000 synthetic 45-minute topics, a 365-day window, 45-minute weekdays and 120-minute weekends. This excludes DOM rendering.
+### 03   Design  ·  [2cda4c6](https://github.com/VIVEK-KARN/StudyRescue/commit/2cda4c6)
 
-Edge desktop, 320px and 390px frame checks passed, including selection of a blocked day and the shortfall indicator. [Timer preview](docs/focus.png).
+Use a dated completion log. Rebuild remaining blocks in priority order. Separate scheduling logic from the interface so dates and capacity can be tested independently.
+
+### 04   Build  ·  [dbf9042](https://github.com/VIVEK-KARN/StudyRescue/commit/dbf9042)
+
+Build a local browser app with no installation. Add a pausable focus timer and partial logging so an interruption does not require claiming a full block.
+
+### 05   Test  ·  [c10f8ba](https://github.com/VIVEK-KARN/StudyRescue/commit/c10f8ba)
+
+Compare capacity against actual schedules for 60 availability patterns. Check minute conservation over 180 daily budgets and test leap day and weekend-only plans.
+
+### 06   Review and fix  ·  [3a8d760](https://github.com/VIVEK-KARN/StudyRescue/commit/3a8d760)
+
+A participant screenshot showed a reset dropdown. Remove the forced reset and check the selected label after saving and reopening all five examples.
+
+### 07   Deliver  ·  [7bdbf92](https://github.com/VIVEK-KARN/StudyRescue/commit/7bdbf92)
+
+Publish through GitHub Pages. Add the interactive guide and editable plan names. Check that cancelling the tutorial leaves the original plan unchanged.
+
+### 08   Automate  ·  [4b4c56b](https://github.com/VIVEK-KARN/StudyRescue/commit/4b4c56b)
+
+On pushes and pull requests GitHub Actions runs the Node tests and packages the static app. Pages handles deployment. Browser smoke checks are run separately.
+
+## How Codex contributed
+
+**CODEX CAPABILITY USE AND FIT   /   25 points**
+
+### Participant direction and Codex execution
+
+Vivek Karn selected the product, refined the audience, reported the dropdown problem and requested editable plans and an in-app example. Codex wrote and tested the app, documented changes and pushed the repository. The participant enabled Pages and authenticated GitHub.
+
+### Planning and algorithm design  ·  [62595c2](https://github.com/VIVEK-KARN/StudyRescue/commit/62595c2)
+
+Codex separated hard constraints from user choices. Binary search finds the smallest equal increase to active daily budgets. A separate preview compares per-topic shortfalls before and after a priority change. The browser runs these calculations without an AI service.
+
+### Debugging from an observed failure  ·  [38c87c4](https://github.com/VIVEK-KARN/StudyRescue/commit/38c87c4)
+
+Checking only topic contents missed the dropdown bug. Codex added assertions for the visible selection and draft retention when switching between a custom syllabus and examples.
+
+### Visual iteration and accessibility  ·  [1209811](https://github.com/VIVEK-KARN/StudyRescue/commit/1209811)
+
+A cropped screenshot exposed an unreliable mobile check. Codex switched to fixed-width frames. The final dashboard introduces the landscape and workload bars once and disables motion when the system requests reduced motion.
+
+## Model and Reasoning-Effort Discipline / 20 points
+
+### Model record and limitations
+
+Codex used GPT-6 in this session. No per-turn reasoning-effort setting, token budget or model switch was verified. No claim of changing effort levels is made. This summary is a development record, not a raw session export.
+
+### How work was scoped
+
+For the dropdown defect, inspect the event handler and add a targeted regression check. For scheduling changes, compare two independent calculations across date and budget variations. For presentation changes, verify rendered layouts and reduced motion. These are choices about verification depth, not model effort telemetry.
+
+## Reproduce the checks
+
+**WORKING RESULT AND ENGINEERING CRAFT   /   15 points**
+
+### Automated verification
+
+Run node --test from the repository root with Node 24. All 12 tests passed. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
+
+[Node tests](https://github.com/VIVEK-KARN/StudyRescue/blob/main/plan.test.js)  ·  [CI run](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743739858)  ·  [Pages deployment](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743737304)  ·  [Browser checks](https://github.com/VIVEK-KARN/StudyRescue/blob/main/smoke.js)
+
+### Browser verification
+
+Run node smoke.js followed by the quoted path to Edge. Append 390,844 reduce for the narrow reduced-motion check. Both runs passed. The checks cover the guide, draft cancellation, recovery, partial logging and undo. Browser frames simulate mobile widths.
+
+[Mobile preview](https://github.com/VIVEK-KARN/StudyRescue/blob/main/docs/mobile.png)  ·  [Focus session](https://github.com/VIVEK-KARN/StudyRescue/blob/main/docs/focus.png)  ·  [Dashboard](https://github.com/VIVEK-KARN/StudyRescue/blob/main/docs/dashboard.png)
+
+### Boundaries and provenance
+
+The browser saves one plan locally. Clearing site data removes it. Physical phones, external calendar import and a full timer countdown remain unverified. Before publication, Git author metadata was corrected to Vivek Karn. The original 12 file trees were verified unchanged. Commit references use the public history.

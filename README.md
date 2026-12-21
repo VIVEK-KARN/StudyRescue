@@ -1,5 +1,9 @@
 # StudyRescue
 
+[Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
+
+Select **How to use** to try the SQL interview demo without changing your saved plan.
+
 When a learner misses a session, rewriting an exam timetable wastes time and can hide an impossible workload. StudyRescue rebuilds the remaining schedule and reports exactly how much work will not fit.
 
 Open index.html in Edge or Chrome and select **Edit study plan**. Enter one topic per line, optionally followed by | minutes. Put important topics first. Set a target date and separate weekday and weekend budgets. The exam day is reserved. Choose a sample syllabus for school, university, competitive exams, certification or independent study. Estimates are fictional.
