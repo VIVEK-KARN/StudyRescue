@@ -68,6 +68,23 @@ document.getElementById('edit').click()
  $('cancel').click()
 }
 checkWidth()
+$('edit').click()
+const choose=i=>{
+ $('sample').selectedIndex=i
+ $('sample').dispatchEvent(new Event('change'))
+}
+choose(0)
+if($('sample').options[0].disabled||$('raw').value)throw Error('custom unavailable')
+const draft=['SQL basics | 45','SQL joins | 60','Practice questions | 45'].join(String.fromCharCode(10))
+$('raw').value=draft
+$('raw').dispatchEvent(new Event('input'))
+choose(2)
+choose(0)
+if($('raw').value!==draft)throw Error('draft lost')
+$('setup').requestSubmit()
+$('edit').click()
+if($('sample').selectedIndex!==0||$('raw').value!==draft||schedule(state,today()).total!==150)throw Error('custom save')
+$('cancel').click()
 document.title='PASS';parent.postMessage('PASS','*')
 </script>`
 let file=path.join(dir,'test.html')

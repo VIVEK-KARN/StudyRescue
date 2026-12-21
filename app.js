@@ -16,15 +16,18 @@ const examples=[
 const sampleText=i=>examples[i].map((name,j)=>name+' | '+stateSample[j]).join('\n')
 const stateSample=state.topics.map(t=>t.minutes)
 state.topics=parse(sampleText(3))
+let customDraft=''
 $('sample').onchange=()=>{
  const i=$('sample').selectedIndex
- if(i)$('raw').value=sampleText(i)
+ $('raw').value=i?sampleText(i):customDraft
+ if(!i)$('raw').focus()
 }
 function syncExample(){
  const text=$('raw').value
  const match=examples.findIndex((_,i)=>i>0&&sampleText(i)===text)
- $('sample').options[0].textContent=text.trim()?'Custom syllabus':'Choose an example'
- $('sample').options[0].disabled=true
+
+
+ if(match<0)customDraft=text
  $('sample').selectedIndex=Math.max(0,match)
 }
 $('raw').oninput=syncExample
@@ -52,6 +55,7 @@ $('add').onclick=()=>{
  showDates()
 }
 function fill(){
+ customDraft=''
  blocked=[...(state.off||[])]
  showDates()
  $('weekend').value=state.weekend??state.daily

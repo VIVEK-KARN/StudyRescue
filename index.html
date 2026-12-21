@@ -134,10 +134,10 @@ progress{width:100%;background:#ede8dc}progress::-webkit-progress-bar{background
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
 <form id="record"><label>Minutes studied<input type="number" id="minutes" min="1" required></label>
 <small id="limit"></small><button class="primary">Save progress</button></form></dialog><dialog id="editor" aria-labelledby="title">
-<form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Example syllabus<select id="sample"><option value="">Choose an example</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
-<small>Start with the most important topic. Use one line per topic. Add | minutes or leave it out for 45 minutes.</small>
-<label>Topics and estimates<textarea id="raw" rows="6" required></textarea></label>
-<label>Exam or target date<input type="date" id="exam" required></label>
+<form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Syllabus<select id="sample"><option value="custom">Custom syllabus</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
+<small>Choose Custom syllabus to write your own plan, or edit any example below. Put your highest priority first. Enter one topic per line, like SQL joins | 60 for one hour. A topic without minutes gets 45 minutes.</small>
+<label>Topics and estimates<textarea id="raw" rows="6" placeholder="SQL basics | 45&#10;SQL joins | 60&#10;Practice questions | 45" required></textarea></label>
+<label>Target date (kept free for your exam)<input type="date" id="exam" required></label>
 <label>Mon–Fri · minutes per day<input id="daily" type="number" min="0" max="1440" required></label>
 <label>Sat–Sun · minutes per day<input id="weekend" type="number" min="0" max="1440" required></label>
 <small>Use 0 for days you want to keep free.</small>

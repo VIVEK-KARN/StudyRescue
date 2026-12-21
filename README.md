@@ -51,3 +51,13 @@ Only saved progress persists. Closing the timer or refreshing the page discards 
 Select a day in Next 7 days for its topic breakdown. Spare time is available study time before the target date minus all unfinished work. A shortfall means some work will not fit. Try skipping a busy day to compare the recovery options. Restore today to reverse the skip.
 
 [Preview the focus timer](docs/focus.png)
+
+## Try a custom plan
+
+Open Edit study plan and choose Custom syllabus. You can also type directly over an example. Try these three lines.
+
+    SQL basics | 45
+    SQL joins | 60
+    Practice questions | 45
+
+Set the target three days from today, both daily budgets to 60 minutes and no blocked dates. Select Update plan. Starting with no previous sessions, you have 180 minutes for 150 minutes of study. Skip today and the 30 minutes of spare time become a 30-minute shortfall. Preview new hours suggests 75 minutes on each remaining day. Restore today to undo the skip.
