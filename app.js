@@ -156,7 +156,7 @@ $('setup').onsubmit=e=>{
 }
 $('clear').onclick=()=>{
  if(!confirm('Clear the plan and all completed sessions?'))return
- state={topics:[],log:[],daily:45,weekend:120,off:[],exam:offset(today(),7)}
+ state={version:state.version,parents:state.parents,topics:[],log:[],daily:45,weekend:120,off:[],exam:offset(today(),7)}
  fill();save();$('raw').focus()
 }
 $('skip').onclick=()=>{state.skip=state.skip===today()?null:today();save()}
@@ -348,6 +348,7 @@ function recordMinutes(block,minutes,day,source,at=Date.now()){
  state.log.push({name:block.name,minutes,day,source,at,pin:block.pin})
 }
 function startSession(block,day,restored=null){
+ if(!restored&&state.timer)return $('pill').click()
  if(!restored&&today()!==day)return render()
  const dialog=$('session'),field=$('minutes'),toggle=$('toggle')
  const full=block.minutes*60000
@@ -358,6 +359,7 @@ function startSession(block,day,restored=null){
   persist()
  }
  $('subject').textContent=block.name
+ setupDesk(block)
  setupAudio()
  toggle.disabled=false
  field.max=block.minutes
@@ -365,6 +367,8 @@ function startSession(block,day,restored=null){
  field.placeholder='1–'+block.minutes
  detachTimer=()=>{
   finished=true
+  $('pill').hidden=true
+  $('player').replaceChildren()
   clearInterval(interval)
   stopAudio()
   document.removeEventListener('visibilitychange',tick)
@@ -376,7 +380,7 @@ function startSession(block,day,restored=null){
   persist()
  }
  function log(minutes,source){
-  if(finished||!dialog.open)return
+  if(finished)return
   const doneId=source==='Timer'&&state.version?'end-'+state.version:null
   detachTimer()
   delete state.timer
@@ -386,12 +390,13 @@ function startSession(block,day,restored=null){
   if(block.pomodoro&&source==='Timer')startBreak()
  }
  function tick(){
-  if(finished||!dialog.open)return
+  if(finished)return
   if(running)remaining=Math.max(0,Math.min(full,end-Date.now()))
   $('dial').style.setProperty('--time',remaining/full*100+'%')
   $('dial').classList.toggle('paused',!running)
   const seconds=Math.ceil(remaining/1000)
   $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
+  $('pill').textContent=(running?'◉ ':'Ⅱ ')+$('clock').textContent+' · '+block.name
   toggle.textContent=running?'Pause':'Resume'
   $('limit').textContent=running?
    'Return on this browser to recover your timer. At zero, '+block.minutes+' minutes are logged automatically. Pause for breaks.':
@@ -420,6 +425,8 @@ function startSession(block,day,restored=null){
  }
  field.onfocus=()=>{if(running)pause()}
  field.oninput=()=>{if(running){running=false;stopAudio();tick()}checkpoint()}
+ $('mini').onclick=()=>{dialog.close();$('pill').hidden=false}
+ $('pill').onclick=()=>{if(!finished){dialog.showModal();$('pill').hidden=true}}
  dialog.oncancel=e=>{e.preventDefault();close()}
  $('leave').onclick=close
  $('record').onsubmit=e=>{e.preventDefault();log(Number(field.value),'Manual')}
@@ -890,6 +897,7 @@ $('analytics').onclick=()=>{
  const top=insight(box)
  add(top,'h3',durationText(r.current)+' · last 7 days')
  add(top,'small','Previous 7 days · '+durationText(r.previous)+'   /   Plan total · '+durationText(r.total)+' logged of '+durationText(r.target)+' estimated')
+ weeklyBars(top,r)
  add(box,'h3','Activity · last 28 days')
  add(box,'small',r.active+(r.active===1?' active day':' active days')+' out of 28 ('+Math.round(r.active/28*100)+'%). Select a date to see minutes logged.')
  const heat=add(box,'div','')
@@ -1048,7 +1056,8 @@ function monthView(selected=today()){
 $('monthTab').onclick=()=>monthView()
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function theme(){
- document.body.classList.toggle('dark',profile.theme==='dark'||(!profile.theme&&systemTheme.matches))
+ document.body.dataset.palette=profile.theme||''
+ document.body.classList.toggle('dark',['dark','forest','violet','black'].includes(profile.theme)||(!profile.theme&&systemTheme.matches))
 }
 theme()
 systemTheme.addEventListener('change',theme)
@@ -1078,7 +1087,7 @@ $('prefsTab').onclick=()=>{
  }
  const select=add(add(box,'label','Appearance'),'select','')
  select.id='theme'
- for(const [value,name] of [['','Follow system'],['light','Light'],['dark','Midnight']])add(select,'option',name).value=value
+ for(const [value,name] of [['','Follow system'],['light','Light'],['dark','Midnight'],['forest','Emerald forest'],['violet','Midnight amethyst'],['gold','Champagne gold'],['ice','Arctic glass'],['rose','Rose quartz'],['black','OLED black']])add(select,'option',name).value=value
  select.value=profile.theme||''
  action(box,'Save settings',()=>{
   Object.assign(profile,{name:input.value.trim(),avatar,theme:select.value})
@@ -1232,5 +1241,3 @@ function startBreak(){
   if(!left){clearInterval(breakInterval);next.textContent='Choose next session'}
  },500)
 }
-
-restoreTimer()

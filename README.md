@@ -112,3 +112,11 @@ Paired browsers transfer the active plan, logs, revision history, calendar pins 
 **Privacy and limits.** The free [PeerJS](https://peerjs.com/) service coordinates direct connections and sees network metadata. The plan is encrypted with Web Crypto AES-GCM before transport. The pairing secret and study state are stored in local browser storage, so use trusted devices. Public networks, firewalls and relay availability can prevent connection. For offline handoff use **Offline transfer and recovery**. Exported JSON contains unencrypted private study data. No subscription, cloud database or paid API is required.
 
 The vendor directory contains PeerJS 1.5.5 and QR Code Generator 1.4.4 with MIT notices. The app loads them on demand. Run node sync-check.cjs with an Edge executable path to exercise two isolated browser profiles with synthetic data. This test contacts the signaling service.
+
+## Study tools and handoff
+
+Use **Quick actions** or Ctrl/Cmd + K to search. Try **What if?** to preview weekday and weekend time budgets without editing the plan. Analytics compares the last seven days with the prior seven. Settings includes six additional palettes.
+
+Start a timer and open **Study workspace** for topic notes and an optional YouTube embed. Notes are stored by topic name on this browser. Loading a video connects to YouTube. Some videos or local file previews restrict embeds. Minimize to browse the dashboard, then tap the floating timer to return. Pause before taking a break.
+
+Automatic cloud handoff is optional and disabled until the site owner completes the [free Spark setup](docs/free-sync.md). Direct pairing remains available. Never rely on unsent offline edits being available on a second device.

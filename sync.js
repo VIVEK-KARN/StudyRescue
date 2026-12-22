@@ -218,6 +218,7 @@
   }catch{if(token===epoch)status('Connection unavailable. Use HTTPS and check your internet or save a backup.','Retry sync')}
  }
  function begin(host,code){
+  if(window.cloudActive)return status('Disconnect cloud sync first.')
   if(!validCode(code)){status('Enter all 32 characters of the private code.');return}
   try{
    if(!state.version)persist()
@@ -253,6 +254,7 @@
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  function importPlan(s){
+  if(window.cloudActive)return alert('Disconnect cloud sync before restoring a backup.')
   validate(s)
   if(!confirm('Replace your plan with '+summary(s)+'? This disconnects sync and keeps one previous copy.'))return
   unlink()
@@ -273,5 +275,6 @@
   if(!pair)$('joinCode').value=fragment
   open()
  }
+ window.bridge={validate,summary,replace,paired:()=>!!pair,backup:s=>localStorage.setItem(backupKey,JSON.stringify(s)),refresh}
  if(pair)connect()
 })()

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}

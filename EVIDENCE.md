@@ -129,3 +129,10 @@ A learner switching from laptop to phone needs the active timer deadline as well
 The browser test linked isolated desktop and touch-emulated profiles through PeerJS. It compared timer deadlines, paused on the second profile, sent 17 logged minutes to the first and reversed the entry from the first. Reconnection restored the paused timer. A simulated conflicting offline edit required a choice and preserved the previous local copy. The browser suite also exercised backup download and import.
 
 Both devices must overlap online for direct synchronization. This does not establish physical phone compatibility or connectivity across all networks. Profiles remain local and exported backups are plain JSON.
+
+## Staggered device handoff and study tools
+
+- **Need and design.** The learner may shut down a laptop before opening a phone. A shared store can retain a paused deadline and the log. Direct pairing still needs overlapping connectivity. The optional cloud path uses Google authentication, an owner-only Firestore document and transactions to check revisions. See [setup and constraints](docs/free-sync.md).
+- **Implementation.** [Cloud reconciliation](cloud.js), [access rules](firestore.rules) and [study tools](studio.js). The time-budget preview reuses the deterministic scheduler. Notes remain local.
+- **Verification.** 22 Node tests passed, including [revision decisions](cloud.test.js) and a [simulated sequential handoff](handoff.test.js) with offline divergence. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels. A keyboard test found Enter dismissed the newly opened preview. Preventing the default action fixed it. Checks included zero availability, minimizing and reopening the timer, notes, invalid video input and offline recovery.
+- **Release boundary.** No Firebase project, credentials or payment account were provisioned. The real sign-in, Firestore rules, live handoff, embedded playback and physical phone still need verification. The included automation runs Node tests before packaging. No model or effort settings are inferred for this update.

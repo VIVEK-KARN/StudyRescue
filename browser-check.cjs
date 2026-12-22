@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
@@ -29,6 +29,13 @@ async function run(){
    if(process.env.PREVIEWS && width!==320)await page.waitForTimeout(400).then(()=>page.screenshot({path:'docs/'+name+'-'+width+'.png'}))
   }
   await capture('dashboard')
+  await click('commands')
+  await page.fill('#panelBody input','what')
+  await page.press('#panelBody input','Enter')
+  await page.locator('#panelBody input[type=range]').first().fill('0')
+  await page.locator('#panelBody input[type=range]').last().fill('0')
+  assert.match(await page.textContent('#panelBody'),/would not fit/)
+  await fits();await click('panelClose')
   await click('syncButton')
   await fits()
   await capture('sync')
@@ -69,6 +76,15 @@ async function run(){
   await click('focusTab')
   await page.getByText('Pomodoro',{exact:false}).first().click()
   assert.equal(await page.textContent('#clock'),'25:00')
+  await page.click('#desk summary')
+  await page.fill('#notes','Sample note')
+  await page.fill('#lessonUrl','https://example.org')
+  await click('watch')
+  assert.match(await page.textContent('#player'),/youtu.be/)
+  await fits()
+  await click('mini');await click('pill')
+  assert.equal(await page.inputValue('#notes'),'Sample note')
+  await page.click('#desk summary')
   await click('expand')
   await fits()
   for(const kind of ['rain','keys','ocean'])await page.selectOption('#sound',kind)

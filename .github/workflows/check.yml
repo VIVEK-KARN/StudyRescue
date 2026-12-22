@@ -18,6 +18,9 @@ jobs:
             index.html
             app.js
             sync.js
+            studio.js
+            cloud.js
+            firestore.rules
             vendor/
             plan.js
             sw.js
