@@ -126,13 +126,16 @@ function rememberDates(){
  for(const d of schedule(state,now).days)past[d.day]=d.blocks.reduce((n,b)=>n+b.minutes,0)
  state.expected=past
 }
-function persist(){
+function persist(completion){
+ const parent=state.version
+ state.version=completion||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'))
+ state.parents=parent?[parent,...(state.parents||[])].slice(0,100):[]
  rememberDates()
  $('reward').hidden=true
- try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
+ try{localStorage.setItem(key,JSON.stringify(state));document.dispatchEvent(new Event('syncchange'));$('storage').textContent='Saved in this browser'}catch{warn()}
 }
-function save(){
- persist()
+function save(completion){
+ persist(completion)
  render()
 }
 $('setup').onsubmit=e=>{
@@ -338,11 +341,11 @@ setInterval(()=>{if(today()!==last){last=today();render()}},30000)
 
 
 let detachTimer=()=>{}
-function recordMinutes(block,minutes,day,source){
+function recordMinutes(block,minutes,day,source,at=Date.now()){
  if(block.pin){
   state.pins=(state.pins||[]).map(p=>p.id===block.pin?{...p,minutes:p.minutes-minutes}:p).filter(p=>p.minutes>0)
  }
- state.log.push({name:block.name,minutes,day,source,at:Date.now(),pin:block.pin})
+ state.log.push({name:block.name,minutes,day,source,at,pin:block.pin})
 }
 function startSession(block,day,restored=null){
  if(!restored&&today()!==day)return render()
@@ -374,10 +377,11 @@ function startSession(block,day,restored=null){
  }
  function log(minutes,source){
   if(finished||!dialog.open)return
+  const doneId=source==='Timer'&&state.version?'end-'+state.version:null
   detachTimer()
   delete state.timer
-  recordMinutes(block,minutes,day,source)
-  save()
+  recordMinutes(block,minutes,day,source,source==='Timer'?end:Date.now())
+  save(doneId)
   reward(minutes)
   if(block.pomodoro&&source==='Timer')startBreak()
  }
@@ -952,7 +956,7 @@ $('install').onclick=()=>{
  add(box,'p','On iPhone or iPad, open the live site in Safari and choose Share → Add to Home Screen. On Android, look for Install app or Add to Home screen in the browser menu.')
  add(box,'h3','Laptop')
  add(box,'p','In Edge or Chrome, use the install icon in the address bar or the browser menu if available.')
- add(box,'small','Open once online and check offline readiness before disconnecting. Plans and timers stay in this browser or installed app. Different devices, browsers and some installed copies use separate storage.')
+ add(box,'small','Open once online and check offline readiness before disconnecting. Plans and timers stay in this browser or installed app. Use Sync devices in each copy to pair two devices.')
 }
 
 const preferencesKey='studyrescue-display'
@@ -1060,9 +1064,11 @@ document.addEventListener('planupdate',greet)
 setInterval(greet,60000)
 $('prefsTab').onclick=()=>{
  const box=openPanel('Settings')
+ action(box,'Sync devices',()=>{$('panel').close();$('syncButton').click()})
  const label=add(box,'label','Your name (optional)')
  const input=add(label,'input','')
  input.maxLength=32;input.value=profile.name||'';input.id='userName'
+ add(box,'small','Choose an avatar for the greeting beside your name. This is not an account or sign-in.')
  const pick=add(box,'nav','')
  const choices=['✦','🌙','🦉','🪐','🎓','🌻']
  let avatar=profile.avatar||choices[0]

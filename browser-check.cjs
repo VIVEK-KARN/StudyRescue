@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
@@ -29,6 +29,17 @@ async function run(){
    if(process.env.PREVIEWS && width!==320)await page.waitForTimeout(400).then(()=>page.screenshot({path:'docs/'+name+'-'+width+'.png'}))
   }
   await capture('dashboard')
+  await click('syncButton')
+  await fits()
+  await capture('sync')
+  await page.click('#devices summary')
+  const transfer=page.waitForEvent('download')
+  await click('exportPlan')
+  const backup=await (await transfer).path()
+  page.once('dialog',d=>d.accept())
+  await page.setInputFiles('#importPlan',backup)
+  await page.waitForFunction(()=>document.querySelector('#deviceStatus').textContent.includes('restored locally'))
+  await click('syncClose')
   if(width>980){
    await click('collapse');await fits();await click('collapse')
   }

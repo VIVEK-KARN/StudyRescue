@@ -1,6 +1,6 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studyrescue-'))
-for(const file of ['plan.js','app.js'])fs.copyFileSync(file,path.join(dir,file))
+for(const file of ['plan.js','app.js','sync.js'])fs.copyFileSync(file,path.join(dir,file))
 const html=fs.readFileSync('index.html','utf8')+`
 <script>
 window.onerror=message=>document.title=String(message)

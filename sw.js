@@ -1,5 +1,5 @@
-const cacheName='studyrescue-shell-v2'
-const files=['./','./index.html','./plan.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']
+const cacheName='studyrescue-shell-v3'
+const files=['./','./index.html','./plan.js','./app.js','./sync.js','./vendor/qrcode.js','./vendor/peerjs.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))))

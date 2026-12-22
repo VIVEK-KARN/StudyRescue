@@ -393,6 +393,22 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
  @keyframes award{from{opacity:.35;transform:translateX(-12px) scale(.94)}}
 }
 @media(max-width:600px){#welcome div{min-width:0}#welcome small{font-size:12px;line-height:1.4;display:block}#rail button{min-height:52px}}
+#devices{padding:0 20px 24px;width:min(560px,95vw);max-height:90dvh;overflow-wrap:anywhere}
+#devices header{position:sticky;top:0;background:inherit;z-index:1}
+#devices p,#devices h3{margin:14px 0 8px}
+#devices button{min-height:42px}
+#devices small{display:block;margin:12px 0}
+#devices nav{justify-content:flex-start;gap:8px;margin:12px 0}
+#deviceStatus{padding:12px 15px;border-radius:12px;background:#ede9fc;color:#352568}
+#inviteCode,#joinCode{font:16px monospace;letter-spacing:.4px}
+#inviteQR img{display:block;max-width:100%;height:auto;margin:auto;border-radius:12px}
+#syncButton{margin-left:auto;flex:none}
+#welcome #tour{margin-left:0}
+#pairIssue{background:#fcf1d7;color:#28233f;border-radius:12px;padding:14px;margin-top:14px}
+#pairIssue small{color:#363256}
+#devices [hidden]{display:none!important}
+@media(max-width:700px){#welcome{flex-wrap:wrap}#welcome>div{flex:1;min-width:55%}#syncButton{margin-left:0}#syncButton,#welcome #tour{flex:1;min-height:40px}}
+@media print{#devices,#syncButton{display:none!important}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
@@ -405,7 +421,7 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <button id="awardsTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M8 15L6 22l6-3 6 3-2-7"/></svg><span>Awards</span></button>
 <button id="prefsTab"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Settings</span></button>
 </nav>
-<section id="welcome"><button id="avatar" aria-label="Personalize your profile">✦</button><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="tour">Quick tour</button></section>
+<section id="welcome"><button id="avatar" aria-label="Personalize your profile">✦</button><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="syncButton">⇄ Sync devices</button><button id="tour">Quick tour</button></section>
 <main id="output" class="arrive">
 <section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
@@ -443,7 +459,40 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <div><dt>Study streak</dt><dd id="streak"></dd></div>
 </dl><small>Includes timed and manually logged minutes. See Completed for individual entries.</small></section>
 </aside></div></main>
-<div id="reward" hidden role="status"></div><footer><small id="storage">Offline planner · Data stays in this browser</small></footer>
+<div id="reward" hidden role="status"></div><footer><small id="storage">Stored locally · Sync is optional</small></footer>
+<dialog id="devices" aria-labelledby="deviceTitle">
+<header><h2 id="deviceTitle">Sync devices</h2><button id="syncClose">Close</button></header>
+<p id="deviceStatus" role="status">Not paired</p>
+<small>Free, direct sync between two devices. Keep both online with StudyRescue open until both say “Synced”. Your plan, time log and timer travel together. Profile and appearance stay local.</small>
+<div id="pairIssue" hidden>
+<h3 id="issueTitle">Choose a plan</h3>
+<p id="localSummary"></p><p id="remoteSummary"></p>
+<small>Keep one version on both devices. Before replacing a plan, this browser keeps a recovery copy. There is no automatic merge.</small>
+<nav><button id="takeRemote" class="primary">Use other device</button><button id="keepLocal">Use this device</button></nav>
+</div>
+<div id="startPair">
+<h3>1. On the device with your plan</h3>
+<button id="hostPair" class="primary">Create pairing code</button>
+<h3>2. On your second device</h3>
+<p>Scan the QR with your camera or enter the code below. To pair an installed app, enter the code inside that app.</p>
+<input id="joinCode" aria-label="Pairing code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter pairing code">
+<nav><button id="joinPair">Connect</button></nav>
+</div>
+<div id="linkedPair" hidden>
+<div id="invite" hidden>
+<small>Keep this code private. Anyone with it can access and change this plan while connected.</small>
+<div id="inviteQR"></div><input id="inviteCode" aria-label="Private pairing code" readonly>
+<nav><button id="copyCode">Copy code</button><button id="hideCode">Hide code</button></nav>
+</div>
+<nav><button id="showCode">Show code</button><button id="retryPeer">Reconnect</button><button id="unlink">Disconnect &amp; forget</button></nav>
+</div>
+<small>Pairing uses PeerJS Cloud for connection setup. Plan data is encrypted before transfer. The connection service sees network metadata. This is not a cloud backup. If a network blocks pairing, transfer a file below.</small>
+<details><summary>Offline transfer and recovery</summary>
+<p>The backup contains your private study data in plain text. Transfer it only to a device you trust.</p>
+<nav><button id="exportPlan">Save backup</button><button id="restorePlan">Restore previous copy</button></nav>
+<label>Import backup<input id="importPlan" type="file" accept=".json,application/json"></label>
+</details>
+</dialog>
 <dialog id="panel" aria-labelledby="panelTitle">
 <header><h2 id="panelTitle"></h2><button id="panelClose">Close</button></header>
 <div id="panelBody"></div></dialog>
@@ -482,10 +531,10 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <h3>5. Review and adapt</h3>
 <p>Use Rescue plan to protect essential topics. Revision schedules short recall checks after completing a topic. Analytics compares your last two weeks. Select Install app to check offline readiness.</p>
 <h3>Where is my plan saved?</h3>
-<p>This browser keeps one active plan. Use Reminders to export the calendar or print a copy before replacing it.</p>
+<p>This browser keeps one active plan. To continue elsewhere, open Sync devices on both screens. Create the code on the device with your progress. Enter it on your other device, choose Use other device and wait for Synced before switching. Use Reminders to export the calendar or print a copy before replacing it.</p>
 </dialog>
 <dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
-<nav><button id="expand">Full screen</button><select id="sound" aria-label="Focus sound"><option value="">Silence</option><option value="rain">Rain</option><option value="ocean">Ocean</option><option value="keys">Soft keys</option></select></nav>
+<nav><button id="timerSync">Sync devices</button><button id="expand">Full screen</button><select id="sound" aria-label="Focus sound"><option value="">Silence</option><option value="rain">Rain</option><option value="ocean">Ocean</option><option value="keys">Soft keys</option></select></nav>
 <label id="volumeRow" hidden>Volume<input type="range" id="volume" min="0" max="100" value="25"></label>
 <small id="soundStatus"></small>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
@@ -504,6 +553,6 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <p id="error" role="alert"></p><button class="primary">Update plan →</button>
 <nav><button type="button" id="clear">Start fresh</button></nav>
 
-</form></dialog><script src="plan.js"></script><script src="app.js"></script></body></html>
+</form></dialog><script src="plan.js"></script><script src="app.js"></script><script src="sync.js"></script></body></html>
 
 
