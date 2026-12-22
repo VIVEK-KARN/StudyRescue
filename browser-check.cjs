@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'library.js':'text/javascript','studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'feedback.html':'text/html','library.js':'text/javascript','studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
@@ -29,6 +29,25 @@ async function run(){
    if(process.env.PREVIEWS && width!==320)await page.waitForTimeout(400).then(()=>page.screenshot({path:'docs/'+name+'-'+width+'.png'}))
   }
   await capture('dashboard')
+  const google=page.locator('#googleSearch input')
+  await google.fill('SQL & joins')
+  await context.route('https://www.google.com/search**',route=>route.fulfill({contentType:'text/html',body:'Destination intercepted'}))
+  const newTab=context.waitForEvent('page')
+  if(width===1366)await google.press('Enter')
+  else await page.tap('#googleSearch button')
+  const target=await newTab
+  await target.waitForLoadState()
+  assert.equal(target.url(),'https://www.google.com/search?q=SQL+%26+joins')
+  await target.close()
+  await google.fill('')
+  const survey=await context.newPage()
+  await survey.goto(new URL('feedback.html',url).href)
+  for(const id of ['device','outcome','find','ease'])await survey.selectOption('#'+id,{index:1})
+  await survey.fill('#gap','Test only');await survey.fill('#change','Test only')
+  await survey.click('#test button')
+  assert.match(await survey.inputValue('#reply'),/Private feedback only/)
+  assert.ok(await survey.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await survey.close()
   await click('library')
   await page.fill('#libraryNote','Review tomorrow')
   await page.fill('[aria-label="Bookmark URL"]','https://example.org/guide')

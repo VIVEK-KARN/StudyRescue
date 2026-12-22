@@ -2,7 +2,9 @@
 
 [Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-Select **Search** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
+[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+
+Use the Google Search field on the dashboard for web results in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
 
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 

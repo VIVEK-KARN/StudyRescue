@@ -16,6 +16,7 @@ jobs:
           name: StudyRescue
           path: |
             index.html
+            feedback.html
             app.js
             sync.js
             studio.js

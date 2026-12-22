@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try StudyRescue · 3-minute test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#e9e5fb,#fbf9f5 480px);color:#241e40;font:16px/1.55 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:32px 16px 72px}
+h1{font:normal clamp(32px,6vw,46px)/1.12 Georgia;margin:15px 0}
+section,form{background:white;border:1px solid #e6e0f0;border-radius:22px;padding:clamp(16px,4vw,30px);margin-top:18px;box-shadow:0 14px 44px #32177309}
+h2{font-size:20px;margin:0}label{display:block;margin:18px 0 6px;font-weight:600}select,textarea,input,button,a{font:inherit;border-radius:12px;padding:12px;border:1px solid #c5bed7;color:inherit}textarea,input,select{width:100%;background:white}button,a{display:inline-block;background:#493398;color:white;text-decoration:none;cursor:pointer;font-weight:600;margin:6px 4px 6px 0}small,p{color:#554f69}b{color:#503699}ol{padding-left:21px}li{padding:5px 0}#reply{background:#f5f3fd;font-size:15px}button:focus-visible,a:focus-visible{outline:3px solid #d08c22}#status{overflow-wrap:anywhere}[hidden]{display:none}
+</style></head><body><main>
+<b>StudyRescue &nbsp; / &nbsp; 3-minute test</b>
+<h1>What happens when you miss a study day?</h1>
+<p>Help Vivek improve the planner. Honest criticism is welcome. No sign-in or real study data needed.</p>
+<section><h2>1 &nbsp; Try the sample plan</h2>
+<ol><li>Open the app below and select <strong>How to use</strong>. Find the SQL interview example.</li>
+<li>Select <strong>Skip today</strong>. What changed? Find a way to fit the remaining work before the interview.</li>
+<li>Close the guide. Find where you would search your own notes and where you would search the web. Return to this tab.</li></ol>
+<a href="./" target="_blank" rel="noopener">Open StudyRescue ↗</a>
+<p>The guide runs separately from your own plan. Leave “Edit this example” alone.</p></section>
+<form id="test"><h2>2 &nbsp; Tell us what happened</h2>
+<label for="device">Which device did you use?</label>
+<select id="device" required><option value="">Choose one</option><option>Phone</option><option>Laptop or desktop</option><option>Tablet</option></select>
+<label for="outcome">Could you recover the schedule?</label>
+<select id="outcome" required><option value="">Choose one</option><option>Yes, on my own</option><option>Yes, with help</option><option>No</option><option>Could not try it</option></select>
+<label for="gap">What did the planner tell you after skipping today?</label>
+<textarea id="gap" rows="2" maxlength="400" required></textarea>
+<label for="find">Could you tell the two searches apart?</label>
+<select id="find" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Only found one</option><option>Did not try</option></select>
+<label for="ease">How easy was the app to use?</label>
+<select id="ease" required><option value="">Choose one</option><option>1 – Very difficult</option><option>2 – Difficult</option><option>3 – Neutral</option><option>4 – Easy</option><option>5 – Very easy</option></select>
+<label for="change">What would you keep or change first?</label>
+<textarea id="change" rows="3" required maxlength="600"></textarea>
+<label for="consent">May Vivek include your feedback in public challenge evidence?</label>
+<select id="consent"><option>Private feedback only</option><option>Anonymous summary only</option><option>Anonymous summary and quotation</option></select>
+<p>Leave out names and contact details. Your answers stay here until you copy or share them. The messaging app you choose may identify you to the recipient.</p>
+<button type="submit">Preview my reply</button></form>
+<section id="result" hidden><h2>3 &nbsp; Reply to the person who invited you</h2>
+<p>Send this text in the original chat. Nothing has been sent yet.</p>
+<textarea readonly id="reply" rows="11" aria-label="Feedback preview"></textarea>
+<button id="copy">Copy reply</button><button hidden id="share">Share reply</button><p role="status" id="status"></p></section>
+</main><script>
+const el=id=>document.getElementById(id)
+const fields={device:'Device',outcome:'Recovery',gap:'What changed',find:'Search clarity',ease:'Ease',change:'Suggestion',consent:'Permission'}
+el('test').oninput=()=>{el('result').hidden=true;el('status').textContent=''}
+el('test').onsubmit=e=>{
+ e.preventDefault()
+ el('reply').value=['StudyRescue test',...Object.entries(fields).map(([id,label])=>label+' — '+el(id).value.trim())].join('\n')
+ el('result').hidden=false
+ el('result').scrollIntoView()
+}
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('reply').value);el('status').textContent='Copied. Paste into the original chat and send.'}
+ catch{el('reply').focus();el('reply').select();el('status').textContent='Copy the selected text and paste it in the original chat.'}
+}
+if(navigator.share){
+ el('share').hidden=false
+ el('share').onclick=async()=>{try{await navigator.share({text:el('reply').value})}catch{el('status').textContent='You can copy your reply instead.'}}
+}
+</script></body></html>

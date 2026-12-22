@@ -4,6 +4,14 @@
 
 ## Current release
 
+[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+
+The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the handoff at 00:42 and search at 01:12.
+
+**Feedback protocol.** Ask independent testers to skip a day, recover the SQL plan and distinguish web search from private search. Record whether they completed recovery without help, their ease rating and their main suggestion. The form prepares replies for testers to share directly. No independent responses are claimed here. Include only summaries or quotations for which testers gave permission.
+
+**Google search.** The separate dashboard form submits only the typed web query to Google in a new tab. Browser checks intercept the destination with synthetic text, verify URL encoding and check that the feedback form defaults to private responses.
+
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
 **Verification** · 27 Node tests passed. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
