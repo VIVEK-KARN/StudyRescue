@@ -10,11 +10,11 @@ The walkthrough uses actual browser captures with sample data, on-screen explana
 
 **Feedback protocol.** Ask independent testers to skip a day, recover the SQL plan and distinguish web search from private search. Record whether they completed recovery without help, their ease rating and their main suggestion. The form prepares replies for testers to share directly. No independent responses are claimed here. Include only summaries or quotations for which testers gave permission.
 
-**Dashboard walkthrough and search.** The 90-second video plays in a dialog with chapter controls. The Edge suite checks playback, a jump to the sync chapter, pause on close and inline results with a Wikipedia test response at three widths. Pressing Enter in the resource field requests Wikipedia excerpts. Choosing Google opens full web results in a new tab. Browser checks intercept the destination with synthetic text, verify URL encoding and check that the feedback form defaults to private responses.
+**Dashboard walkthrough and search.** The 90-second video plays in a dialog with chapter controls. The Edge suite checks playback, a jump to the sync chapter, pause on close and inline results with a Wikipedia test response at three widths. Enter now runs Google Programmable Search across [50 resources](docs/study-sites.html) with SafeSearch enabled. The first browser check caught the default Google overlay blocking the dashboard close control. Switching the engine to Results only resolved it. A real photosynthesis query returned National Geographic Education results at 1366, 390 and 320 pixels. The Wikipedia and Full web options remain separate. Browser checks intercept the destination with synthetic text, verify URL encoding and check that the feedback form defaults to private responses.
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
-**Verification** · 27 Node tests passed. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+**Verification** · 28 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
 
 ## What happens when you miss a day?
 
@@ -117,7 +117,7 @@ Effort settings were unavailable across these entries. Verification scope cannot
 
 ### Automated verification
 
-Run node --test from the repository root with Node 24. All 27 tests passed on the search release. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
+Run node --test from the repository root with Node 24. All 28 tests passed on the educational search release. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
 
 [Node tests](https://github.com/VIVEK-KARN/StudyRescue/blob/main/plan.test.js)  ·  [CI run](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743739858)  ·  [Pages deployment](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743737304)  ·  [Browser checks](https://github.com/VIVEK-KARN/StudyRescue/blob/main/smoke.js)
 

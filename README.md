@@ -6,7 +6,7 @@
 
 Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 
-Enter a topic in the dashboard search field and press Enter or Search for expandable Wikipedia excerpts on the same page. Only the submitted query goes to Wikipedia. Choose **Google ↗** to send the query to Google for full web results in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
+Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
 
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 

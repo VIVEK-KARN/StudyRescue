@@ -81,7 +81,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||['pill','watchDemo','inlineSearch','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||['pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -231,6 +231,11 @@ $('googleSearch').onsubmit=async event=>{
  const query=$('resourceQuery').value.trim()
  if(!query)return
  resourceRequest?.abort()
+ if(event.submitter!==$('wikiSearch')){
+  $('resourcePanel').hidden=true
+  return searchLearning(query)
+ }
+ $('education').hidden=true
  const request=resourceRequest=new AbortController()
  const hits=$('resourceHits'),message=$('resourceMessage')
  hits.replaceChildren()
@@ -259,4 +264,50 @@ $('googleSearch').onsubmit=async event=>{
  }catch{
   if(resourceRequest===request)message.textContent='Wikipedia is unavailable. Check your connection and try again, or use Search my studies offline.'
  }finally{clearTimeout(timeout)}
+}
+
+// The standard, ad-supported Search Element is loaded only on a study-web query.
+let googleEngine,learningSequence=0
+function getLearningEngine(){
+ if(googleEngine)return googleEngine
+ googleEngine=new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>reject(Error('Search unavailable')),14000)
+  window.__gcse={parsetags:'explicit',callback:()=>{
+   try{
+    const api=window.google.search.cse.element
+    if(!api.getElement('studySearch'))api.render({div:'learningResults',tag:'searchresults-only',gname:'studySearch',
+     attributes:{autoSearchOnLoad:false,enableHistory:false,linkTarget:'_blank'}})
+    const engine=api.getElement('studySearch')
+    if(!engine)throw Error()
+    clearTimeout(timeout)
+    resolve(engine)
+   }catch(error){clearTimeout(timeout);reject(error)}
+  }}
+  const script=document.createElement('script')
+  script.src='https://cse.google.com/cse.js?cx=66356d66fd8604fca'
+  script.async=true
+  script.onerror=()=>{clearTimeout(timeout);script.remove();reject(Error('Google unavailable'))}
+  document.head.append(script)
+ })
+ return googleEngine
+}
+$('closeLearning').onclick=()=>{
+ learningSequence++
+ $('education').hidden=true
+ $('resourceQuery').focus()
+}
+async function searchLearning(query){
+ const seq=++learningSequence
+ const status=$('learningStatus')
+ $('education').hidden=false
+ status.textContent='Loading Google search…'
+ try{
+  const engine=await getLearningEngine()
+  if(learningSequence!==seq||$('education').hidden)return
+  status.textContent=''
+  engine.execute(query)
+ }catch{
+  googleEngine=null
+  if(learningSequence===seq)status.textContent='Google could not load. Check your connection or try Wikipedia.'
+ }
 }

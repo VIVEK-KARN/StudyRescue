@@ -47,8 +47,22 @@ async function run(){
   await fits();await click('closeDemo')
   await page.waitForFunction(()=>document.querySelector('#demoVideo').paused)
   await context.route('https://en.wikipedia.org/w/api.php**',route=>route.fulfill({headers:{'access-control-allow-origin':'*'},json:{query:{pages:[{index:1,title:'Join (SQL)',extract:'Join two tables.'}]}}}))
+  if(process.env.CHECK_GOOGLE){
+   page.on('requestfailed',req=>{if(req.url().includes('cse.google.com'))console.log(req.failure())})
+   await google.fill('photosynthesis')
+   await google.press('Enter')
+   await page.waitForSelector('#learningResults .gsc-webResult a.gs-title',{timeout:18000})
+   assert.equal(context.pages().length,1)
+   assert.deepEqual(errors,[])
+   console.log(width,(await page.innerText('#education')).slice(0,300),errors)
+   if(process.env.PREVIEWS)await page.screenshot({path:'../google-'+width+'.png'})
+   await fits()
+   await click('closeLearning')
+   await context.close()
+   continue
+  }
   await google.fill('SQL & joins')
-  await google.press('Enter')
+  await page.click('#wikiSearch')
   await page.waitForSelector('#resourceHits details[open] p')
   assert.match(await page.textContent('#resourceHits'),/Join two tables/)
   assert.equal(context.pages().length,1)

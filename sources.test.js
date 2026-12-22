@@ -1,0 +1,13 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+test('50 distinct educational sites match the published search directory',()=>{
+ const read=name=>fs.readFileSync(path.join(__dirname,'docs',name),'utf8')
+ const patterns=read('study-sites.txt').trim().split(/\r?\n/)
+ const domains=patterns.map(pattern=>pattern.replace(/^\*\./,'').split('/')[0])
+ const links=[...read('study-sites.html').matchAll(/href="(https:\/\/[^"]+)"/g)].map(match=>new URL(match[1]).hostname)
+ assert.equal(new Set(domains).size,50)
+ assert.equal(domains.length,50)
+ assert.deepEqual(links,domains)
+})
