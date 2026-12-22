@@ -119,4 +119,4 @@ Use **Quick actions** or Ctrl/Cmd + K to search. Try **What if?** to preview wee
 
 Start a timer and open **Study workspace** for topic notes and an optional YouTube embed. Notes are stored by topic name on this browser. Loading a video connects to YouTube. Some videos or local file previews restrict embeds. Minimize to browse the dashboard, then tap the floating timer to return. Pause before taking a break.
 
-Automatic cloud handoff is optional and disabled until the site owner completes the [free Spark setup](docs/free-sync.md). Direct pairing remains available. Never rely on unsent offline edits being available on a second device.
+The web app is registered. Automatic cloud handoff requires the site owner to complete the [free Spark setup](docs/free-sync.md). Direct pairing remains available. Never rely on unsent offline edits being available on a second device.

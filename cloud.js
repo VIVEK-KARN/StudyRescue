@@ -1,5 +1,12 @@
-// Paste only the public Firebase web app config after publishing firestore.rules.
-const firebaseConfig = null
+// Public web app settings. Access is controlled by Firebase Auth and firestore.rules.
+const firebaseConfig = {
+ apiKey: "AIzaSyA6SgffJzM_1J1QSwcNP47rzPayZLjBx-k",
+ authDomain: "studyrescue.firebaseapp.com",
+ projectId: "studyrescue",
+ storageBucket: "studyrescue.firebasestorage.app",
+ messagingSenderId: "369806401176",
+ appId: "1:369806401176:web:5fbb6b8f8ac317544efaed"
+}
 
 function cloudDecision(local,remote,base){
  if(!remote)return base?'conflict':'upload'
