@@ -139,3 +139,6 @@ Both devices must overlap online for direct synchronization. This does not estab
 
 ### Firebase registration follow-up
 The owner registered StudyRescue on Spark. The local build uses the public web config. All 22 Node tests passed and headless Edge showed Connect with Google for studyrescue at 390 and 1366 pixels. The Authentication endpoint returned CONFIGURATION_NOT_FOUND. Google sign-in, database rules and live handoff remain unverified.
+
+### Firebase console setup and pre-deployment checks
+The owner enabled Google sign-in and published the owner-only rules shown in firestore.rules for the default Firestore database on Spark. Firebase Authentication now returns the expected project number and lists vivek-karn.github.io as an authorized domain. All 22 Node tests passed again. Authenticated cloud writes and physical device handoff still require a live sign-in test.
