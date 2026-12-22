@@ -6,7 +6,13 @@
 
 Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 
-Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
+Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
+
+### Watch a lesson
+
+Enter a topic such as “fractions” and choose **YouTube**. Select a result and press Play. Close stops the embedded player. Paste a YouTube watch, short, live or share link to skip search. For a running timer, minimize it before searching.
+
+Search sends your query to the YouTube Data API and loads thumbnails from YouTube. Playback uses YouTube’s privacy-enhanced embed. Videos may have ads, sign-in or playback restrictions. See [YouTube Terms](https://www.youtube.com/t/terms) and [Google Privacy](https://policies.google.com/privacy). Search uses a shared [daily quota](https://developers.google.com/youtube/v3/getting-started). The public browser key is restricted to the YouTube Data API and the owner's GitHub Pages host. Other deployments need their own key. Direct links skip the search quota but still require online playback.
 
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 

@@ -10,19 +10,9 @@ function setupDesk(block){
  $('lessonUrl').oninput=()=>$('saveLesson').textContent='Bookmark link'
  $('watch').onclick=()=>{
   const box=$('player')
-  box.replaceChildren()
-  try{
-   const u=new URL($('lessonUrl').value)
-   const host=u.hostname.replace(/^(www|m)\./,'')
-   const code=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?u.searchParams.get('v'):null
-   if(!code||!/^[-\w]{11}$/.test(code))throw Error()
-   const video=add(box,'iframe','')
-   video.title='YouTube lesson'
-   video.allowFullscreen=true
-   video.src='https://www.youtube-nocookie.com/embed/'+code
-   const link=add(box,'a','Open on YouTube ↗')
-   link.href='https://youtu.be/'+code;link.target='_blank';link.rel='noopener'
-  }catch{box.textContent='Use a youtube.com/watch or youtu.be link.'}
+  const id=lessonId($('lessonUrl').value.trim())
+  if(id)showLesson(box,id)
+  else box.textContent='Paste a youtube.com/watch, Shorts or youtu.be video link.'
  }
 }
 
@@ -81,7 +71,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||['pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||b.closest('#videoPanel')||['videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -179,7 +169,12 @@ $('commands').onclick=()=>{
   }
   if(text){
    external(web,'Google ↗','https://www.google.com/search?q='+encodeURIComponent(text))
-   external(web,'YouTube ↗','https://www.youtube.com/results?search_query='+encodeURIComponent(text))
+   action(web,'YouTube',()=>{
+    $('panel').close()
+    $('resourceQuery').value=text
+    $('googleSearch').requestSubmit($('videoSearch'))
+    $('videoPanel').scrollIntoView({block:'start'})
+   })
   }
   for(const row of results.slice(0,limit)){
    const b=row.url?external(hits,'',row.url):action(hits,'',row.open)
@@ -220,6 +215,109 @@ for(const button of document.querySelectorAll('#demoPlayer [data-time]')){
 }
 
 let resourceRequest
+
+// Public browser configuration limited to YouTube Data API and the GitHub Pages host.
+const youtubeBrowserKey='AIzaSyB8DhRMwdLIGYJZrqqXl8y6fs7iiriYAuo'
+function lessonId(text){
+ try{
+  const u=new URL(text)
+  if(!['https:','http:'].includes(u.protocol))return
+  const host=u.hostname.replace(/^(www|m|music)\./,'')
+  const [,kind,id]=u.pathname.split('/')
+  const code=host==='youtu.be'?kind:
+   host==='youtube.com'&&kind==='watch'?u.searchParams.get('v'):
+   (host==='youtube.com'||host==='youtube-nocookie.com')&&['shorts','embed','live'].includes(kind)?id:null
+  if(code&&/^[-\w]{11}$/.test(code))return code
+ }catch{}
+}
+function showLesson(box,id,title){
+ $('player').replaceChildren()
+ $('ytViewer').replaceChildren()
+ const video=document.createElement('iframe')
+ video.title=title||'YouTube lesson'
+ video.allowFullscreen=true
+ video.allow='encrypted-media; picture-in-picture; fullscreen'
+ video.referrerPolicy='strict-origin-when-cross-origin'
+ video.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1'
+ box.append(video)
+ video.scrollIntoView({block:'nearest'})
+}
+function clearLessons(){
+ $('videoPanel').hidden=true
+ $('ytViewer').replaceChildren()
+ $('ytResults').replaceChildren()
+}
+$('closeVideos').onclick=()=>{
+ resourceRequest?.abort()
+ clearLessons()
+ $('resourceQuery').focus()
+}
+function ytText(value){
+ const decoder=document.createElement('textarea')
+ decoder.innerHTML=String(value).replaceAll('<','&lt;')
+ return decoder.value
+}
+async function searchLessons(query){
+ const panel=$('videoPanel'),status=$('ytStatus'),grid=$('ytResults')
+ if(!panel.hidden&&panel.dataset.query===query&&(grid.childElementCount||$('ytViewer').childElementCount||panel.dataset.loading)){
+  panel.scrollIntoView({block:'nearest'})
+  return
+ }
+ resourceRequest?.abort()
+ clearLessons()
+ $('education').hidden=$('resourcePanel').hidden=true
+ panel.hidden=false
+ panel.dataset.query=query
+ delete panel.dataset.loading
+ status.textContent=''
+ const code=lessonId(query)
+ if(code)return showLesson($('ytViewer'),code)
+ if(/^https?:\/\//i.test(query)){
+  status.textContent='Paste a YouTube video link or enter a topic.'
+  return
+ }
+ status.textContent='Searching YouTube…'
+ panel.dataset.loading='true'
+ const request=resourceRequest=new AbortController()
+ const timeout=setTimeout(()=>request.abort(),15000)
+ try{
+  const params=new URLSearchParams({part:'snippet',type:'video',q:query,videoEmbeddable:'true',videoSyndicated:'true',safeSearch:'strict',maxResults:6,fields:'items(id/videoId,snippet(title,channelTitle,thumbnails/medium/url))'})
+  const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params,{
+   headers:{'X-Goog-Api-Key':youtubeBrowserKey},signal:request.signal,credentials:'omit',referrerPolicy:'strict-origin-when-cross-origin'
+  })
+  const data=await response.json()
+  if(resourceRequest!==request||panel.hidden)return
+  if(response.status===429||/quota|dailyLimit/i.test(data.error?.errors?.[0]?.reason||'')){
+   status.textContent='YouTube search limit reached. Try later or paste a YouTube link to watch here.'
+   return
+  }
+  if(!response.ok)throw Error()
+  for(const item of data.items||[]){
+   const id=item.id?.videoId,s=item.snippet
+   if(!id||!/^[-\w]{11}$/.test(id)||!s)continue
+   const title=ytText(s.title)
+   const b=action(grid,'',()=>{
+    grid.querySelector('[aria-current]')?.removeAttribute('aria-current')
+    b.setAttribute('aria-current','true')
+    status.textContent=title
+    showLesson($('ytViewer'),id,title)
+   })
+   const thumb=s.thumbnails?.medium?.url
+   if(thumb?.startsWith('https://i.ytimg.com/')){
+    const image=add(b,'img','')
+    image.alt='';image.loading='lazy';image.src=thumb
+   }
+   add(b,'strong',title)
+   add(b,'small',ytText(s.channelTitle))
+  }
+  status.textContent=grid.childElementCount?'Choose a lesson, then press Play.':'No embeddable videos found. Try another topic.'
+ }catch{
+  if(resourceRequest===request&&!panel.hidden)status.textContent='Search unavailable. Check your connection or paste a YouTube link to watch here.'
+ }finally{
+  clearTimeout(timeout)
+  if(resourceRequest===request)delete panel.dataset.loading
+ }
+}
 $('hideResources').onclick=()=>{
  resourceRequest?.abort()
  $('resourcePanel').hidden=true
@@ -230,6 +328,8 @@ $('googleSearch').onsubmit=async event=>{
  event.preventDefault()
  const query=$('resourceQuery').value.trim()
  if(!query)return
+ if(event.submitter===$('videoSearch')||(event.submitter!==$('wikiSearch')&&lessonId(query)))return searchLessons(query)
+ clearLessons()
  resourceRequest?.abort()
  if(event.submitter!==$('wikiSearch')){
   $('resourcePanel').hidden=true

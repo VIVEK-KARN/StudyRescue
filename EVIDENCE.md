@@ -177,3 +177,9 @@ The owner reported a working laptop-to-mobile timer handoff on the previous rele
 - History groups existing log entries by study day. The sync indicator distinguishes pending, offline and confirmed changes. Browser removal is cooperative on reconnect and does not revoke Google credentials.
 - All 25 Node tests passed, including URL restrictions, browser removal and conflicting edits. Edge checks covered 1366, 390 and 320 CSS pixels. The two-profile library-check.cjs test used simulated Google and Firestore responses for profile display, notes in both directions including offline recovery, bookmark transfer and remote disconnect. No personal study data was used.
 - New features still need verification with a real signed-in phone. The checks do not establish real Firebase quota capacity, real token revocation or physical device compatibility.
+
+## YouTube lessons in StudyRescue
+
+Learners asked to keep a lesson on the same page as their timer. Codex integrated explicit YouTube search, reusable URL parsing and a responsive embedded player. Direct links bypass the shared search quota. The browser key is limited by host and API. Other pages on that host can share quota.
+
+Verification used node --test and browser-check.cjs in Edge at 1366, 390 and 320 pixels. Mock search and player responses exercise result selection, minimum player dimensions, repeated queries, rejected lookalike hosts, quota fallback, direct links and closing playback without another tab. These tests do not establish video availability on a specific device.

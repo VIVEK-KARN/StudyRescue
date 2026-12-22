@@ -40,6 +40,41 @@ async function run(){
   }
   await capture('dashboard')
   const google=page.locator('#googleSearch input')
+  assert.ok(!(await google.getAttribute('placeholder')).includes('50'))
+  let requests=0
+  await context.route('https://www.googleapis.com/youtube/v3/search**',route=>{
+   const params=new URL(route.request().url()).searchParams
+   requests++
+   assert.equal(params.get('videoEmbeddable'),'true')
+   return route.fulfill({headers:{'access-control-allow-origin':'*'},json:requests===1?
+    {items:[{id:{videoId:'M7lc1UVf-VE'},snippet:{title:'SQL &amp; joins',channelTitle:'Lessons'}}]}:
+    {error:{errors:[{reason:'quotaExceeded'}]}}})
+  })
+  await context.route('https://www.youtube-nocookie.com/embed/**',r=>r.fulfill({contentType:'text/html',body:'Player'}))
+  await google.fill('SQL joins')
+  await click('videoSearch')
+  await page.waitForSelector('#ytResults button')
+  assert.equal(await page.innerText('#ytResults strong'),'SQL & joins')
+  await click('videoSearch')
+  await page.click('#ytResults button')
+  const frame=page.locator('#ytViewer iframe')
+  const size=await frame.boundingBox()
+  assert.ok(size.width>=200&&size.height>=200)
+  await fits()
+  await click('closeVideos')
+  assert.equal(await frame.count(),0)
+  await google.fill('https://youtube.com.example.com/watch?v=M7lc1UVf-VE')
+  await click('videoSearch')
+  assert.equal(await frame.count(),0)
+  await google.fill('biology')
+  await click('videoSearch')
+  await page.getByText(/search limit reached/).waitFor()
+  await google.fill('https://youtu.be/M7lc1UVf-VE?t=20')
+  await click('videoSearch')
+  assert.match(await frame.getAttribute('src'),/embed\/M7lc1UVf-VE/)
+  assert.equal(requests,2)
+  assert.equal(context.pages().length,1)
+  await click('closeVideos')
   await click('watchDemo')
   await page.waitForFunction(()=>document.querySelector('#demoVideo').currentTime>0)
   await page.click('#demoPlayer [data-time="42"]')
