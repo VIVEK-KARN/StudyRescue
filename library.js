@@ -27,7 +27,7 @@ function mergeShelf(previous,request){
  }
  return {devices,items}
 }
-if(typeof module!=='undefined')module.exports={safeLink,mergeShelf}
+if(typeof module!=='undefined')module.exports={safeLink,mergeShelf,findStudy}
 else window.shelf=createShelf()
 
 function createShelf(){
@@ -234,5 +234,23 @@ function createShelf(){
   }
  }
  $('library').onclick=()=>openLibrary()
- return {attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
+ return {openLibrary,items:()=>local().items,attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
+}
+
+function findStudy(rows,input,filter='All'){
+ const normalize=value=>value.toLowerCase().normalize('NFKC')
+ const query=normalize(input.trim()),words=query.split(/\s+/)
+ const matches=[]
+ for(const row of rows){
+  if(filter!=='All'&&filter!==row.type)continue
+  if(!query&&filter==='All'&&row.type!=='Action')continue
+  const title=normalize(row.title),detail=normalize(row.detail||'')
+  const full=title+' '+detail+' '+normalize(row.type)
+  if(!words.every(word=>full.includes(word)))continue
+  const rank=title===query?0:title.startsWith(query)?1:title.includes(query)?2:3
+  const start=Math.max(0,detail.indexOf(words.find(w=>detail.includes(w))||'')-36)
+  const snippet=(start?'…':'')+(row.detail||'').slice(start,start+130)+(detail.length>start+130?'…':'')
+  matches.push({...row,rank,snippet})
+ }
+ return matches.sort((a,b)=>a.rank-b.rank)
 }

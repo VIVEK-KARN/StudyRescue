@@ -445,6 +445,16 @@ body[data-cloud=saved] :is(#cloudBadge,#timerCloud)::before{color:#17996f}
 #historyList .libraryRow{border-left:3px solid #9672df;padding:5px 14px;border-top:none}
 #members:empty{display:none}
 #panelBody textarea{width:100%;resize:vertical}
+
+#quick #commands{order:-1;flex:1 1 210px;text-align:left;padding-left:20px;border:1px solid #9983cd;box-shadow:0 3px 14px #5e46aa12}
+#searchHits{display:grid;gap:8px;margin-top:12px}
+#searchHits button,#searchHits a{text-align:left;overflow-wrap:anywhere;white-space:normal;display:block;border-radius:15px;border:1px solid var(--line);padding:12px 16px;color:inherit;text-decoration:none;min-width:0;background:transparent}
+#searchHits :is(button,a):is(:hover,:focus-visible){border-color:#9870df;background:#9264db14}
+#searchHits small{display:block;font-weight:400;margin:4px 0}
+#searchHits strong{font-size:16px}
+#webSearch{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+#webSearch a{padding:10px 14px;border-radius:24px;background:#9264db19;color:inherit}
+#webSearch[hidden]{display:none}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
@@ -458,7 +468,7 @@ body[data-cloud=saved] :is(#cloudBadge,#timerCloud)::before{color:#17996f}
 <button id="prefsTab"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Settings</span></button>
 </nav>
 <section id="welcome"><button id="avatar" aria-label="Personalize your profile">✦</button><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="syncButton">⇄ Sync devices</button><button id="tour">Quick tour</button></section>
-<nav id="quick"><button id="library">Study library</button><button id="timeline">History</button><button id="simulate">What if?</button><button id="commands">⌘ Quick actions</button><small id="cloudBadge" role="status"></small></nav><main id="output" class="arrive">
+<nav id="quick"><button id="library">Study library</button><button id="timeline">History</button><button id="simulate">What if?</button><button id="commands">⌕ Search · Ctrl K</button><small id="cloudBadge" role="status"></small></nav><main id="output" class="arrive">
 <section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>

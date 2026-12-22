@@ -72,15 +72,6 @@ $('simulate').onclick=()=>{
  }
  preview()
 }
-$('commands').onclick=()=>{
- const box=openPanel('Quick actions')
- const query=add(box,'input','')
- query.placeholder='Search actions…';query.setAttribute('aria-label','Search actions')
- const buttons=Object.entries({library:'Study library · notes and bookmarks',timeline:'Study history',simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Weekly report',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use'}).map(([id,label])=>action(box,label,()=>{$('panel').close();$(id).click()}))
- query.oninput=()=>buttons.forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(query.value.trim().toLowerCase()))
- query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();buttons.find(b=>!b.hidden)?.click()}}
- query.focus()
-}
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
   e.preventDefault();$('commands').click()
@@ -90,7 +81,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||['pill','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||['pill','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -138,4 +129,76 @@ $('timeline').onclick=()=>{
  }
  search.oninput=draw
  draw()
+}
+
+$('commands').onclick=()=>{
+ const box=openPanel('Search StudyRescue')
+ const query=add(box,'input','')
+ query.type='search';query.placeholder='Search topics, notes, links or actions'
+ query.setAttribute('aria-label','Search StudyRescue')
+ const filter=add(box,'select','')
+ filter.setAttribute('aria-label','Search category')
+ for(const name of ['All','Topic','Note','Bookmark','Session','Action'])add(filter,'option',name)
+ const summary=add(box,'small','')
+ summary.setAttribute('role','status')
+ const web=add(box,'div','')
+ web.id='webSearch'
+ const hits=add(box,'div','');hits.id='searchHits'
+ const rows=[]
+ const actions={library:'Study library · notes and bookmarks',timeline:'Study history',simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Weekly report',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use',monthTab:'Study calendar',emergency:'Emergency rescue',revision:'Revision'}
+ for(const [id,title] of Object.entries(actions))rows.push({type:'Action',title,open:()=>{$('panel').close();$(id).click()}})
+ const next=new Map()
+ for(const day of schedule(state,today()).days)for(const b of day.blocks)if(!next.has(b.name))next.set(b.name,day.day)
+ const studied=new Map()
+ for(const e of state.log)studied.set(e.name,(studied.get(e.name)||0)+e.minutes)
+ for(const t of state.topics){
+  const remaining=Math.max(0,t.minutes-(studied.get(t.name)||0))
+  const when=next.has(t.name)?'Next · '+next.get(t.name):remaining?'Unscheduled':'Completed'
+  rows.push({type:'Topic',title:t.name,detail:when+' · '+durationText(remaining)+' left · Open library',open:()=>shelf.openLibrary(t.name)})
+ }
+ for(const item of shelf.items()){
+  if(item.kind==='link'&&safeLink(item.url))rows.push({type:'Bookmark',title:item.title,detail:item.topic+' · '+item.url,url:safeLink(item.url)})
+  else if(item.text)rows.push({type:'Note',title:item.topic,detail:item.text,open:()=>shelf.openLibrary(item.topic)})
+ }
+ for(const e of state.log.slice().reverse()){
+  rows.push({type:'Session',title:e.name,detail:e.day+' · '+durationText(e.minutes)+' · '+(e.source||'Study session'),open:()=>{
+   $('timeline').click()
+   const field=$('panelBody').querySelector('input')
+   field.value=e.name;field.oninput()
+  }})
+ }
+ function draw(limit=15){
+  const text=query.value.trim()
+  const results=findStudy(rows,text,filter.value)
+  hits.replaceChildren();web.replaceChildren();web.hidden=!text
+  summary.textContent=(!text&&filter.value==='All'?'Quick actions':results.length+' local results')+' · Only external search buttons send your query online.'
+  function external(parent,label,url){
+   const a=add(parent,'a',label)
+   a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+   return a
+  }
+  if(text){
+   external(web,'Google ↗','https://www.google.com/search?q='+encodeURIComponent(text))
+   external(web,'YouTube ↗','https://www.youtube.com/results?search_query='+encodeURIComponent(text))
+  }
+  for(const row of results.slice(0,limit)){
+   const b=row.url?external(hits,'',row.url):action(hits,'',row.open)
+   add(b,'small',row.type+(row.url?' ↗':''))
+   add(b,'strong',row.title)
+   if(row.snippet)add(b,'small',row.snippet)
+  }
+  if(!results.length)add(hits,'p','No match here. Try fewer words or another category.')
+  if(results.length>limit)action(hits,'Show more results',()=>draw(limit+15))
+ }
+ query.oninput=filter.onchange=()=>draw()
+ query.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){
+   e.preventDefault()
+   const first=hits.querySelector('button,a')
+   if(first?.tagName==='BUTTON')first.click()
+   else first?.focus()
+  }
+  if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button,a')?.focus()}
+ }
+ draw();query.focus()
 }

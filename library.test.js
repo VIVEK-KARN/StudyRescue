@@ -24,3 +24,17 @@ test('offline conflicts keep a copy, retries are idempotent and deleting a link 
  assert.deepEqual(b.items.map(i=>i.text),['Laptop','Mobile'])
  assert.deepEqual(mergeShelf(b,edit),b)
 })
+
+const {findStudy}=require('./library')
+test('search ranks exact topics and matches note text and topic together',()=>{
+ const note={type:'Note',title:'Database',detail:'practice SQL every day'}
+ const topic={type:'Topic',title:'SQL'}
+ assert.deepEqual(findStudy([note,topic],'sql').map(e=>e.type),['Topic','Note'])
+ assert.equal(findStudy([note,topic],'DATABASE sql','Note').length,1)
+ assert.equal(findStudy([note,topic],'practice','Topic').length,0)
+})
+test('search starts with actions only and brings long note matches into view',()=>{
+ const rows=[{type:'Action',title:'What if?'},{type:'Note',title:'Plan',detail:'x'.repeat(600)+'recovery'}]
+ assert.equal(findStudy(rows,'').length,1)
+ assert.match(findStudy(rows,'recovery')[0].snippet,/recovery/)
+})
