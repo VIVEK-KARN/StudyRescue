@@ -1,12 +1,22 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'feedback.html':'text/html','library.js':'text/javascript','studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'docs/StudyRescue-Demo.mp4':'video/mp4','feedback.html':'text/html','library.js':'text/javascript','studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',files[file])
- res.end(fs.readFileSync(file))
+ const content=fs.readFileSync(file)
+ if(files[file]==='video/mp4'){
+  res.setHeader('Accept-Ranges','bytes')
+  const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
+  if(range){
+   const start=Number(range[1]),end=range[2]?Number(range[2]):content.length-1
+   res.writeHead(206,{'Content-Range':'bytes '+start+'-'+end+'/'+content.length,'Content-Length':end-start+1})
+   return res.end(content.subarray(start,end+1))
+  }
+ }
+ res.end(content)
 })
 async function run(){
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
@@ -30,11 +40,23 @@ async function run(){
   }
   await capture('dashboard')
   const google=page.locator('#googleSearch input')
+  await click('watchDemo')
+  await page.waitForFunction(()=>document.querySelector('#demoVideo').currentTime>0)
+  await page.click('#demoPlayer [data-time="42"]')
+  await page.waitForFunction(()=>document.querySelector('#demoVideo').currentTime>=42)
+  await fits();await click('closeDemo')
+  await page.waitForFunction(()=>document.querySelector('#demoVideo').paused)
+  await context.route('https://en.wikipedia.org/w/api.php**',route=>route.fulfill({headers:{'access-control-allow-origin':'*'},json:{query:{pages:[{index:1,title:'Join (SQL)',extract:'Join two tables.'}]}}}))
   await google.fill('SQL & joins')
+  await google.press('Enter')
+  await page.waitForSelector('#resourceHits details[open] p')
+  assert.match(await page.textContent('#resourceHits'),/Join two tables/)
+  assert.equal(context.pages().length,1)
+  await fits();await click('hideResources')
   await context.route('https://www.google.com/search**',route=>route.fulfill({contentType:'text/html',body:'Destination intercepted'}))
   const newTab=context.waitForEvent('page')
-  if(width===1366)await google.press('Enter')
-  else await page.tap('#googleSearch button')
+  if(width===1366)await page.click('#externalGoogle')
+  else await page.tap('#externalGoogle')
   const target=await newTab
   await target.waitForLoadState()
   assert.equal(target.url(),'https://www.google.com/search?q=SQL+%26+joins')

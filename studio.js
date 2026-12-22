@@ -81,7 +81,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||['pill','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||['pill','watchDemo','inlineSearch','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -201,4 +201,62 @@ $('commands').onclick=()=>{
   if(e.key==='ArrowDown'){e.preventDefault();hits.querySelector('button,a')?.focus()}
  }
  draw();query.focus()
+}
+
+const demoVideo=$('demoVideo')
+function playDemo(){
+ demoVideo.play().catch(()=>{
+  if($('demoPlayer').open)$('videoHint').firstChild.textContent='Press Play or check your internet connection. '
+ })
+}
+$('watchDemo').onclick=()=>{
+ $('demoPlayer').showModal()
+ playDemo()
+}
+$('closeDemo').onclick=()=>$('demoPlayer').close()
+$('demoPlayer').onclose=()=>demoVideo.pause()
+for(const button of document.querySelectorAll('#demoPlayer [data-time]')){
+ button.onclick=()=>{demoVideo.currentTime=Number(button.dataset.time);playDemo()}
+}
+
+let resourceRequest
+$('hideResources').onclick=()=>{
+ resourceRequest?.abort()
+ $('resourcePanel').hidden=true
+ $('resourceQuery').focus()
+}
+$('googleSearch').onsubmit=async event=>{
+ if(event.submitter===$('externalGoogle'))return
+ event.preventDefault()
+ const query=$('resourceQuery').value.trim()
+ if(!query)return
+ resourceRequest?.abort()
+ const request=resourceRequest=new AbortController()
+ const hits=$('resourceHits'),message=$('resourceMessage')
+ hits.replaceChildren()
+ $('resourcePanel').hidden=false
+ message.textContent='Searching Wikipedia…'
+ const timeout=setTimeout(()=>request.abort(),12000)
+ try{
+  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:query,gsrlimit:5,
+   prop:'extracts',exintro:1,explaintext:1,exchars:550,exlimit:5,format:'json',formatversion:2,origin:'*'})
+  const response=await fetch('https://en.wikipedia.org/w/api.php?'+params,{signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(resourceRequest!==request||request.signal.aborted)return
+  if(data.error)throw Error()
+  const pages=data.query?.pages||[]
+  message.textContent=pages.length?'Results for “'+query+'” · Select a title to read a summary.':'No results. Try a shorter topic or choose Google ↗.'
+  for(const page of pages.sort((a,b)=>a.index-b.index)){
+   const row=add(hits,'details','')
+   row.open=hits.children.length===1
+   add(row,'summary',page.title)
+   add(row,'p',page.extract||'No summary available. Open the source to read more.')
+   const link=add(row,'a','Read on Wikipedia ↗')
+   link.href='https://en.wikipedia.org/wiki/'+encodeURIComponent(page.title.replaceAll(' ','_'))
+   link.target='_blank';link.rel='noopener noreferrer'
+  }
+ }catch{
+  if(resourceRequest===request)message.textContent='Wikipedia is unavailable. Check your connection and try again, or use Search my studies offline.'
+ }finally{clearTimeout(timeout)}
 }

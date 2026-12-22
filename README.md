@@ -4,7 +4,9 @@
 
 [Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
-Use the Google Search field on the dashboard for web results in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
+Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
+
+Enter a topic in the dashboard search field and press Enter or Search for expandable Wikipedia excerpts on the same page. Only the submitted query goes to Wikipedia. Choose **Google ↗** to send the query to Google for full web results in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
 
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 
