@@ -115,3 +115,9 @@ Codex added [timer recovery](https://github.com/VIVEK-KARN/StudyRescue/commit/8c
 [Browser checks](browser-check.cjs) exercised a desktop viewport and touch emulation at 390 and 320 pixels. Reloaded running and paused timers, simulated an expired deadline, checked the single 45-minute entry, inspected the activity chart, moved an essential topic first, rated a due review and reloaded offline. [Rescue preview](docs/rescue-390.png) · [Analytics preview](docs/analytics-390.png)
 
 The service worker caches the app shell after an online visit. The timer measures elapsed time and reconciles on reopening. No continuous background process, phone installation, actual device lock, physical iOS/Android or cross-device synchronization is claimed.
+
+## Interface and scheduling update
+
+The expanded suite has 18 Node tests. Calendar moves reserve daily capacity before automatic allocation. A separate test covers streaks, duplicate entries and weekly resets. Edge at 1366 pixels and touch emulation at 390 and 320 pixels exercised navigation, onboarding, appearance persistence, calendar moves, Pomodoro completion, awards, recovery and offline use. The tests triggered all three audio choices without checking speaker output. They simulated timer expiry. No physical phone or native fullscreen guarantee is claimed.
+
+[Midnight](docs/night-1366.png) · [Calendar](docs/month-390.png) · [Browser test](browser-check.cjs)

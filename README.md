@@ -88,3 +88,14 @@ For work outside the timer, use Done or Save progress in the same browser. The p
 ## Extended checks
 
 Run node --test, then node smoke.js with the Edge executable path. For reload and offline checks run node browser-check.cjs with that same path and Playwright available to Node. The script serves the app on loopback and checks desktop plus two touch-emulated widths in isolated profiles.
+
+## Navigation and personalization
+
+Use the sidebar on laptops or the bottom bar on phones. Start tour introduces the example, and Settings lets you replay it, choose an avatar, set a local nickname or select Light, Midnight or the system appearance.
+
+- Calendar shows planned topic colours, completed dates, unfinished days from previously saved schedules and the target. Select a date, then drag a block or choose a destination and Move. Pinned work reserves time before flexible blocks. Unpin to return the block to automatic scheduling.
+- Focus offers a timed block or a Pomodoro of up to 25 minutes followed by a five-minute break. Choose optional synthesized rain, ocean or soft keys. Audio is off by default. Full screen expands to the browser window where system fullscreen is unavailable.
+- Awards calculates streaks, daily records and Monday-to-Sunday challenges from the active plan. Statistics reflect recorded minutes only.
+- Browser verification uses Playwright to control Edge, including a fallback for browsers returning empty command-line output.
+
+[Midnight dashboard](docs/night-1366.png) · [Phone calendar](docs/month-390.png)
