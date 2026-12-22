@@ -121,3 +121,11 @@ The service worker caches the app shell after an online visit. The timer measure
 The expanded suite has 18 Node tests. Calendar moves reserve daily capacity before automatic allocation. A separate test covers streaks, duplicate entries and weekly resets. Edge at 1366 pixels and touch emulation at 390 and 320 pixels exercised navigation, onboarding, appearance persistence, calendar moves, Pomodoro completion, awards, recovery and offline use. The tests triggered all three audio choices without checking speaker output. They simulated timer expiry. No physical phone or native fullscreen guarantee is claimed.
 
 [Midnight](docs/night-1366.png) · [Calendar](docs/month-390.png) · [Browser test](browser-check.cjs)
+
+## Cross-device continuity
+
+A learner switching from laptop to phone needs the active timer deadline as well as the final minutes. Codex implemented opt-in, encrypted browser pairing and a private file fallback. [Mobile pairing guide](docs/sync-390.png) · [Test script](sync-check.cjs) · [Implementation](sync.js)
+
+The browser test linked isolated desktop and touch-emulated profiles through PeerJS. It compared timer deadlines, paused on the second profile, sent 17 logged minutes to the first and reversed the entry from the first. Reconnection restored the paused timer. A simulated conflicting offline edit required a choice and preserved the previous local copy. The browser suite also exercised backup download and import.
+
+Both devices must overlap online for direct synchronization. This does not establish physical phone compatibility or connectivity across all networks. Profiles remain local and exported backups are plain JSON.

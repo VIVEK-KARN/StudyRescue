@@ -11,7 +11,7 @@ Open index.html in Edge or Chrome and select **Edit study plan**. Enter one topi
 Design goals
 - Keep completed work when availability changes.
 - Show unscheduled minutes, even after the exam.
-- Keep the syllabus on the device. No accounts or network calls.
+- Keep the syllabus in this browser by default. Device pairing is opt-in and requires a network connection.
 
 ## Dashboard
 
@@ -99,3 +99,16 @@ Use the sidebar on laptops or the bottom bar on phones. Start tour introduces th
 - Browser verification uses Playwright to control Edge, including a fallback for browsers returning empty command-line output.
 
 [Midnight dashboard](docs/night-1366.png) · [Phone calendar](docs/month-390.png)
+
+## Continue on a second device
+
+1. Open StudyRescue on both devices. Use one tab on each device. On the device with the plan, choose **Sync devices → Create pairing code**. This also works from an active timer.
+2. Scan the QR with the other device or paste the private code into **Sync devices** on the second device. Choose **Connect**. Check the two summaries, then **Use other device** to adopt the original plan.
+3. Wait for **Synced** on both devices. You can close the first device and continue on the second. Reopen both online when switching back. No server stores the plan for later retrieval.
+4. Use **Disconnect & forget** on both devices to end pairing. Create a new code if the old one was exposed. Never post the code or QR. Anyone with the code can access and modify the plan while connected.
+
+Paired browsers transfer the active plan, logs, revision history, calendar pins and timer deadline. Keep device clocks accurate. The settings avatar, appearance and dashboard layout remain local. A timer counts elapsed time and cannot verify attention. Only one device should edit at a time. When offline versions diverge, choose a version to keep on both devices. The app keeps one previous copy locally, not a merge history. Export a private backup before making important changes.
+
+**Privacy and limits.** The free [PeerJS](https://peerjs.com/) service coordinates direct connections and sees network metadata. The plan is encrypted with Web Crypto AES-GCM before transport. The pairing secret and study state are stored in local browser storage, so use trusted devices. Public networks, firewalls and relay availability can prevent connection. For offline handoff use **Offline transfer and recovery**. Exported JSON contains unencrypted private study data. No subscription, cloud database or paid API is required.
+
+The vendor directory contains PeerJS 1.5.5 and QR Code Generator 1.4.4 with MIT notices. The app loads them on demand. Run node sync-check.cjs with an Edge executable path to exercise two isolated browser profiles with synthetic data. This test contacts the signaling service.
