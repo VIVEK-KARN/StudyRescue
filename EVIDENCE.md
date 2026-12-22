@@ -2,6 +2,12 @@
 
 **Vivek Karn**  ·  [Live app](https://vivek-karn.github.io/StudyRescue/)  ·  [Source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Download PDF](docs/StudyRescue-Evidence.pdf)
 
+## Current release
+
+The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
+
+**Verification** · 27 Node tests passed. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+
 ## What happens when you miss a day?
 
 **PROBLEM WORTH SOLVING AND ORIGINALITY   /   10 points**
@@ -88,13 +94,22 @@ Codex used GPT-6 in this session. No per-turn reasoning-effort setting, token bu
 
 For the dropdown defect, inspect the event handler and add a targeted regression check. For scheduling changes, compare two independent calculations across date and budget variations. For presentation changes, verify rendered layouts and reduced motion. These are choices about verification depth, not model effort telemetry.
 
+| Work | Model record | Verification choice | Evidence |
+|---|---|---|---|
+| Recovery calculation | GPT-6 session | Check time conservation across varied budgets | [Tests](plan.test.js) |
+| Form correction | GPT-6 session | Reopen each example and verify the selection | [Regression](smoke.js) |
+| Cloud handoff | GPT-6 session | Simulate disconnected browsers and divergent revisions | [Handoff](handoff.test.js) |
+| Search | GPT-6 session | Check ranking, topic filters and URL encoding | [Library tests](library.test.js) |
+
+Effort settings were unavailable across these entries. Verification scope cannot establish a setting.
+
 ## Reproduce the checks
 
 **WORKING RESULT AND ENGINEERING CRAFT   /   15 points**
 
 ### Automated verification
 
-Run node --test from the repository root with Node 24. All 12 tests passed. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
+Run node --test from the repository root with Node 24. All 27 tests passed on the search release. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
 
 [Node tests](https://github.com/VIVEK-KARN/StudyRescue/blob/main/plan.test.js)  ·  [CI run](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743739858)  ·  [Pages deployment](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743737304)  ·  [Browser checks](https://github.com/VIVEK-KARN/StudyRescue/blob/main/smoke.js)
 
@@ -106,9 +121,13 @@ Run node smoke.js followed by the quoted path to Edge. Append 390,844 reduce for
 
 ### Boundaries and provenance
 
-The browser saves one plan locally. Clearing site data removes it. Physical phones, external calendar import and a full timer countdown remain unverified. Before publication, Git author metadata was corrected to Vivek Karn. The original 12 file trees were verified unchanged. Commit references use the public history.
+Clearing browser data removes local copies. Signed-in users can recover successfully synced changes. The participant reported successful cross-device use. Independent physical device tests, external calendar import and a full timer countdown remain unverified. Before publication, Git author metadata was corrected to Vivek Karn. The original 12 file trees were verified unchanged. Commit references use the public history.
 
-## Follow-up verification | mobile and offline
+## Development milestones
+
+The entries below describe earlier builds. Counts and limitations refer to the stage when each check ran. See the current release summary above for the latest results.
+
+### Follow-up verification | mobile and offline
 
 Codex added [timer recovery](https://github.com/VIVEK-KARN/StudyRescue/commit/8c48923) and [planning tools](https://github.com/VIVEK-KARN/StudyRescue/commit/0c9df48). The expanded Node suite passes 16 tests. The original CI run above records an earlier build.
 

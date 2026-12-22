@@ -2,6 +2,8 @@
 
 [Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
+Select **Search** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Select Google or YouTube to open a separate search with the text you entered.
+
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 
 When a learner misses a session, rewriting an exam timetable wastes time and can hide an impossible workload. StudyRescue rebuilds the remaining schedule and reports exactly how much work will not fit.
