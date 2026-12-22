@@ -117,6 +117,16 @@ The vendor directory contains PeerJS 1.5.5 and QR Code Generator 1.4.4 with MIT 
 
 Use **Quick actions** or Ctrl/Cmd + K to search. Try **What if?** to preview weekday and weekend time budgets without editing the plan. Analytics compares the last seven days with the prior seven. Settings includes six additional palettes.
 
-Start a timer and open **Study workspace** for topic notes and an optional YouTube embed. Notes are stored by topic name on this browser. Loading a video connects to YouTube. Some videos or local file previews restrict embeds. Minimize to browse the dashboard, then tap the floating timer to return. Pause before taking a break.
+Start a timer and open **Study workspace** for topic notes and an optional YouTube embed. Signed-in notes follow the topic name across your synced browsers. Guest notes stay local. Loading a video connects to YouTube. Some videos or local file previews restrict embeds. Minimize to browse the dashboard, then tap the floating timer to return. Pause before taking a break.
 
 The web app is registered. Automatic cloud handoff requires the site owner to complete the [free Spark setup](docs/free-sync.md). Direct pairing remains available. Never rely on unsent offline edits being available on a second device.
+
+## Library, identity and connected browsers
+
+Open **Study library** to select a topic, write a note and save HTTPS bookmarks. Focus → Study workspace edits the same note and can save the lesson URL. Before switching devices, wait for **Cloud saved**. Edits are written locally and cloud updates are batched after a typing pause. Conflicting edits preserve a separate copy under the topic. Use **Import local notes & links** to copy existing guest material for the chosen topic into your account. Saved resources survive plan resets and are separate from the plan-only file export and direct pairing.
+
+**History** searches completed sessions by topic, grouped by study day with local finish times where available. Undo removes a session from the log. Settings lets you override your Google name and picture. Under **Sync devices**, rename this browser or disconnect a different registered browser. This is an app-level request honored on reconnection. It cannot wipe a local plan or cached data, revoke Google authorization or keep someone with account access from signing in again. Offline sign-out can leave a stale entry in this list.
+
+Refresh all copies of the website after upgrading. Use one tab per device. The app uses the existing Firestore document and a 350,000-character library budget within the shared payload limit. Spark quotas still apply. When storage or quota is exhausted, keep a local copy and check the cloud status before switching.
+
+For testing, run node --test and run browser-check.cjs and library-check.cjs using Node with Playwright and the browser executable path as the first argument. The library test substitutes local Google and Firestore responses.

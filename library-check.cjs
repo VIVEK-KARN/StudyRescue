@@ -1,0 +1,75 @@
+// Two separate Edge profiles, mocked Google and Firestore transport. No live credentials.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+let stored
+async function run(){
+ const browser=await chromium.launch({executablePath:process.argv[2]})
+ try{
+ async function device(width){
+  const p=await browser.newPage({viewport:{width,height:800},hasTouch:width<600,isMobile:width<600,serviceWorkers:'block'})
+  p.setDefaultTimeout(6000)
+  p.on('pageerror',e=>console.error(e))
+  p.on('dialog',d=>d.accept())
+  await p.exposeFunction('readDoc',()=>stored||null)
+  await p.exposeFunction('writeDoc',s=>{stored=s})
+  await p.route('**/*',route=>{
+   const u=new URL(route.request().url())
+   if(u.hostname==='www.gstatic.com'){
+    return route.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:`
+     export const initializeApp=()=>({}),getAuth=()=>({authStateReady:async()=>{}}),getFirestore=()=>({}),doc=()=>({})
+     export const GoogleAuthProvider=class {},signOut=async()=>{},signInWithPopup=async()=>({user:{uid:'sample',displayName:'Sam',photoURL:'https://lh3.googleusercontent.com/sample'}})
+     export function onSnapshot(ref,opts,cb){cb({metadata:{}});return ()=>{}}
+     export async function runTransaction(db,fn){
+      const doc=await window.readDoc()
+      let write
+      const result=await fn({get:async()=>({exists:()=>!!doc,data:()=>doc}),set:(ref,data)=>write=data})
+      if(write)await window.writeDoc(write)
+      return result
+     }
+    `})
+   }
+   if(u.hostname==='lh3.googleusercontent.com')return route.fulfill({path:'icon-192.png'})
+   if(!/^\/(index\.html|[a-z]+\.js|manifest\.webmanifest|icon-192\.png)$/.test(u.pathname))return route.abort()
+   return route.fulfill({path:u.pathname.slice(1)})
+  })
+  await p.goto('https://study.example/index.html')
+  await p.click('#syncButton');await p.click('#cloudLogin')
+  await saved(p)
+  assert.match(await p.textContent('#greeting'),/Sam/)
+  assert.equal(await p.locator('#avatar img').count(),1)
+  await p.click('#syncClose')
+  return p
+ }
+ const saved=p=>p.waitForFunction(()=>document.getElementById('cloudBadge').textContent.includes('Cloud saved'))
+ const poll=p=>p.evaluate(()=>window.dispatchEvent(new Event('online')))
+ const a=await device(1366)
+ await a.click('#library')
+ await a.fill('#libraryNote','Review SQL')
+ await a.fill('[aria-label="Bookmark URL"]','https://example.org/sql')
+ await a.getByText('Save bookmark',{exact:true}).click()
+ await saved(a)
+ await a.click('#panelClose')
+ const b=await device(390)
+ await b.click('#library')
+ assert.equal(await b.inputValue('#libraryNote'),'Review SQL')
+ assert.equal(await b.getAttribute('#libraryList a','href'),'https://example.org/sql')
+ await b.context().setOffline(true)
+ await b.fill('#libraryNote','Review SQL again')
+ assert.match(await b.textContent('#cloudBadge'),/Offline/)
+ await b.context().setOffline(false)
+ await saved(b)
+ await b.click('#panelClose')
+ await poll(a);await saved(a)
+ await a.click('#library')
+ assert.equal(await a.inputValue('#libraryNote'),'Review SQL again')
+ await a.click('#panelClose');await a.click('#syncButton')
+ assert.equal(await a.locator('#members .libraryRow').count(),2)
+ await a.locator('#members').getByText('Disconnect',{exact:true}).click()
+ await saved(a)
+ await poll(b)
+ await b.waitForFunction(()=>document.getElementById('cloudBadge').textContent.includes('disconnected remotely'))
+ assert.equal(await b.locator('#avatar img').count(),0)
+ console.log('PASS profile, notes in both directions, bookmark, two browsers and remote disconnect')
+ }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

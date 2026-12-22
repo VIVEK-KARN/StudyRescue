@@ -1,16 +1,13 @@
 function setupDesk(block){
- const id='sr.notes.'+block.name
- const notes=$('notes')
  $('desk').open=false
  $('lessonUrl').value=''
  $('player').replaceChildren()
- notes.value=''
- $('noteStatus').textContent='Notes autosave only in this browser, by topic name.'
- try{notes.value=localStorage.getItem(id)||''}catch{$('noteStatus').textContent='Storage unavailable'}
- notes.oninput=()=>{
-  try{localStorage.setItem(id,notes.value);$('noteStatus').textContent='Saved on this device'}
-  catch{$('noteStatus').textContent='Could not save. Copy your notes before closing.'}
+ shelf.bindNote($('notes'),$('noteStatus'),block.name)
+ $('saveLesson').textContent='Bookmark link'
+ $('saveLesson').onclick=()=>{
+  if(shelf.bookmark(block.name,$('lessonUrl').value,''))$('saveLesson').textContent='Saved to library ✓'
  }
+ $('lessonUrl').oninput=()=>$('saveLesson').textContent='Bookmark link'
  $('watch').onclick=()=>{
   const box=$('player')
   box.replaceChildren()
@@ -79,7 +76,7 @@ $('commands').onclick=()=>{
  const box=openPanel('Quick actions')
  const query=add(box,'input','')
  query.placeholder='Search actions…';query.setAttribute('aria-label','Search actions')
- const buttons=Object.entries({simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Weekly report',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use'}).map(([id,label])=>action(box,label,()=>{$('panel').close();$(id).click()}))
+ const buttons=Object.entries({library:'Study library · notes and bookmarks',timeline:'Study history',simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Weekly report',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use'}).map(([id,label])=>action(box,label,()=>{$('panel').close();$(id).click()}))
  query.oninput=()=>buttons.forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(query.value.trim().toLowerCase()))
  query.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();buttons.find(b=>!b.hidden)?.click()}}
  query.focus()
@@ -93,7 +90,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||['pill','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||['pill','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -113,3 +110,32 @@ document.addEventListener('planupdate',continueCard)
 document.addEventListener('syncchange',continueCard)
 restoreTimer()
 continueCard()
+
+$('timeline').onclick=()=>{
+ const box=openPanel('Study history')
+ const search=add(box,'input','')
+ search.placeholder='Find a topic…'
+ search.setAttribute('aria-label','Find a topic')
+ const total=add(box,'p','')
+ const rows=add(box,'div','')
+ rows.id='historyList'
+ function draw(){
+  const events=state.log.slice().reverse().filter(e=>e.name.toLowerCase().includes(search.value.trim().toLowerCase()))
+   .sort((a,b)=>b.day.localeCompare(a.day)||(b.at||0)-(a.at||0))
+  total.textContent=events.length?events.length+' sessions · '+durationText(events.reduce((n,e)=>n+e.minutes,0)):'No matching sessions. Completed sessions appear here.'
+  rows.replaceChildren()
+  let day
+  for(const entry of events){
+   if(day!==entry.day){
+    day=entry.day
+    add(rows,'h3',day===today()?'Today':new Date(day+'T12:00').toLocaleDateString(undefined,{dateStyle:'medium'}))
+   }
+   const row=add(rows,'div','');row.className='libraryRow'
+   add(row,'strong',entry.name+' · '+durationText(entry.minutes))
+   const stamp=entry.at?new Date(entry.at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · ':''
+   add(row,'small',stamp+(entry.source||'Study session'))
+  }
+ }
+ search.oninput=draw
+ draw()
+}

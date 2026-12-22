@@ -142,3 +142,11 @@ The owner registered StudyRescue on Spark. The local build uses the public web c
 
 ### Firebase console setup and pre-deployment checks
 The owner enabled Google sign-in and published the owner-only rules shown in firestore.rules for the default Firestore database on Spark. Firebase Authentication now returns the expected project number and lists vivek-karn.github.io as an authorized domain. All 22 Node tests passed again. Authenticated cloud writes and physical device handoff still require a live sign-in test.
+
+### Study library and connected browsers
+The owner reported a working laptop-to-mobile timer handoff on the previous release. This update addresses the next question of what else follows a learner across devices.
+
+- The account library and browser roster share the existing owner document. Independent library revisions keep note edits from restarting timers. Changes queue locally and sync after a typing pause. Prior guest notes require explicit import. The Google profile can be overridden locally.
+- History groups existing log entries by study day. The sync indicator distinguishes pending, offline and confirmed changes. Browser removal is cooperative on reconnect and does not revoke Google credentials.
+- All 25 Node tests passed, including URL restrictions, browser removal and conflicting edits. Edge checks covered 1366, 390 and 320 CSS pixels. The two-profile library-check.cjs test used simulated Google and Firestore responses for profile display, notes in both directions including offline recovery, bookmark transfer and remote disconnect. No personal study data was used.
+- New features still need verification with a real signed-in phone. The checks do not establish real Firebase quota capacity, real token revocation or physical device compatibility.

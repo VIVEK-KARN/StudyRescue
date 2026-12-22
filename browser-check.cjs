@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http')
-const files={'studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
+const files={'library.js':'text/javascript','studio.js':'text/javascript','cloud.js':'text/javascript','sync.js':'text/javascript','vendor/qrcode.js':'text/javascript','vendor/peerjs.min.js':'text/javascript','index.html':'text/html','plan.js':'text/javascript','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','icon-192.png':'image/png','icon-512.png':'image/png'}
 const server=http.createServer((req,res)=>{
  const file=req.url.split('?')[0].slice('/StudyRescue/'.length)||'index.html'
  if(!Object.hasOwn(files,file)){res.writeHead(404);return res.end()}
@@ -29,6 +29,16 @@ async function run(){
    if(process.env.PREVIEWS && width!==320)await page.waitForTimeout(400).then(()=>page.screenshot({path:'docs/'+name+'-'+width+'.png'}))
   }
   await capture('dashboard')
+  await click('library')
+  await page.fill('#libraryNote','Review tomorrow')
+  await page.fill('[aria-label="Bookmark URL"]','https://example.org/guide')
+  await page.getByText('Save bookmark',{exact:true}).click()
+  await fits();await click('panelClose')
+  await page.reload()
+  await click('library')
+  assert.equal(await page.inputValue('#libraryNote'),'Review tomorrow')
+  assert.equal(await page.getAttribute('#libraryList a','href'),'https://example.org/guide')
+  await click('panelClose')
   await click('commands')
   await page.fill('#panelBody input','what')
   await page.press('#panelBody input','Enter')
@@ -101,6 +111,9 @@ async function run(){
   assert.equal(await page.textContent('#panelTitle'),'Take a break')
   await click('panelClose')
   assert.equal(await page.textContent('#todayTime'),'25 min')
+  await click('timeline');await fits()
+  assert.match(await page.textContent('#historyList'),/25 min/)
+  await click('panelClose')
   await click('undo')
   await click('prefsTab')
   await page.selectOption('#theme','light')

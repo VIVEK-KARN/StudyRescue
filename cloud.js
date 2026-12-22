@@ -20,10 +20,12 @@ if(typeof module!=='undefined')module.exports={cloudDecision}
 else if(firebaseConfig)enableCloud(firebaseConfig)
 
 function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js')){
+ const library=window.shelf
  const marker='sr.cloud.user',status=$('cloudStatus')
  let api,auth,db,user,ref,unsubscribe,busy=false,again=false,choice,epoch=0
  $('cloud').hidden=false
  function display(message){
+  if(document.body)document.body.dataset.cloud=message.startsWith('Cloud saved')?'saved':/Checking|Connecting|Saving/.test(message)?'busy':'waiting'
   status.textContent=(user?user.email+' · ':'')+message
   $('cloudBadge').textContent=$('timerCloud').textContent=message
  }
@@ -38,13 +40,32 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   epoch++
   unsubscribe?.()
   user=ref=choice=null
+  library?.detach()
   localStorage.removeItem(marker)
+  if(library){$('panel').close();if(state.timer)setupDesk(state.timer.block)}
   $('cloudChoice').hidden=true
   if(auth)api.signOut(auth).catch(()=>{})
   lock(false)
   display('Cloud disconnected')
  }
- $('cloudExit').onclick=disconnect
+ $('cloudExit').onclick=async()=>{
+  if(!ref||!library)return disconnect()
+  if(!confirm('Disconnect this browser? The study plan stays here. Unsynced library edits wait for this account to reconnect.'))return
+  const current=ref,id=library.request().device.id
+  if(navigator.onLine){
+   try{
+    await api.runTransaction(db,async tx=>{
+     const snap=await tx.get(current)
+     if(!snap.exists())return
+     const plan=JSON.parse(snap.data().payload)
+     if(!plan.shelf)return
+     plan.shelf.devices=plan.shelf.devices.filter(d=>d.id!==id)
+     tx.set(current,{payload:JSON.stringify(plan)})
+    })
+   }catch{ /* Local sign-out is still available offline. */ }
+  }
+  if(ref===current)disconnect()
+ }
  async function connect(interactive){
   if(bridge.paired())return display('Disconnect direct pairing first.')
   const token=++epoch
@@ -64,6 +85,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
    if(!account||(!interactive&&account.uid!==localStorage.getItem(marker)))return disconnect()
    user=account
    localStorage.setItem(marker,user.uid)
+   library?.attach(account)
    ref=api.doc(db,'plans',user.uid)
    unsubscribe=api.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
     if(token!==epoch||snap.metadata.hasPendingWrites)return
@@ -77,7 +99,8 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   }
  }
  $('cloudLogin').onclick=()=>{
-  if(confirm('Sync this browser’s study plan, timer and log to your Google account in StudyRescue? Use only a private device.'))connect(true)
+  if(bridge.paired())return display('Disconnect direct pairing first.')
+  if(confirm('Sync this browser’s study plan, timer, history, signed-in library and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
  }
  const saved=()=>display('Cloud saved · '+new Date().toLocaleTimeString())
  async function synchronize(){
@@ -88,6 +111,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   busy=true
   display('Checking cloud…')
   try{
+   const sent=library?.request()
    const local=JSON.parse(JSON.stringify(state))
    const base=localStorage.getItem(baseKey)
    const decision=choice
@@ -97,18 +121,28 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
     const snap=await tx.get(docRef)
     if(token!==epoch||local.version!==state.version)throw Error()
     const remote=snap.exists()?bridge.validate(JSON.parse(snap.data().payload)):null
+    const previous=remote?.shelf
+    if(remote)delete remote.shelf
+    const shelf=sent?mergeShelf(previous,sent):previous
+    if(shelf?.removed)return {mode:'removed'}
     if(remote&&!remote.version)throw Error()
     const mode=decision&&decision.version===remote?.version&&decision.local===local.version?
      decision.mode:cloudDecision(local,remote,base)
     if(mode==='upload'){
      if(!local.version)return {mode:'initialize'}
      if(remote&&decision)bridge.backup(remote)
-     tx.set(docRef,{payload:JSON.stringify(local)})
     }
-    return {mode,remote}
+    if(mode==='upload'||(remote&&JSON.stringify(previous)!==JSON.stringify(shelf))){
+     const payload=JSON.stringify({...((mode==='upload')?local:remote),shelf})
+     if(payload.length>750000||new TextEncoder().encode(payload).length>1000000)throw Error('capacity')
+     tx.set(docRef,{payload})
+    }
+    return {mode,remote,shelf}
    })
    if(token!==epoch)return
    const {mode,remote}=result
+   if(mode==='removed'){disconnect();display('Browser disconnected remotely');return}
+   if(result.shelf&&sent&&library.accept(result.shelf,sent))again=true
    if(mode==='upload')localStorage.setItem(baseKey,local.version)
    if(local.version!==state.version){again=true;return}
    if(mode==='initialize'){persist();return}
@@ -128,13 +162,15 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
    }
    localStorage.setItem(baseKey,mode==='download'?remote.version:local.version)
    if(!again&&navigator.onLine)saved()
-  }catch{
-   if(token===epoch)display('Cloud pending · check connection, permissions or quota')
+  }catch(error){
+   if(token===epoch&&error.message==='capacity')display('Cloud full · shorten notes or remove links')
+   else if(token===epoch)display('Cloud pending · check connection, permissions or quota')
   }finally{
    busy=false
    if(again){again=false;synchronize()}
   }
  }
+ document.addEventListener('librarypending',()=>display(navigator.onLine?'Saving library…':'Offline · library pending'))
  document.addEventListener('syncchange',synchronize)
  $('editor').addEventListener('close',synchronize)
  window.addEventListener('offline',()=>{if(user)display('Offline · cloud paused')})

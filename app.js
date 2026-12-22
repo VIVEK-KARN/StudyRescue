@@ -1063,8 +1063,16 @@ theme()
 systemTheme.addEventListener('change',theme)
 function greet(){
  const hour=new Date().getHours()
+ const account=profile.customIdentity?null:window.googleProfile
+ const displayName=account?.displayName||profile.name
  $('avatar').textContent=profile.avatar||'✦'
- $('greeting').textContent='Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+(profile.name?', '+profile.name:'')
+ if(account?.photoURL&&/^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com\//i.test(account.photoURL)){
+  const photo=add($('avatar'),'img','')
+  photo.alt='';photo.referrerPolicy='no-referrer'
+  photo.onerror=()=>{if(photo.isConnected)$('avatar').textContent=displayName?.[0]||'✦'}
+  photo.src=account.photoURL
+ }
+ $('greeting').textContent='Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+(displayName?', '+displayName:'')
  const count=achievements(state,today())
  $('motivation').textContent=$('load').textContent+' left today · '+$('percent').textContent+' · '+(count.active>=5?'Weekly goal reached!':count.active+' of 5 active days this week')
 }
@@ -1077,7 +1085,10 @@ $('prefsTab').onclick=()=>{
  const label=add(box,'label','Your name (optional)')
  const input=add(label,'input','')
  input.maxLength=32;input.value=profile.name||'';input.id='userName'
- add(box,'small','Choose an avatar for the greeting beside your name. This is not an account or sign-in.')
+ const custom=add(add(box,'label','Use my own name and avatar instead of Google'),'input','')
+ custom.type='checkbox';custom.checked=!!profile.customIdentity
+ custom.style.width='auto'
+ add(box,'small','Your Google name and photo appear when connected. Custom settings stay on this device.')
  const pick=add(box,'nav','')
  const choices=['✦','🌙','🦉','🪐','🎓','🌻']
  let avatar=profile.avatar||choices[0]
@@ -1090,7 +1101,7 @@ $('prefsTab').onclick=()=>{
  for(const [value,name] of [['','Follow system'],['light','Light'],['dark','Midnight'],['forest','Emerald forest'],['violet','Midnight amethyst'],['gold','Champagne gold'],['ice','Arctic glass'],['rose','Rose quartz'],['black','OLED black']])add(select,'option',name).value=value
  select.value=profile.theme||''
  action(box,'Save settings',()=>{
-  Object.assign(profile,{name:input.value.trim(),avatar,theme:select.value})
+  Object.assign(profile,{name:input.value.trim(),avatar,theme:select.value,customIdentity:custom.checked})
   remember();theme();greet();$('panel').close()
  }).className='primary'
  add(box,'small','Preferences stay in this browser.')

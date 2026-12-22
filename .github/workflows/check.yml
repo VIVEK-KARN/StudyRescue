@@ -19,6 +19,7 @@ jobs:
             app.js
             sync.js
             studio.js
+            library.js
             cloud.js
             firestore.rules
             vendor/
