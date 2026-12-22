@@ -312,9 +312,100 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 #panel progress{display:block;margin:6px 0 12px}
 @media(max-width:620px){#hub{grid-template-columns:repeat(2,minmax(0,1fr))}#panel{padding:0 14px 16px}#hub button{padding:6px;font-size:13px}input,select,textarea{font-size:16px}#panel h2{font-size:21px}}
 @media print{#hub{display:none}}
+#rail{position:fixed;z-index:9;left:0;top:0;bottom:0;width:var(--rail);padding:22px 10px;display:flex;flex-flow:column;align-items:stretch;justify-content:start;gap:7px;background:linear-gradient(160deg,#222041,#101329);overflow:auto}
+#rail button{display:flex;align-items:center;gap:12px;background:none;color:#dedbf7;border:1px solid transparent;padding:13px;text-align:left}
+#rail svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail button:hover,#rail button[aria-current]{color:#ffe5ae;background:#ffffff14;border-color:#ffffff18}
+#rail #collapse{margin-bottom:22px;color:#ffe5ae;font-size:15px}
+#welcome{display:flex;align-items:center;gap:14px;margin:4px 0 20px;overflow-wrap:anywhere}
+#welcome h2{font-size:21px}#avatar{width:46px;height:46px;flex:none;font-size:22px;border-radius:50%;background:#eee8fb}
+#tour{margin-left:auto;flex:none}
+@media screen and (min-width:981px){
+ body{--rail:186px;width:min(1180px,calc(100% - var(--rail) - 64px));margin-left:max(calc(var(--rail) + 32px),calc((100% + var(--rail) - 1180px)/2))}
+ body.compact{--rail:70px}.compact #rail span{display:none}
+ #rail #prefsTab{margin-top:auto}
+}
+@media screen and (max-width:980px){
+ body{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+ #rail{inset:auto 0 0;width:100%;display:grid;grid-template-columns:repeat(6,1fr);padding:6px 3px calc(6px + env(safe-area-inset-bottom));gap:0;border-radius:17px 17px 0 0}
+ #rail #collapse{display:none}#rail button{flex-direction:column;gap:4px;padding:7px 0;min-width:0;font-size:clamp(10px,2.6vw,12px)}
+ #reward{bottom:100px}
+ #welcome{gap:8px}#welcome small{font-size:12px}#welcome h2{font-size:17px}#tour{font-size:12px;padding:8px}
+}
+@media print{#rail,#welcome{display:none}}
+#monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:12px 0}
+#monthGrid button{padding:4px 0;min-width:0;display:grid;place-items:center;gap:2px}
+#monthGrid span{display:flex;gap:2px;height:14px;align-items:center;color:#82542b}
+#monthGrid i{width:7px;height:7px;border-radius:50%}
+#panel button[aria-pressed=true]{background:#392e71;color:white;border-color:#967cc6}
+#panel button[aria-pressed=true] span{color:white}
+#panel input[type=date]{max-width:195px}
+#panel .insight[draggable]{cursor:grab}
+#panel button,#panel input,#panel select{max-width:100%}
+#panel .won{background:linear-gradient(110deg,#fff4d9,#faf4eb);border:1px solid #edd49d}
+#session #sound{width:auto;max-width:50%;margin:0;color:#202341;background:#fff}
+#session h2{margin-bottom:16px}
+#session.expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;border-radius:0;border:0;padding:24px max(18px,calc((100vw - 500px)/2))}
+#session.expanded #dial{width:min(260px,62vw)}
+#session #volumeRow[hidden]{display:none}
+#session #volumeRow{margin:10px auto;width:min(270px,90%)}
+#session #volume{padding:0;accent-color:#ffd59e}
+#session nav{gap:8px}
+#session #soundStatus{display:block;margin-top:6px}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .tourCard,body:not(.still) .won{animation:rise .45s both}
+ body:not(.still) .won h3{animation:celebrate .55s both}
+ body:not(.still),body:not(.still) article,body:not(.still) .chart{transition:background-color .28s,color .28s,translate .22s}
+}
+@media screen{
+ body.dark{--ink:#f5efff;--line:#373551;--gold:#ffd797;background:radial-gradient(ellipse at 86% 0,#251f44,transparent 580px),#10101c;color:#f5f3ff;color-scheme:dark}
+ .dark :is(button,input,select,textarea){background:#29283e;color:#f8f4ff;border-color:#464362}
+ .dark :is(article,.chart,dialog:not(#session),form header,#panel header,#guide header,#tools,#hub button,.metrics>div,#panel .insight,#studyTime div,#dayDetail,#dates button){background:#1c1c30!important;color:#f4f0ff;border-color:#353450}
+ .dark :is(small,#panel small,#dayStamp,#topics small,#studyTime dt,#bars button,#dayDetail p,#alarmNotice,#error){color:#c9c5df}
+ .dark :is(#margin,.eyebrow,.today h3,#bars button:first-child){color:#ffdb98}
+ .dark #margin.short,.dark #error{color:#ffad96}
+ .dark #panel .won{border-color:#967945}
+ .dark .row{border-color:#36354d}
+ .dark :is(.primary,.row button,#edit,#hub button:hover,#panel button[aria-pressed=true],#bars button[aria-pressed=true]){background:#51408d!important;color:#fff}
+ .dark #session button,.dark #session input,.dark #session select,.dark .handles button{background:#fff;color:#242039}
+ .dark #session button.primary{color:#19172b;background:#ffe1a6!important}
+ .dark #bars button:not([aria-pressed=true]){background:transparent}
+ .dark .hero #focus{background:#ffe1a6;color:#1e1930}
+ .dark #heat button:not([class^=l]){background:#33334c;color:#eee}
+ .dark #monthGrid span{color:#ffdb98}
+ .dark #panel a,.dark a{color:#c6b8ff}
+ .dark #schedule,.dark #rescue article,.dark .warning{background:#31283a!important}
+ .dark #panel #lesson,.dark #lesson{background:#302a45}
+ .dark #panel .insight p,.dark #panel .insight small{color:#e0d9f8}
+ .dark #hub button::before{color:#ffcf90}
+}
+@media(max-width:600px){#session #sound{padding:9px 5px}#session button{font-size:13px}#panel #monthGrid button{padding:3px 0}}
+.dark #avatar{background:#3c3361;color:#ffe0a4;border-color:#72619c}
+#rail #collapse span{font-size:13px;color:#c8c5e8;letter-spacing:1px;text-transform:uppercase}
+#tour.first{background:#44357e;color:white;border-color:#7062b8}
+#panel .tourCard{padding:26px;min-height:174px;background:linear-gradient(135deg,#f3eefc,#fff6e2)}
+#panel .tourCard h2{margin-top:10px}
+#panel .tourCard progress{margin:12px 0 2px}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #tour.first{animation:invite 1.5s 2}
+ @keyframes invite{50%{box-shadow:0 0 0 6px #7662ab26}}
+ body:not(.still) .won h3{animation:award .7s cubic-bezier(.2,.8,.4,1.4)}
+ @keyframes award{from{opacity:.35;transform:translateX(-12px) scale(.94)}}
+}
+@media(max-width:600px){#welcome div{min-width:0}#welcome small{font-size:12px;line-height:1.4;display:block}#rail button{min-height:52px}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
+<nav id="rail" aria-label="Study navigation">
+<button id="collapse" title="Collapse navigation">☰ <span>Workspace</span></button>
+<button id="homeTab" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Home</span></button>
+<button id="monthTab"><svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M7 3v4M17 3v4M8 15h3"/></svg><span>Calendar</span></button>
+<button id="focusTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M9 1h6M12 4V1M12 13l4-4"/></svg><span>Focus</span></button>
+<button id="statsTab"><svg viewBox="0 0 24 24"><path d="M4 20V9M12 20V3M20 20v-6"/></svg><span>Analytics</span></button>
+<button id="awardsTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M8 15L6 22l6-3 6 3-2-7"/></svg><span>Awards</span></button>
+<button id="prefsTab"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Settings</span></button>
+</nav>
+<section id="welcome"><button id="avatar" aria-label="Personalize your profile">✦</button><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="tour">Quick tour</button></section>
 <main id="output" class="arrive">
 <section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
@@ -385,7 +476,7 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <button class="primary" id="useSQL">Edit this example</button>
 </section>
 <h3>3. Track your progress</h3>
-<p>Select <b>Start focus</b> to begin. The timer saves its deadline on this device. If the browser sleeps or closes, reopen StudyRescue in the same browser to resume or log the expired block. It counts elapsed time, even when you are away. Use Undo if necessary. Pause for breaks. To stop early, pause, check the minutes and choose <b>Save progress</b>. For study done elsewhere use <b>Done</b> or <b>Focus / log</b>. Avoid logging the same block twice. Check <b>Time studied</b> for totals and use <b>Undo last session</b> for mistakes. Select a day on the chart to see its topics.</p>
+<p>Select <b>Start focus</b> to begin, or open <b>Focus</b> for Pomodoro intervals, sound and full screen. The timer saves its deadline on this device. If the browser sleeps or closes, reopen StudyRescue in the same browser to resume or log the expired block. It counts elapsed time, even when you are away. Use Undo if necessary. Pause for breaks. To stop early, pause, check the minutes and choose <b>Save progress</b>. For study done elsewhere use <b>Done</b> or <b>Focus / log</b>. Avoid logging the same block twice. Check <b>Time studied</b> for totals and use <b>Undo last session</b> for mistakes. Select a day on the chart to see its topics.</p>
 <h3>4. Recover a missed day</h3>
 <p>Choose <b>Skip rest of today</b>. If time runs short, preview new hours or move an important topic up. Select <b>Update plan</b> to apply your changes. Use <b>Restore today</b> to undo a skip.</p>
 <h3>5. Review and adapt</h3>
@@ -394,6 +485,9 @@ body:not(.orbit) .aurora{background:radial-gradient(ellipse 28% 50% at 79% 45%,#
 <p>This browser keeps one active plan. Use Reminders to export the calendar or print a copy before replacing it.</p>
 </dialog>
 <dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
+<nav><button id="expand">Full screen</button><select id="sound" aria-label="Focus sound"><option value="">Silence</option><option value="rain">Rain</option><option value="ocean">Ocean</option><option value="keys">Soft keys</option></select></nav>
+<label id="volumeRow" hidden>Volume<input type="range" id="volume" min="0" max="100" value="25"></label>
+<small id="soundStatus"></small>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="leave">Close timer</button></nav>
 <form id="record"><label>Minutes studied<input type="number" id="minutes" min="1" required></label>
 <small id="limit"></small><button class="primary">Save progress</button></form></dialog><dialog id="editor" aria-labelledby="title">

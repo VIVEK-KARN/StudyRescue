@@ -14,23 +14,34 @@ function parse(raw){
 function offset(day,n){
   return new Date(Date.parse(day+'T00:00:00Z')+86400000*n).toISOString().slice(0,10)
 }
-function schedule({topics,exam,daily,weekend=daily,off=[],log,skip},today){
+function schedule(state,today){
+ const {topics,exam,daily,weekend=daily,off=[],log,skip,pins=[]}=state
   const days=[],left=[],total=topics.reduce((sum,t)=>sum+t.minutes,0)
   let done=0,day=today,room=0
   const used=log.filter(x=>x.day===today).reduce((s,x)=>s+x.minutes,0)
   const logged=new Map()
   for(const b of log)logged.set(b.name,(logged.get(b.name)||0)+b.minutes)
   const excluded=new Set(off)
+  const reserved=new Map(),held=new Map()
+  const limit=d=>excluded.has(d)||skip===d?0:Math.max(0,([0,6].includes(new Date(d).getUTCDay())?weekend:daily)-(d===today?used:0))
+  for(const pin of pins){
+   if(pin.day<today||pin.day>=exam)continue
+   const left=(topics.find(t=>t.name===pin.name)?.minutes||0)-(logged.get(pin.name)||0)-(held.get(pin.name)||0)
+   const slots=reserved.get(pin.day)||[]
+   const minutes=Math.min(pin.minutes,left,limit(pin.day)-slots.reduce((n,b)=>n+b.minutes,0))
+   if(minutes<=0)continue
+   slots.push({name:pin.name,minutes,pin:pin.id})
+   held.set(pin.name,(held.get(pin.name)||0)+minutes)
+   reserved.set(pin.day,slots)
+  }
   for(const topic of topics){
     const completed=logged.get(topic.name)||0
     done+=Math.min(topic.minutes,completed)
-    let remaining=topic.minutes-completed
+    let remaining=topic.minutes-completed-(held.get(topic.name)||0)
     while(remaining>0){
       if(!room){
         if(day>=exam||(!daily&&!weekend)){left.push({name:topic.name,minutes:remaining});break}
-        const weekday=new Date(day+'T00:00:00Z').getUTCDay()
-        const budget=weekday===0||weekday===6?weekend:daily
-        room=excluded.has(day)||skip===day?0:Math.max(0,budget-(day===today?used:0))
+        room=limit(day)-(reserved.get(day)||[]).reduce((n,b)=>n+b.minutes,0)
         if(room)days.push({day,blocks:[]})
         day=offset(day,1)
         if(!room)continue
@@ -41,6 +52,12 @@ function schedule({topics,exam,daily,weekend=daily,off=[],log,skip},today){
       remaining-=minutes
     }
   }
+  for(const [day,blocks] of reserved){
+   const row=days.find(d=>d.day===day)
+   if(row)row.blocks.unshift(...blocks)
+   else days.push({day,blocks})
+  }
+  if(reserved.size)days.sort((a,b)=>a.day.localeCompare(b.day))
   return {days,left,total,done}
 }
 if(typeof module!=='undefined')module.exports={schedule,offset,parse}
@@ -184,3 +201,28 @@ function reportFor(s,day){
   active:days.filter(d=>d.minutes).length,total:sum(s.log),target:s.topics.reduce((v,t)=>v+t.minutes,0)}
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{rescuePlan,reviewQueue,reportFor})
+
+function moveBlock(s,now,block,date){
+ if(!date||date<now||date>=s.exam)throw Error('Pick a date from today up to the day before your target.')
+ if(s.skip===date||s.off?.includes(date))throw Error('This day is blocked.')
+ const pins=(s.pins||[]).filter(p=>!block.pin||p.id!==block.pin)
+ const id=block.pin||String(Date.now())+'-'+pins.length
+ pins.push({id,day:date,name:block.name,minutes:block.minutes})
+ const candidate=schedule({...s,pins},now)
+ if(candidate.days.find(d=>d.day===date)?.blocks.find(b=>b.pin===id)?.minutes!==block.minutes)
+  throw Error('Not enough free minutes after completed and pinned blocks. Try another day.')
+ return pins
+}
+function achievements(s,now){
+ const days=new Map()
+ for(const b of s.log)days.set(b.day,(days.get(b.day)||0)+b.minutes)
+ let run=0,best=0,last='',peak=0
+ for(const d of [...days.keys()].sort()){
+  run=last&&offset(last,1)===d?run+1:1
+  last=d;best=Math.max(best,run);peak=Math.max(peak,days.get(d))
+ }
+ const start=offset(now,-((new Date(now).getUTCDay()+6)%7))
+ const week=[...days.keys()].filter(d=>d>=start&&d<=now)
+ return {best,peak,start,active:week.length,minutes:week.reduce((v,d)=>v+days.get(d),0)}
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{moveBlock,achievements})

@@ -120,7 +120,14 @@ function drawWeek(p,now){
  }
  bars.children[Math.max(0,week.findIndex(d=>d.day===selectedDay))].onclick()
 }
+function rememberDates(){
+ const now=today()
+ const past=Object.fromEntries(Object.entries(state.expected||{}).filter(([d])=>d<now))
+ for(const d of schedule(state,now).days)past[d.day]=d.blocks.reduce((n,b)=>n+b.minutes,0)
+ state.expected=past
+}
 function persist(){
+ rememberDates()
  $('reward').hidden=true
  try{localStorage.setItem(key,JSON.stringify(state));$('storage').textContent='Saved in this browser'}catch{warn()}
 }
@@ -137,7 +144,7 @@ $('setup').onsubmit=e=>{
   if(importingExample && !state.demo && state.topics.length && !confirm('Replace your saved plan and its progress with this edited example?'))return
   if(!importingExample && state.log.some(x=>!names.has(x.name))&&!confirm('Discard progress for removed or renamed topics?'))return
   state={...state,name:$('planName').value.trim(),topics,off:[...blocked],weekend:Number($("weekend").value),daily:Number($('daily').value),exam:$('exam').value,
-   reviews:importingExample?[]:(state.reviews||[]).filter(r=>names.has(r.name)),skip:importingExample?null:state.skip,log:importingExample?[]:state.log.filter(x=>names.has(x.name)),demo:false}
+   pins:importingExample?[]:(state.pins||[]).filter(p=>names.has(p.name)&&p.day>=today()&&p.day<$('exam').value&&!blocked.includes(p.day)),expected:importingExample?{}:state.expected,reviews:importingExample?[]:(state.reviews||[]).filter(r=>names.has(r.name)),skip:importingExample?null:state.skip,log:importingExample?[]:state.log.filter(x=>names.has(x.name)),demo:false}
   $('error').textContent=''
   fill();save()
   $("editor").close()
@@ -151,6 +158,11 @@ $('clear').onclick=()=>{
 }
 $('skip').onclick=()=>{state.skip=state.skip===today()?null:today();save()}
 $('undo').onclick=()=>{const removed=state.log.pop()
+ if(removed?.pin){
+  const pin=state.pins?.find(p=>p.id===removed.pin)
+  if(pin)pin.minutes+=removed.minutes
+  else (state.pins??=[]).push({id:removed.pin,name:removed.name,minutes:removed.minutes,day:removed.day})
+ }
  if(removed)state.reviews=(state.reviews||[]).filter(r=>r.name!==removed.name)
  save()}
 $('print').onclick=()=>window.print()
@@ -284,7 +296,7 @@ function render(){
    if(active){
    add(row,'button','Done ✓').onclick=()=>{
     if(today()!==now)return render()
-    state.log.push({...b,day:now,at:Date.now()})
+    recordMinutes(b,b.minutes,now,'Manual')
     save()
     reward(b.minutes)
    }
@@ -314,6 +326,7 @@ function render(){
  $('weekTime').textContent=durationText(week)
  $('totalTime').textContent=durationText(total)
  $('streak').textContent=streak+(streak===1?' day':' days')
+ document.dispatchEvent(new Event('planupdate'))
  if(state.log.length)card('Completed · latest first',state.log.slice().reverse().map(x=>({...x,name:x.day+' · '+x.name+' · '+(x.source||'Manual')})))
 }
 fill()
@@ -325,6 +338,12 @@ setInterval(()=>{if(today()!==last){last=today();render()}},30000)
 
 
 let detachTimer=()=>{}
+function recordMinutes(block,minutes,day,source){
+ if(block.pin){
+  state.pins=(state.pins||[]).map(p=>p.id===block.pin?{...p,minutes:p.minutes-minutes}:p).filter(p=>p.minutes>0)
+ }
+ state.log.push({name:block.name,minutes,day,source,at:Date.now(),pin:block.pin})
+}
 function startSession(block,day,restored=null){
  if(!restored&&today()!==day)return render()
  const dialog=$('session'),field=$('minutes'),toggle=$('toggle')
@@ -336,6 +355,7 @@ function startSession(block,day,restored=null){
   persist()
  }
  $('subject').textContent=block.name
+ setupAudio()
  toggle.disabled=false
  field.max=block.minutes
  field.value=restored?.draft??''
@@ -343,6 +363,7 @@ function startSession(block,day,restored=null){
  detachTimer=()=>{
   finished=true
   clearInterval(interval)
+  stopAudio()
   document.removeEventListener('visibilitychange',tick)
   dialog.close()
  }
@@ -355,9 +376,10 @@ function startSession(block,day,restored=null){
   if(finished||!dialog.open)return
   detachTimer()
   delete state.timer
-  state.log.push({name:block.name,minutes,day,source,at:Date.now()})
+  recordMinutes(block,minutes,day,source)
   save()
   reward(minutes)
+  if(block.pomodoro&&source==='Timer')startBreak()
  }
  function tick(){
   if(finished||!dialog.open)return
@@ -376,6 +398,7 @@ function startSession(block,day,restored=null){
   tick()
   if(finished)return
   running=false
+  stopAudio()
   const elapsed=Math.floor((full-remaining)/60000)
   field.value=elapsed||''
   checkpoint()
@@ -385,12 +408,14 @@ function startSession(block,day,restored=null){
   if(running)return pause()
   end=Date.now()+remaining
   running=true
+  tick()
+  playAudio()
   field.value=''
   checkpoint()
   tick()
  }
  field.onfocus=()=>{if(running)pause()}
- field.oninput=()=>{if(running){running=false;tick()}checkpoint()}
+ field.oninput=()=>{if(running){running=false;stopAudio();tick()}checkpoint()}
  dialog.oncancel=e=>{e.preventDefault();close()}
  $('leave').onclick=close
  $('record').onsubmit=e=>{e.preventDefault();log(Number(field.value),'Manual')}
@@ -774,7 +799,7 @@ window.addEventListener('storage',event=>{
  render()
  restoreTimer()
 })
-restoreTimer()
+
 
 function openPanel(title){
  const box=$('panelBody')
@@ -929,3 +954,277 @@ $('install').onclick=()=>{
  add(box,'p','In Edge or Chrome, use the install icon in the address bar or the browser menu if available.')
  add(box,'small','Open once online and check offline readiness before disconnecting. Plans and timers stay in this browser or installed app. Different devices, browsers and some installed copies use separate storage.')
 }
+
+const preferencesKey='studyrescue-display'
+let profile={}
+try{profile=JSON.parse(localStorage.getItem(preferencesKey))||{}}catch{}
+function remember(){
+ try{localStorage.setItem(preferencesKey,JSON.stringify(profile))}catch{warn()}
+}
+function railSize(){
+ document.body.classList.toggle('compact',!!profile.compact)
+ $('collapse').title=profile.compact?'Expand navigation':'Collapse navigation'
+ $('collapse').setAttribute('aria-label',$('collapse').title)
+}
+railSize()
+$('collapse').onclick=()=>{profile.compact=!profile.compact;railSize();remember()}
+for(const b of document.querySelectorAll('#rail button:not(#collapse)'))b.title=b.innerText.trim()||b.textContent.trim()
+$('homeTab').onclick=()=>scrollTo(0,0)
+$('statsTab').onclick=()=>$('analytics').click()
+$('avatar').onclick=()=>$('prefsTab').click()
+
+function action(parent,label,fn){
+ const b=add(parent,'button',label)
+ b.onclick=fn
+ return b
+}
+function monthView(selected=today()){
+ const box=openPanel('Study calendar'),now=today(),plan=schedule(state,now)
+ const start=selected.slice(0,7)+'-01',dt=new Date(start)
+ const dates=new Map(plan.days.map(row=>[row.day,row.blocks]))
+ const count=Math.round((Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,1)-dt)/86400000)
+ const stats=new Map()
+ for(const item of state.log)stats.set(item.day,(stats.get(item.day)||0)+item.minutes)
+ const top=add(box,'nav','')
+ action(top,'‹',()=>monthView(offset(start,-1))).setAttribute('aria-label','Previous month')
+ add(top,'b',dt.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))
+ action(top,'›',()=>monthView(offset(start,count))).setAttribute('aria-label','Next month')
+ action(top,'Today',()=>monthView())
+ add(box,'p',Math.max(0,(Date.parse(state.exam)-Date.parse(now))/86400000)+' days to target · '+state.exam)
+ const grid=add(box,'div','')
+ grid.id='monthGrid'
+ for(const text of ['Mo','Tu','We','Th','Fr','Sa','Su'])add(grid,'small',text)
+ for(let j=0;j<(dt.getUTCDay()+6)%7;j++)add(grid,'span','')
+ let dragged
+ function move(b,d){
+  try{
+   state.pins=moveBlock(state,today(),b,d)
+   save();monthView(d)
+   $('moveInfo').textContent='Block pinned. Other unfinished blocks have been rebalanced.'
+  }catch(e){$('moveInfo').textContent=e.message}
+ }
+ const colors=['#7560db','#cd7437','#128476','#b54d88','#5075c0']
+ function color(name){return colors[state.topics.findIndex(t=>t.name===name)%colors.length]}
+ for(let i=0;i<count;i++){
+  const day=offset(start,i),blocks=dates.get(day)||[],done=stats.get(day)||0
+  const pastDue=day<now&&state.expected?.[day]>0
+  const status=day===state.exam?'Target':pastDue?'Missed':blocks.length?'Pending':done?'Completed':''
+  const b=action(grid,i+1,()=>monthView(day))
+  b.setAttribute('aria-pressed',String(selected===day))
+  b.setAttribute('aria-label',day+' '+status)
+  b.title=b.getAttribute('aria-label')
+  const dots=add(b,'span','')
+  if(status==='Pending'){
+   for(const name of [...new Set(blocks.map(x=>x.name))].slice(0,3))add(dots,'i','').style.background=color(name)
+  }else dots.textContent={Target:'★',Completed:'✓',Missed:'!'}[status]||''
+  b.ondragover=e=>{if(dragged)e.preventDefault()}
+  b.ondrop=e=>{e.preventDefault();if(dragged)move(dragged,day)}
+ }
+ add(box,'small','● Planned topics   ✓ Complete   ! Unfinished from a saved day   ★ Target')
+ const sum=stats.get(selected)||0
+ add(box,'h3',selected+' · '+durationText(sum)+' logged')
+ const note=add(box,'small','Drag a block to a date or select a destination below. Pinned blocks take priority over flexible work.')
+ note.id='moveInfo';note.setAttribute('role','status')
+ for(const item of state.log.filter(x=>x.day===selected))add(box,'p','✓ '+item.name+' · '+durationText(item.minutes))
+ if(!dates.has(selected))add(box,'p',state.expected?.[selected]&&selected<now?'Unfinished work was carried forward.':'No remaining blocks on this date.')
+ for(const b of dates.get(selected)||[]){
+  const row=insight(box)
+  row.draggable=true
+  row.ondragstart=e=>{dragged=b;e.dataTransfer.setData('text/plain',b.name)}
+  row.ondragend=()=>{dragged=null}
+  row.style.borderLeft='4px solid '+color(b.name)
+  add(row,'b',(b.pin?'Pinned · ':'')+b.name+' · '+durationText(b.minutes))
+  const nav=add(row,'nav',''),field=add(nav,'input','')
+  field.type='date';field.min=now;field.max=offset(state.exam,-1);field.value=selected
+  field.setAttribute('aria-label','Move '+b.name+' to')
+  action(nav,'Move',()=>move(b,field.value))
+  if(b.pin)action(nav,'Unpin',()=>{state.pins=state.pins.filter(p=>p.id!==b.pin);save();monthView(selected)})
+ }
+}
+$('monthTab').onclick=()=>monthView()
+const systemTheme=matchMedia('(prefers-color-scheme: dark)')
+function theme(){
+ document.body.classList.toggle('dark',profile.theme==='dark'||(!profile.theme&&systemTheme.matches))
+}
+theme()
+systemTheme.addEventListener('change',theme)
+function greet(){
+ const hour=new Date().getHours()
+ $('avatar').textContent=profile.avatar||'✦'
+ $('greeting').textContent='Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+(profile.name?', '+profile.name:'')
+ const count=achievements(state,today())
+ $('motivation').textContent=$('load').textContent+' left today · '+$('percent').textContent+' · '+(count.active>=5?'Weekly goal reached!':count.active+' of 5 active days this week')
+}
+greet()
+document.addEventListener('planupdate',greet)
+setInterval(greet,60000)
+$('prefsTab').onclick=()=>{
+ const box=openPanel('Settings')
+ const label=add(box,'label','Your name (optional)')
+ const input=add(label,'input','')
+ input.maxLength=32;input.value=profile.name||'';input.id='userName'
+ const pick=add(box,'nav','')
+ const choices=['✦','🌙','🦉','🪐','🎓','🌻']
+ let avatar=profile.avatar||choices[0]
+ for(const c of choices){
+  const b=action(pick,c,()=>{avatar=c;for(const child of pick.children)child.setAttribute('aria-pressed',String(child===b))})
+  b.setAttribute('aria-pressed',String(c===avatar))
+ }
+ const select=add(add(box,'label','Appearance'),'select','')
+ select.id='theme'
+ for(const [value,name] of [['','Follow system'],['light','Light'],['dark','Midnight']])add(select,'option',name).value=value
+ select.value=profile.theme||''
+ action(box,'Save settings',()=>{
+  Object.assign(profile,{name:input.value.trim(),avatar,theme:select.value})
+  remember();theme();greet();$('panel').close()
+ }).className='primary'
+ add(box,'small','Preferences stay in this browser.')
+ action(box,'Replay quick tour',()=>tour(0))
+}
+$('awardsTab').onclick=()=>{
+ const box=openPanel('Achievement centre'),r=achievements(state,today())
+ add(box,'p','Best streak · '+r.best+' days   /   Personal best · '+durationText(r.peak)+' in one day')
+ add(box,'small','Weekly challenges reset on Monday. This week began '+r.start+'.')
+ for(const [label,n,goal] of [['First session',state.log.length,1],['Three-day streak',r.best,3],['One hour in a day',r.peak,60],['Five active days this week',r.active,5],['150 minutes this week',r.minutes,150]]){
+  const card=insight(box)
+  if(n>=goal)card.classList.add('won')
+  add(card,'h3',(n>=goal?'🏅 ':'◇ ')+label)
+  add(card,'small',n>=goal?'Unlocked':n+' of '+goal)
+  const bar=add(card,'progress','')
+  bar.max=goal;bar.value=Math.min(goal,n);bar.setAttribute('aria-label',label)
+ }
+}
+if(!profile.visited&&!state.log.length&&state.demo){
+ $('tour').classList.add('first')
+ $('tour').textContent='Start tour'
+}
+function tour(step){
+ profile.visited=true
+ remember()
+ $('tour').classList.remove('first')
+ $('tour').textContent='Quick tour'
+ const box=openPanel('Quick tour')
+ const slides=[
+ ['Start with your goal','Edit the sample plan or enter your own topics. Put priorities first and keep the exam day free.'],
+ ['Shape your calendar','Choose a day in Calendar and move blocks by dragging or picking a date. Rescue plan shows what fits if you fall behind.'],
+ ['Protect your focus','Choose Focus for a timed block or a 25-minute Pomodoro. Pause for breaks. The timer can recover after reopening in this browser.'],
+ ['Check your progress','Analytics tracks logged minutes. Awards celebrates consistency. Finished topics unlock recall checks in Revision.']]
+ const card=insight(box)
+ card.classList.add('tourCard')
+ const meter=add(card,'progress','')
+ meter.max=4;meter.value=step+1;meter.setAttribute('aria-label','Tour progress')
+ add(card,'small','STEP '+(step+1)+' OF 4')
+ add(card,'h2',slides[step][0])
+ add(card,'p',slides[step][1])
+ const nav=add(box,'nav','')
+ if(step)action(nav,'Back',()=>tour(step-1))
+ if(step<3)action(nav,'Next',()=>tour(step+1)).className='primary'
+ else{
+  action(nav,'Try SQL demo',()=>{$('panel').close();$('help').click();$('lesson').scrollIntoView()})
+  action(nav,'Set up my plan',()=>{$('panel').close();editPlan()}).className='primary'
+ }
+}
+$('tour').onclick=()=>tour(0)
+
+// Audio is synthesized on-device and only begins after an explicit selection.
+let audioEngine
+function stopAudio(){
+ if(!audioEngine)return
+ clearInterval(audioEngine.pulse)
+ audioEngine.ctx.close()
+ audioEngine=null
+}
+function playAudio(){
+ stopAudio()
+ const kind=$('sound').value
+ $('volumeRow').hidden=!kind
+ $('soundStatus').textContent=''
+ if(!kind||$('toggle').textContent==='Resume'&&$('dial').classList.contains('paused'))return
+ try{
+  const ctx=new AudioContext(),out=ctx.createGain()
+  audioEngine={ctx,out}
+  out.connect(ctx.destination)
+  out.gain.value=Number($('volume').value)/100
+  if(kind==='keys'){
+   const notes=[261.63,392,493.88,329.63,440,523.25,392,293.66]
+   let i=0
+   const chime=()=>{
+    const osc=ctx.createOscillator(),amp=ctx.createGain(),at=ctx.currentTime
+    osc.frequency.value=notes[i++%notes.length]
+    amp.gain.setValueAtTime(0,at)
+    amp.gain.linearRampToValueAtTime(.14,at+.2)
+    amp.gain.exponentialRampToValueAtTime(.0001,at+3.6)
+    osc.connect(amp).connect(out);osc.start();osc.stop(at+4)
+   }
+   chime();audioEngine.pulse=setInterval(chime,1400)
+  }else{
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+   const buf=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),data=buf.getChannelData(0)
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.55
+   filter.type='lowpass';filter.frequency.value=kind==='rain'?4700:690
+   if(kind==='ocean'){
+    const wave=ctx.createOscillator(),amount=ctx.createGain()
+    wave.frequency.value=.13;amount.gain.value=520
+    wave.connect(amount).connect(filter.frequency);wave.start()
+   }
+   src.buffer=buf;src.loop=true;src.connect(filter).connect(out);src.start()
+  }
+ }catch{stopAudio();$('soundStatus').textContent='Sound is unavailable in this browser.'}
+}
+function setupAudio(){
+ stopAudio()
+ $('session').classList.remove('expanded')
+ $('expand').textContent='Full screen'
+ $('expand').onclick=async()=>{
+  const full=$('session').classList.toggle('expanded')
+  $('expand').textContent=full?'Exit full screen':'Full screen'
+  try{
+   if(full)await document.documentElement.requestFullscreen()
+   else if(document.fullscreenElement)await document.exitFullscreen()
+  }catch{} // The full-window dialog remains usable on browsers without fullscreen support.
+ }
+ $('session').onclose=()=>{
+  if(document.fullscreenElement&&$('session').classList.contains('expanded'))document.exitFullscreen().catch(()=>{})
+  stopAudio()
+ }
+ $('sound').value=''
+ $('volumeRow').hidden=true
+ $('soundStatus').textContent=''
+ $('sound').onchange=playAudio
+ $('volume').oninput=()=>{if(audioEngine)audioEngine.out.gain.value=Number($('volume').value)/100}
+}
+$('focusTab').onclick=()=>{
+ const box=openPanel('Focus studio')
+ const next=schedule(state,today()).days[0]
+ if(!next||next.day!==today()){
+  add(box,'p','There are no more study blocks today. Adjust your availability or return on your next study day.')
+  action(box,'Edit plan',()=>{$('panel').close();editPlan()})
+  return
+ }
+ const block=next.blocks[0]
+ add(box,'h3',block.name)
+ add(box,'p','One small session counts. Choose a block, then try rain, ocean or soft keys.')
+ action(box,'Focus · '+block.minutes+' min',()=>{$('panel').close();startSession(block,today())}).className='primary'
+ const minutes=Math.min(block.minutes,25)
+ action(box,'Pomodoro · '+minutes+' min + 5 min break',()=>{
+  $('panel').close()
+  startSession({...block,minutes,pomodoro:true},today())
+ })
+ add(box,'small','Work intervals stop at the end of your block. Breaks never count as study minutes.')
+}
+let breakInterval
+function startBreak(){
+ const box=openPanel('Take a break'),until=Date.now()+300000
+ add(box,'p','Session saved. Stretch and look away from the screen.')
+ const clock=add(box,'h2','05:00')
+ const next=action(box,'Skip break',()=>{$('panel').close();$('focusTab').click()})
+ clearInterval(breakInterval)
+ breakInterval=setInterval(()=>{
+  if(!clock.isConnected||!$('panel').open){clearInterval(breakInterval);return}
+  const left=Math.max(0,Math.ceil((until-Date.now())/1000))
+  clock.textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
+  if(!left){clearInterval(breakInterval);next.textContent='Choose next session'}
+ },500)
+}
+
+restoreTimer()

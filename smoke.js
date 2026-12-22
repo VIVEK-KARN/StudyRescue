@@ -171,14 +171,18 @@ if(process.argv[3]){
  fs.writeFileSync(file,'<!doctype html><title>WAIT</title><iframe width="'+width+'" height="844" src="test.html"></iframe><script>onmessage=e=>{if(e.data==="PASS")document.title="PASS"}</script>')
 }
 const out=require('node:child_process').execFileSync(process.argv[2],['--headless',...(process.argv[4]==='reduce'?['--force-prefers-reduced-motion']:[]),'--window-size='+(process.argv[3]||'1366,900'),'--disable-gpu','--no-first-run','--user-data-dir='+path.join(dir,'profile'),'--dump-dom',require('url').pathToFileURL(file).href],{timeout:20000,stdio:['ignore','pipe','ignore']})
-console.log(out.toString().match(/<title>.*?<\/title>/)?.[0]);require('node:assert')(out.toString().includes('<title>PASS</title>'))
-console.log('PASS: budget, done, skip, undo')
-
-
-
-
-
-
-
-
-
+async function verify(){
+ if(out.length){
+  require('node:assert')(out.toString().includes('<title>PASS</title>'),out.toString().match(/<title>.*?<\/title>/)?.[0])
+ }else{
+  const browser=await require('playwright').chromium.launch({executablePath:process.argv[2]})
+  try{
+   const page=await browser.newPage({reducedMotion:process.argv[4]==='reduce'?'reduce':'no-preference'})
+   page.on('pageerror',e=>console.error(e.message))
+   await page.goto(require('url').pathToFileURL(file).href)
+   await page.waitForFunction(()=>document.title==='PASS',null,{timeout:4000})
+  }finally{await browser.close()}
+ }
+ console.log('PASS: budget, done, skip, undo, recovery and guide')
+}
+verify().catch(e=>{console.error(e);process.exitCode=1})
