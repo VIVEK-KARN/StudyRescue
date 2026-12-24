@@ -247,7 +247,7 @@ function createShelf(){
    const row=rows.get(i.videoId)||{id:i.videoId,at:0}
    if(i.at>=row.at)Object.assign(row,{title:i.title,channel:i.channel,at:i.at})
    if(i.saved===true)row.saved=true
-   if(Number.isSafeInteger(i.seconds)&&i.seconds>0)row.seconds=i.seconds
+   if(Number.isSafeInteger(i.seconds)&&i.seconds>0){row.seconds=i.seconds;row.duration=i.duration}
    rows.set(row.id,row)
   }
   return [...rows.values()].filter(v=>v.saved||v.seconds).sort((a,b)=>b.at-a.at)
@@ -255,7 +255,7 @@ function createShelf(){
  function videoEdit(v,change,wait){
   if(uid()==='guest')return false
   const key='saved' in change?'saved':'seconds'
-  return put({kind:'video',id:'video:'+key+':'+v.id,videoId:v.id,title:v.title,channel:v.channel,[key]:change[key]},wait)
+  return put({kind:'video',id:'video:'+key+':'+v.id,videoId:v.id,title:v.title,channel:v.channel,[key]:change[key],...(change.duration?{duration:change.duration}:{})},wait)
  }
  return {openLibrary,videoRows,videoEdit,signedIn:()=>uid()!=='guest',items:()=>local().items.filter(i=>i.kind!=='video'),attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
 }

@@ -2,11 +2,20 @@
 
 [Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=hub14) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=studio15) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
 Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 
 Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
+
+### Study modes and daily briefing
+
+Your briefing uses the current plan, logged minutes and upcoming recall checks. The ring measures today's logged minutes against logged plus scheduled minutes for today. Tap it to open Analytics, then select a weekday for its session breakdown. A shortfall takes priority over review prompts. The briefing runs locally.
+
+- Choose **Split study** during focus to select a featured or saved lesson, or paste a link. From a Hub video, the focus button uses your current or next scheduled topic. Notes belong to that topic. Video playback and the timer have separate pause controls. Minimize, Zen and Exit split unload the player.
+- **Zen mode** keeps the timer and topic visible. Exit Zen before logging partial minutes.
+- Swipe through lessons or use the arrow buttons. Progress bars appear when YouTube has reported a duration and playback position.
+- Open **Settings**, choose Midnight Galaxy, Emerald, Ocean Blue or Rose Gold, then **Save settings**. Preferences are local to each browser. Pause motion or use your device’s reduced-motion preference to limit animation.
 
 ### Learning Hub
 

@@ -1,4 +1,5 @@
 function setupDesk(block){
+ studyMode('')
  $('desk').open=false
  $('lessonUrl').value=''
  if($('player').querySelector('iframe'))stopTracking()
@@ -8,21 +9,35 @@ function setupDesk(block){
  $('saveLesson').onclick=()=>{
   if(shelf.bookmark(block.name,$('lessonUrl').value,''))$('saveLesson').textContent='Saved to library ✓'
  }
- $('lessonUrl').oninput=()=>$('saveLesson').textContent='Bookmark link'
+ $('lessonUrl').setCustomValidity('')
+ $('lessonUrl').oninput=()=>{
+  $('lessonUrl').setCustomValidity('')
+  $('saveLesson').textContent='Bookmark link'
+ }
  $('watch').onclick=()=>{
   const box=$('player')
   const id=lessonId($('lessonUrl').value.trim())
-  if(id)showLesson(box,id)
-  else box.textContent='Paste a youtube.com/watch, Shorts or youtu.be video link.'
+  if(id){$('lessonUrl').setCustomValidity('');studyMode('split');showLesson(box,id)}
+  else {
+   $('lessonUrl').setCustomValidity('Paste a youtube.com/watch, Shorts or youtu.be video link.')
+   $('lessonUrl').reportValidity()
+  }
  }
 }
 
 function weeklyBars(parent,r){
  const week=r.days.slice(-7),peak=Math.max(1,...week.map(d=>d.minutes))
+ const detail=add(parent,'small','Select a day to see the study breakdown.')
+ detail.setAttribute('role','status')
  const plot=add(parent,'div','')
  plot.className='weekPlot'
  for(const d of week){
-  const item=add(plot,'div','')
+  const item=action(plot,'',()=>{
+   for(const col of plot.children)col.setAttribute('aria-pressed',String(col===item))
+   const logs=state.log.filter(x=>x.day===d.date)
+   detail.textContent=d.date+' · '+(logs.map(x=>x.name+' '+durationText(x.minutes)).join(' · ')||'No sessions logged')
+  })
+  item.setAttribute('aria-label',d.date+', '+d.minutes+' minutes')
   add(item,'span',String(d.minutes))
   add(item,'i','').style.height=3+54*d.minutes/peak+'px'
   add(item,'span',new Date(d.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'}))
@@ -90,7 +105,59 @@ function continueCard(){
 }
 document.addEventListener('planupdate',continueCard)
 document.addEventListener('syncchange',continueCard)
-restoreTimer()
+function studyMode(mode){
+ const dialog=$('session')
+ dialog.dataset.view=mode
+ $('splitMode').setAttribute('aria-pressed',String(mode==='split'))
+ $('zenMode').setAttribute('aria-pressed',String(mode==='zen'))
+ $('splitMode').textContent=mode==='split'?'Exit split':'Split study'
+ $('zenMode').textContent=mode==='zen'?'Exit Zen':'Zen mode'
+ if(mode==='split'){
+  if(typeof tracking!=='undefined'&&$('ytViewer').querySelector('iframe')){stopTracking();$('ytViewer').replaceChildren()}
+  $('desk').open=true
+  const pick=$('chooseFilm')
+  pick.replaceChildren()
+  add(pick,'strong','Choose a lesson')
+  const select=add(pick,'select','')
+  select.setAttribute('aria-label','Saved and featured lessons')
+  add(select,'option','Saved & featured lessons').value=''
+  const choices=new Map()
+  for(const item of [...readLessons(),...starterLessons]){
+   if(choices.has(item.id))continue
+   choices.set(item.id,item)
+   add(select,'option',(item.seconds?'Resume · ':item.saved?'Saved · ':'')+item.title).value=item.id
+  }
+  select.onchange=()=>{
+   const v=choices.get(select.value)
+   if(v){$('lessonUrl').value='https://youtu.be/'+v.id;showLesson($('player'),v.id,v.title,v.channel)}
+  }
+  add(pick,'small','Or paste a YouTube link below your notes. Pause the timer separately for breaks.')
+ }
+ dialog.scrollTop=0
+}
+function unloadFilm(){
+ if($('player').querySelector('iframe'))stopTracking()
+ $('player').replaceChildren()
+}
+$('splitMode').onclick=()=>{
+ if($('session').dataset.view==='split'){unloadFilm();studyMode('')}
+ else studyMode('split')
+}
+$('zenMode').onclick=()=>{
+ unloadFilm()
+ studyMode($('session').dataset.view==='zen'?'':'zen')
+}
+function studyVideo(v){
+ if(!state.timer){
+  const next=schedule(state,today()).days[0]
+  if(next?.day!==today())return $('focusTab').click()
+  startSession(next.blocks[0],today())
+ }else $('pill').click()
+ if(!$('session').open)return
+ studyMode('split')
+ $('lessonUrl').value='https://youtu.be/'+v.id
+ showLesson($('player'),v.id,v.title,v.channel)
+}
 continueCard()
 
 $('timeline').onclick=()=>{
@@ -309,7 +376,7 @@ function trackLesson(frame,v){
   // Save locally every five seconds, publish about once a minute and on pause.
   const send=force||Date.now()-lastSent>=60000
   if(send)lastSent=Date.now()
-  updateLesson(v,{seconds:seconds>=duration-1?0:seconds},send?0:60000)
+  updateLesson(v,{seconds:seconds>=duration-1?0:seconds,duration:Math.ceil(duration)},send?0:60000)
   if(force)shelf.flush()
  }
  tracking={sample,interval:setInterval(()=>sample(false),5000)}
@@ -317,7 +384,7 @@ function trackLesson(frame,v){
   if(!frame.isConnected||!window.YT?.Player)return
   lessonPlayer=new YT.Player(frame,{events:{
    onError:e=>{
-    if(e.target===lessonPlayer)$('ytStatus').textContent='YouTube could not play this lesson here. Choose another video or check your connection.'
+    if(e.target===lessonPlayer)$(frame.parentNode===$('player')?'filmError':'ytStatus').textContent='YouTube could not play this lesson here. Choose another video or check your connection.'
    },
    onStateChange:e=>{
     if(e.target!==lessonPlayer)return
@@ -344,6 +411,7 @@ function showLesson(box,id,title,channel='YouTube'){
  $('ytViewer').replaceChildren()
  const previous=readLessons().find(v=>v.id===id)
  const v={id,title:title||previous?.title||'YouTube · '+id,channel}
+ $('filmError').textContent=''
  const video=document.createElement('iframe')
  video.title=v.title
  video.allowFullscreen=true
@@ -352,13 +420,31 @@ function showLesson(box,id,title,channel='YouTube'){
  const params=new URLSearchParams({playsinline:1,enablejsapi:1,origin:location.origin,start:previous?.seconds||0})
  video.src='https://www.youtube-nocookie.com/embed/'+id+'?'+params
  box.append(video)
- if(box===$('ytViewer'))saveControl(box,v)
+ if(box===$('ytViewer')){
+  saveControl(box,v)
+  const upcoming=schedule(state,today()).days[0]
+  const label=state.timer?'Open in current focus':upcoming?.day===today()?'Start focus · '+upcoming.blocks[0].name:'Set up focus'
+  const split=action(box,label,()=>studyVideo(v))
+  split.className='startSplit'
+ }else{
+  const pick=$('chooseFilm').querySelector('select')
+  if(pick&&[...pick.options].some(o=>o.value===id))pick.value=id
+  $('session').scrollTop=0
+ }
  trackLesson(video,v)
- video.scrollIntoView({block:'nearest'})
+ if(box===$('ytViewer'))video.scrollIntoView({block:'nearest'})
+}
+for(const [id,direction] of [['previousFilm',-1],['nextFilm',1]]){
+ $(id).onclick=()=>{
+  const grid=$('ytResults')
+  grid.scrollBy({left:direction*((grid.firstElementChild?.offsetWidth||0)+12),behavior:document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
 }
 function cards(videos){
  const grid=$('ytResults')
  grid.replaceChildren()
+ grid.scrollLeft=0
+ $('filmArrows').hidden=videos.length<2
  const history=readLessons()
  for(const v of videos){
   const row=add(grid,'article','')
@@ -374,6 +460,11 @@ function cards(videos){
   add(b,'strong',v.title)
   const t=history.find(x=>x.id===v.id)?.seconds
   add(b,'small',v.channel+(t?' · Resume '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):''))
+  const length=history.find(x=>x.id===v.id)?.duration
+  if(t&&length){
+   const bar=add(b,'progress','')
+   bar.max=length;bar.value=t;bar.setAttribute('aria-label','Lesson progress')
+  }
   saveControl(row,v)
  }
 }
@@ -448,6 +539,7 @@ function clearLessons(){
  $('videoPanel').hidden=true
  $('ytViewer').replaceChildren()
  $('ytResults').replaceChildren()
+ $('filmArrows').hidden=true
 }
 $('closeVideos').onclick=()=>{
  resourceRequest?.abort()
@@ -520,6 +612,7 @@ async function searchLessons(query){
   if(resourceRequest===request)delete panel.dataset.loading
  }
 }
+restoreTimer()
 $('hideResources').onclick=()=>{
  resourceRequest?.abort()
  $('resourcePanel').hidden=true

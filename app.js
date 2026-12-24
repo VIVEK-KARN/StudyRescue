@@ -328,6 +328,24 @@ function render(){
  $('todayTime').textContent=durationText(byDay.get(now)||0)
  $('weekTime').textContent=durationText(week)
  $('totalTime').textContent=durationText(total)
+ const studied=byDay.get(now)||0
+ const blocks=p.days.find(d=>d.day===now)?.blocks||[]
+ const goal=studied+blocks.reduce((n,b)=>n+b.minutes,0)
+ const pct=goal?Math.floor(studied*100/goal):0
+ $('goalValue').textContent=pct+'%'
+ $('goalRing').style.setProperty('--fill',pct+'%')
+ $('briefTitle').textContent=(goal?durationText(studied)+' of '+durationText(goal)+' today':"Today’s briefing")+'  ·  '+(streak?streak+'-day streak':'Start a streak')
+ const next=blocks[0]
+ const plan=next?'Next up: '+next.name+' for '+durationText(next.minutes)+'. ':p.done===p.total&&p.total?'All topics complete. ':p.days[0]?'Next study day: '+p.days[0].day+'. ':''
+ $('briefText').textContent=plan+(missing?durationText(missing)+' won’t fit before your target. Review your available hours.':dueCount?dueCount+' recall checks due today.':next?'Your remaining work fits.':p.total&&p.done===p.total?'Take a look at your progress.':state.skip===now?'Today is skipped.':studied?'You’ve finished today’s plan.':p.days.length?'Enjoy your time off.':'Add a topic or adjust your dates.')
+ const task=missing?['Review plan','emergency']:dueCount?['Review now','revision']:next?['Split study','focus']:p.total?['View progress','analytics']:['Edit plan',null]
+ $('briefAction').textContent=task[0]
+ $('briefAction').onclick=()=>{
+  if(!task[1])return editPlan()
+  $(task[1]).click()
+  if(task[1]==='focus'&&$('session').open)studyMode('split')
+ }
+ $('goalRing').onclick=()=>$('analytics').click()
  $('streak').textContent=streak+(streak===1?' day':' days')
  document.dispatchEvent(new Event('planupdate'))
  if(state.log.length)card('Completed · latest first',state.log.slice().reverse().map(x=>({...x,name:x.day+' · '+x.name+' · '+(x.source||'Manual')})))
@@ -426,7 +444,7 @@ function startSession(block,day,restored=null){
  }
  field.onfocus=()=>{if(running)pause()}
  field.oninput=()=>{if(running){running=false;stopAudio();tick()}checkpoint()}
- $('mini').onclick=()=>{dialog.close();$('pill').hidden=false}
+ $('mini').onclick=()=>{if($('player').querySelector('iframe')){unloadFilm();studyMode('')}dialog.close();$('pill').hidden=false}
  $('pill').onclick=()=>{if(!finished){dialog.showModal();$('pill').hidden=true}}
  dialog.oncancel=e=>{e.preventDefault();close()}
  $('leave').onclick=close
@@ -456,7 +474,9 @@ function reward(minutes){
  box.replaceChildren()
  box.hidden=false
  const finished=$('meter').value===$('meter').max
- add(box,'b',finished?'✦  Plan complete':'✦  '+minutes+' min logged')
+ const {value,max}=$('meter')
+ const mark=[75,50,25].find(n=>value*100>=max*n&&(value-minutes)*100<max*n)
+ add(box,'b',finished?'✦  Plan complete':mark?'✦  '+mark+'% milestone reached':'✦  '+minutes+' min logged')
  add(box,'span','  ·  '+$('percent').textContent)
  if(!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   for(let i=0;i<26;i++){
@@ -1058,7 +1078,7 @@ $('monthTab').onclick=()=>monthView()
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function theme(){
  document.body.dataset.palette=profile.theme||''
- document.body.classList.toggle('dark',['dark','forest','violet','black'].includes(profile.theme)||(!profile.theme&&systemTheme.matches))
+ document.body.classList.toggle('dark',['dark','forest','violet','black','galaxy','emerald','ocean'].includes(profile.theme)||(!profile.theme&&systemTheme.matches))
 }
 theme()
 systemTheme.addEventListener('change',theme)
@@ -1099,8 +1119,16 @@ $('prefsTab').onclick=()=>{
  }
  const select=add(add(box,'label','Appearance'),'select','')
  select.id='theme'
- for(const [value,name] of [['','Follow system'],['light','Light'],['dark','Midnight'],['forest','Emerald forest'],['violet','Midnight amethyst'],['gold','Champagne gold'],['ice','Arctic glass'],['rose','Rose quartz'],['black','OLED black']])add(select,'option',name).value=value
+ for(const [value,name] of [['','Follow system'],['galaxy','Midnight Galaxy'],['emerald','Emerald'],['ocean','Ocean Blue'],['rosegold','Rose Gold'],['light','Light'],['dark','Midnight'],['forest','Emerald forest'],['violet','Midnight amethyst'],['gold','Champagne gold'],['ice','Arctic glass'],['rose','Rose quartz'],['black','OLED black']])add(select,'option',name).value=value
  select.value=profile.theme||''
+ const swatches=add(box,'div','')
+ swatches.className='swatches'
+ for(const [value,name] of [['galaxy','Midnight Galaxy'],['emerald','Emerald'],['ocean','Ocean Blue'],['rosegold','Rose Gold']]){
+  const b=action(swatches,name,()=>{select.value=value;select.onchange()})
+  b.dataset.choice=value
+ }
+ select.onchange=()=>{for(const b of swatches.children)b.setAttribute('aria-pressed',String(b.dataset.choice===select.value))}
+ select.onchange()
  action(box,'Save settings',()=>{
   Object.assign(profile,{name:input.value.trim(),avatar,theme:select.value,customIdentity:custom.checked})
   remember();theme();greet();$('panel').close()

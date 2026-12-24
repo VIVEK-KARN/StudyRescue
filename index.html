@@ -533,6 +533,91 @@ footer a{color:inherit}
 #ytResults article>button:first-child strong:first-child{padding-top:14px}
 #ytResults .saveVideo{align-items:center;width:100%}
 @media print{#openHub{display:none}}
+/* Shared accents across the briefing, focus room and learning library */
+body{--jewel:#503096;--glow:#fbd399;--deep:#211945;--rich:#493485}
+body[data-palette=galaxy],[data-choice=galaxy]{--deep:#10132e;--rich:#593e96;--jewel:#6443a7;--glow:#e5c3ff}
+body[data-palette=emerald],[data-choice=emerald]{--deep:#092626;--rich:#126553;--jewel:#096550;--glow:#9cf9d5}
+body[data-palette=ocean],[data-choice=ocean]{--deep:#081e36;--rich:#0a5787;--jewel:#125f90;--glow:#92e3ff}
+body[data-palette=rosegold],[data-choice=rosegold]{--deep:#452332;--rich:#904c60;--jewel:#913d56;--glow:#ffd0aa}
+body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean]){background:linear-gradient(145deg,var(--deep),color-mix(in srgb,var(--rich) 30%,#111322)) fixed}
+body[data-palette=rosegold]{background:linear-gradient(150deg,#fff9ef,#f8e3e7) fixed}
+body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-palette=rosegold]) :is(#edit,#inlineSearch,.primary:not(#record button)){background:var(--jewel)!important;color:white}
+body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-palette=rosegold]) .hero{border:1px solid var(--rich)}
+#panel .swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#panel .swatches button{background:linear-gradient(120deg,var(--deep),var(--rich))!important;color:var(--glow);padding:12px 6px;font-size:14px;border:2px solid transparent}
+#panel .swatches button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-6px}
+#brief,#videoPanel,body #session{background:radial-gradient(ellipse at top right,var(--rich),transparent 78%),var(--deep);color:#fff}
+#brief{display:flex;align-items:center;gap:18px;margin:14px 0 18px;padding:19px 24px;border-radius:22px;box-shadow:0 10px 28px #15113714}
+.briefCopy{flex:1;min-width:0;overflow-wrap:anywhere}
+#brief strong{font:600 17px/1.35 "Segoe UI",sans-serif;color:white}
+#brief p{margin:4px 0 0;font-size:14px;color:#f3efff;line-height:1.5}
+@property --fill{syntax:"<percentage>";inherits:false;initial-value:0%}
+#brief #goalRing{flex:none;border:none;border-radius:50%;height:64px;width:64px;padding:4px;background:conic-gradient(var(--glow) var(--fill),#ffffff25 0);color:white}
+#goalValue{display:grid;place-items:center;border-radius:50%;background:var(--deep);height:100%;font:600 15px "Segoe UI",sans-serif}
+#briefAction,#videoPanel #ytViewer .startSplit,#session #modes [aria-pressed=true]{background:var(--glow);color:#171529;border:0;font-size:14px;padding:12px 16px}
+#panel .weekPlot button{width:100%;min-width:0;padding:6px 0;border:0;background:transparent;color:inherit;font-size:11px}
+#panel .weekPlot button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--rich)}
+#panel .weekPlot button span{display:block}
+#panel .weekPlot button i{background:linear-gradient(var(--glow),var(--rich))}
+@keyframes bloomBar{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #goalRing{transition:--fill .85s ease}
+ body:not(.still) .weekPlot button i{animation:bloomBar .65s ease-out}
+ body:not(.still) #ytResults article{animation:liftIn .38s ease-out}
+}
+#videoPanel #ytResults{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:var(--glow) transparent;padding:4px 2px 14px}
+#ytResults article{flex:0 0 clamp(252px,32%,420px);scroll-snap-align:start;box-shadow:none}
+#ytResults article strong{font:600 16px/1.45 "Segoe UI",sans-serif;color:white}
+#ytResults progress{width:90%;margin:auto 5% 0;height:6px;accent-color:var(--glow)}
+#ytViewer .startSplit{margin:6px}
+#filmArrows{text-align:right}
+#filmArrows button{border-radius:50%;width:44px;height:44px;padding:0;color:var(--deep);background:white;margin:0 3px;font-size:20px}
+#session:not([data-view=split]) #screen{display:none}
+#session #modes{margin-bottom:12px}
+#session #modes button{border-radius:26px;background:#ffffff12;color:white;border:1px solid #ffffff40}
+#session[data-view=split][open]{width:min(1280px,97vw);max-width:100vw;max-height:96dvh;padding:20px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);align-items:start;gap:24px}
+#session[data-view=split].expanded{width:100vw;max-height:100dvh}
+#screen{position:sticky;top:0;min-width:0;padding:12px;background:var(--deep);border-radius:18px;z-index:2}
+#screen #player iframe{margin:0 auto;border-radius:14px;max-height:63dvh}
+#screen #chooseFilm strong{font-size:18px;color:white}
+#screen #chooseFilm select{margin:12px auto;max-width:100%;color:#201a3b;background:white}
+#consolePane{min-width:0}
+#session[data-view=split] #dial{width:auto;max-width:300px;margin:8px auto;padding:3px;border-radius:18px}
+#session[data-view=split] #clock{aspect-ratio:auto;border-radius:16px;font:600 30px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#session[data-view=split] #dial:before,#session[data-view=split] #dial:after,#session[data-view=split] #studioExtras,#session[data-view=split] #volumeRow,#session[data-view=split] .eyebrow{display:none}
+#session[data-view=split] h2{font-size:21px;margin:0 0 8px}
+#session[data-view=split] #desk label{margin:6px 0}
+#session[data-view=split] #notes{min-height:145px}
+#session[data-view=split] #desk{margin:4px 0}
+#session[data-view=split] button{padding:10px 12px;font-size:14px;min-height:42px}
+#session[data-view=zen][open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;inset:0;border:0;border-radius:0;display:grid;align-items:center;padding:24px}
+#session[data-view=zen] #consolePane{margin:auto;width:min(100%,540px)}
+#session[data-view=zen] :is(#desk,#record,#studioExtras,#splitMode,#mini,#volumeRow,#timerCloud,#soundStatus){display:none}
+#session[data-view=zen] #dial{width:min(340px,65vw,48dvh);margin:40px auto}
+#session[data-view=zen] #clock{background:var(--deep);color:var(--glow)}
+@media(max-width:820px){
+ #session[data-view=split][open]{display:block;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:10px}
+ #screen{padding:4px;top:-10px}
+ #screen #player iframe{max-height:34dvh}
+ #screen:has(iframe) #chooseFilm{display:none}
+ #session[data-view=split] #consolePane{padding:10px 4px}
+ #session[data-view=split] #notes{min-height:110px}
+ #session[data-view=split] button{font-size:13px;padding:8px}
+ #ytResults article{flex-basis:88%}
+ #brief{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;padding:15px}
+ #briefAction{grid-column:2;justify-self:start}
+ #brief strong{font-size:15px}
+}
+@media(max-height:540px){#screen{position:static}}
+@media print{#brief{display:none}}
+body.orbit #session,body #session[data-view]{background:radial-gradient(ellipse at top,var(--rich),var(--deep) 76%)}
+body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-palette=rosegold]) #dial{background:conic-gradient(var(--glow) var(--time,100%),#ffffff22 0)}
+#screen #chooseFilm strong{display:block;margin-top:12px}
+#session[data-view=split] #screen #chooseFilm select{font-size:16px}
+#videoPanel .startSplit{white-space:normal;overflow-wrap:anywhere}
+#brief strong,#ytResults strong{letter-spacing:0}
+#screen:has(#player:empty){position:static}
+@media(max-width:820px){#screen:has(iframe) #chooseFilm{display:none}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
@@ -567,6 +652,7 @@ footer a{color:inherit}
 <button hidden id="importVideos">Import local videos</button>
 <div id="ytStatus" role="status"></div>
 <div id="ytViewer"></div>
+<div id="filmArrows" hidden><button id="previousFilm" aria-label="Previous lesson">←</button><button id="nextFilm" aria-label="Next lesson">→</button></div>
 <div id="ytResults"></div>
 <small>Searches go to YouTube. Some videos have playback restrictions. By using YouTube you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy</a>.</small>
 </section>
@@ -586,6 +672,10 @@ footer a{color:inherit}
 <button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
 <nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
 </section>
+<section id="brief" aria-label="Daily briefing">
+<button id="goalRing" aria-label="Explore today's progress"><b id="goalValue"></b></button>
+<div class="briefCopy"><strong id="briefTitle"></strong><p id="briefText"></p></div>
+<button id="briefAction"></button></section>
 <nav id="hub" aria-label="Study tools">
 <button id="emergency">Rescue plan</button><button id="revision">Revision</button><button id="analytics">Analytics</button><button id="install">Install app</button>
 </nav>
@@ -663,9 +753,9 @@ footer a{color:inherit}
 </dialog>
 <dialog id="demoPlayer" aria-labelledby="demoTitle">
 <header><h2 id="demoTitle">StudyRescue in 90 seconds</h2><button id="closeDemo">Close</button></header>
-<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=hub14"></video>
-<nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="72">1:12 Video sync</button><button data-time="84">1:24 Dashboard</button></nav>
-<small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4?v=hub14" download>Download MP4</a></small>
+<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=studio15"></video>
+<nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="54">0:54 Split study</button><button data-time="72">1:12 Video sync</button><button data-time="84">1:24 Dashboard</button></nav>
+<small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4?v=studio15" download>Download MP4</a></small>
 </dialog>
 <dialog id="panel" aria-labelledby="panelTitle">
 <header><h2 id="panelTitle"></h2><button id="panelClose">Close</button></header>
@@ -699,6 +789,7 @@ footer a{color:inherit}
 <button class="primary" id="useSQL">Edit this example</button>
 </section>
 <h3>3. Track your progress</h3>
+<p>Choose Split study during focus to take notes beside a lesson. On a phone, the video sits above the notes. Video playback and the study timer have separate controls. Pause the timer for breaks. Zen mode hides the extras until you exit.</p>
 <p>Select <b>Start focus</b> to begin, or open <b>Focus</b> for Pomodoro intervals, sound and full screen. The timer saves its deadline on this device. If the browser sleeps or closes, reopen StudyRescue in the same browser to resume or log the expired block. It counts elapsed time, even when you are away. Use Undo if necessary. Pause for breaks. To stop early, pause, check the minutes and choose <b>Save progress</b>. For study done elsewhere use <b>Done</b> or <b>Focus / log</b>. Avoid logging the same block twice. Check <b>Time studied</b> for totals and use <b>Undo last session</b> for mistakes. Select a day on the chart to see its topics.</p>
 <h3>4. Recover a missed day</h3>
 <p>Choose <b>Skip rest of today</b>. If time runs short, preview new hours or move an important topic up. Select <b>Update plan</b> to apply your changes. Use <b>Restore today</b> to undo a skip.</p>
@@ -707,8 +798,9 @@ footer a{color:inherit}
 <h3>Where is my plan saved?</h3>
 <p>This browser keeps one active plan. To continue elsewhere, open Sync devices on both screens. Create the code on the device with your progress. Enter it on your other device, choose Use other device and wait for Synced before switching. Use Reminders to export the calendar or print a copy before replacing it.</p>
 </dialog>
-<dialog id="session" aria-labelledby="subject"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
-<nav><button id="timerSync">Sync devices</button><button id="expand">Full screen</button><select id="sound" aria-label="Focus sound"><option value="">Silence</option><option value="rain">Rain</option><option value="ocean">Ocean</option><option value="keys">Soft keys</option></select></nav>
+<dialog id="session" aria-labelledby="subject"><div id="screen"><div id="player"></div><small id="filmError" role="status"></small><div id="chooseFilm"></div></div><div id="consolePane"><div class="eyebrow">Focus session</div><h2 id="subject"></h2>
+<nav id="modes"><button id="splitMode" aria-pressed="false">Split study</button><button id="zenMode" aria-pressed="false">Zen mode</button></nav>
+<nav id="studioExtras"><button id="timerSync">Sync devices</button><button id="expand">Full screen</button><select id="sound" aria-label="Focus sound"><option value="">Silence</option><option value="rain">Rain</option><option value="ocean">Ocean</option><option value="keys">Soft keys</option></select></nav>
 <label id="volumeRow" hidden>Volume<input type="range" id="volume" min="0" max="100" value="25"></label>
 <small id="soundStatus"></small>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="mini">Minimize</button><button id="leave">Close timer</button></nav>
@@ -717,10 +809,10 @@ footer a{color:inherit}
 <label>Notes for this topic<textarea id="notes" rows="4" maxlength="12000"></textarea></label>
 <small id="noteStatus"></small>
 <label>YouTube lesson<input type="url" id="lessonUrl" placeholder="Paste a YouTube link"></label>
-<button id="saveLesson">Bookmark link</button> <button id="watch">Load video from YouTube</button><div id="player"></div>
+<button id="saveLesson">Bookmark link</button> <button id="watch">Load video from YouTube</button>
 </details>
 <form id="record"><label>Minutes studied<input type="number" id="minutes" min="1" required></label>
-<small id="limit"></small><button class="primary">Save progress</button></form></dialog><dialog id="editor" aria-labelledby="title">
+<small id="limit"></small><button class="primary">Save progress</button></form></div></dialog><dialog id="editor" aria-labelledby="title">
 <form id="setup"><header><h2 id="title">Edit study plan</h2><button type="button" id="cancel">Cancel</button></header><label>Plan name (optional)<input id="planName" maxlength="60" placeholder="My SQL interview"></label><label>Syllabus<select id="sample"><option value="custom">Custom syllabus</option><option>School maths</option><option>University computing</option><option>Competitive exam</option><option>Cloud certification</option><option>Independent language study</option></select></label>
 <small>Type directly below to add, rename, delete or reorder topics. Put your top priority first. Use one line per topic, like SQL joins | 60. Leave out the minutes for a 45-minute session.</small>
 <label>Topics and estimates<textarea id="raw" rows="6" placeholder="SQL basics | 45&#10;SQL joins | 60&#10;Practice questions | 45" required></textarea></label>

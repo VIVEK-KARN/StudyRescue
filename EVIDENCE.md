@@ -4,9 +4,9 @@
 
 ## Current release
 
-[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=hub14) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=studio15) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
-The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42 and the video handoff at 01:12.
+The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42, split study at 00:54, Zen at 01:06, the video handoff at 01:12 and the updated dashboard at 01:24.
 
 **Feedback protocol.** Ask independent testers to skip a day, recover the SQL plan and distinguish web search from private search. Record whether they completed recovery without help, their ease rating and their main suggestion. The form prepares replies for testers to share directly. No independent responses are claimed here. Include only summaries or quotations for which testers gave permission.
 
@@ -195,3 +195,11 @@ In Edge, the browser checks exercised filtering without requests, saving and rem
 Codex extended the account library with separate revisions for Watch later and playback seconds. This keeps a save or removal independent of edits to the playback position. Guest data requires explicit import. Pausing flushes queued progress. A network interruption before confirmation can delay a handoff.
 
 In library-check.cjs, isolated Edge profiles with simulated Firebase and player events carried a saved calculus lesson from laptop to phone at 137 seconds and back to laptop at 182 seconds. The demo uses those profiles at 01:12 and 01:18. Actual Google account video handoff still needs a two-device check.
+
+## Study modes and dashboard
+
+The learner wanted lessons, notes and timing together on laptops and phones. Codex connected the existing topic notebook and timer to the Hub player. The two clocks remain independent so seeking in a video cannot credit study minutes. Daily goals, shortfalls and review prompts come from the local schedule. Weekly chart buttons show the sessions behind a selected day. Milestone feedback reuses the existing reduced-motion control.
+
+- Edge checks at 1366, 390 and 320 px verified split geometry, note persistence on exit, Zen mode, weekday selection and the four theme choices. The checks caught an invalid link changing modes. Validation now stays on the link field.
+- A separate browser pass loaded a real calculus embed in the Emerald layout and captured both sizes. Automated tests use simulated players and cloud accounts. Physical phone keyboards and real account handoff were not tested in this pass.
+- The release keeps the same hosting, API configuration and Firestore document. No new subscriptions, endpoints or model calls are needed for the briefing or themes.
