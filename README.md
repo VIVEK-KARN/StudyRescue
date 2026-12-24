@@ -161,3 +161,9 @@ Open **Study library** to select a topic, write a note and save HTTPS bookmarks.
 Refresh all copies of the website after upgrading. Use one tab per device. The app uses the existing Firestore document and a 350,000-character library budget within the shared payload limit. Spark quotas still apply. When storage or quota is exhausted, keep a local copy and check the cloud status before switching.
 
 For testing, run node --test and run browser-check.cjs and library-check.cjs using Node with Playwright and the browser executable path as the first argument. The library test substitutes local Google and Firestore responses.
+
+### Automatic updates
+
+Open the hosted app online once to get the updater. The app checks on startup, return to the foreground, reconnection and every five minutes while visible. Nearby checks are combined. A new release downloads in the background and replaces the page when idle. Close open dialogs and videos and finish your active timer to allow the switch. Offline devices keep their last complete version until connectivity returns. A static file preview does not receive updates.
+
+For a release, run `node release.cjs` followed by `node --test` and commit the generated index.html and sw.js together with your edits. Add new offline files to the list in release.cjs. The release test checks for stale generated files. With Playwright available, run `node update-check.cjs /path/to/browser` for an isolated upgrade test.

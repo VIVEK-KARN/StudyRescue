@@ -954,9 +954,51 @@ function statusOffline(status){
 }
 if('serviceWorker' in navigator&&['http:','https:'].includes(location.protocol)){
  statusOffline('Preparing offline files…')
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
- .then(()=>statusOffline('Ready offline on this browser.'))
- .catch(()=>statusOffline('Offline setup unavailable. Retry online in a regular browser window.'))
+ const workers=navigator.serviceWorker
+ const revision=document.documentElement.dataset.release
+ let pending=false,reloading=false,checking=false,lastCheck=0,lastInput=0
+ function checkVersion(){
+  workers.controller?.postMessage('studyrescue-version')
+ }
+ function applyUpdate(){
+  if(!pending||reloading||document.hidden||!navigator.onLine)return
+  const editing=document.activeElement?.matches('input,textarea,select,[contenteditable=true]')
+  if(state.timer||editing||document.querySelector('dialog[open],#ytViewer iframe')||
+    document.body.dataset.cloud==='busy'||$('arrange').getAttribute('aria-expanded')==='true'||
+    Date.now()-lastInput<4000)return
+  reloading=true
+  location.reload()
+ }
+ workers.addEventListener('message',event=>{
+  if(event.source!==workers.controller||event.data?.type!=='studyrescue-version')return
+  pending=event.data.release!==revision
+  if(pending){
+   statusOffline('Update downloaded. It will open automatically after your session.')
+   applyUpdate()
+  }
+ })
+ workers.addEventListener('controllerchange',checkVersion)
+ for(const type of ['pointerdown','keydown','input','wheel'])document.addEventListener(type,()=>{lastInput=Date.now()},{passive:true})
+ workers.register('./sw.js',{updateViaCache:'none'}).then(async registration=>{
+  await workers.ready
+  statusOffline('Ready offline on this browser. Updates install automatically.')
+  async function check(force=false){
+   if(document.hidden||checking||!navigator.onLine)return
+   checkVersion()
+   if(!force&&Date.now()-lastCheck<30000)return
+   checking=true
+   lastCheck=Date.now()
+   try{await registration.update()}catch{lastCheck=0}
+   finally{checking=false}
+  }
+  check()
+  setInterval(check,5*60*1000)
+  setInterval(applyUpdate,2000)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+  window.addEventListener('pageshow',()=>check())
+  window.addEventListener('online',()=>check(true))
+  window.addEventListener('focus',()=>check())
+ }).catch(()=>statusOffline('Offline setup unavailable. Retry online in a regular browser window.'))
 }
 window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault()

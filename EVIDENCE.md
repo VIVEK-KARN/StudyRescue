@@ -203,3 +203,7 @@ The learner wanted lessons, notes and timing together on laptops and phones. Cod
 - Edge checks at 1366, 390 and 320 px verified split geometry, note persistence on exit, Zen mode, weekday selection and the four theme choices. The checks caught an invalid link changing modes. Validation now stays on the link field.
 - A separate browser pass loaded a real calculus embed in the Emerald layout and captured both sizes. Automated tests use simulated players and cloud accounts. Physical phone keyboards and real account handoff were not tested in this pass.
 - The release keeps the same hosting, API configuration and Firestore document. No new subscriptions, endpoints or model calls are needed for the briefing or themes.
+
+## Automatic release checks
+
+After an existing tab showed the previous Learning Hub, Codex changed the service worker to verify the complete app shell before activation. The update client waits for an idle page before reloading. The offline release excludes online video and third-party services. update-check.cjs in Edge rejected an incomplete deployment, switched an idle tab, preserved an open phone-sized editor until dismissed, then reopened offline. browser-check.cjs passed at 1366, 390 and 320 px.
