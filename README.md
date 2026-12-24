@@ -12,7 +12,7 @@ Enter a topic and press **Search** to see Google results on the dashboard from [
 
 Your briefing uses the current plan, logged minutes and upcoming recall checks. The ring measures today's logged minutes against logged plus scheduled minutes for today. Tap it to open Analytics, then select a weekday for its session breakdown. A shortfall takes priority over review prompts. The briefing runs locally.
 
-- Choose **Split study** during focus to select a featured or saved lesson, or paste a link. From a Hub video, the focus button uses your current or next scheduled topic. Notes belong to that topic. Video playback and the timer have separate pause controls. Minimize, Zen and Exit split unload the player.
+- Select **Split Study** beside Learning Hub or above a video, or choose **Split study** during focus to select a featured or saved lesson, or paste a link. From a Hub video, the focus button uses your current or next scheduled topic. Notes belong to that topic. Video playback and the timer have separate pause controls. Minimize, Zen and Exit split unload the player.
 - **Zen mode** keeps the timer and topic visible. Exit Zen before logging partial minutes.
 - Swipe through lessons or use the arrow buttons. Progress bars appear when YouTube has reported a duration and playback position.
 - Open **Settings**, choose Midnight Galaxy, Emerald, Ocean Blue or Rose Gold, then **Save settings**. Preferences are local to each browser. Pause motion or use your device’s reduced-motion preference to limit animation.

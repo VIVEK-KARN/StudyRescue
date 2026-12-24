@@ -87,7 +87,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||b.closest('#videoPanel')||['openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||b.closest('#videoPanel')||['openSplit','openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -147,6 +147,11 @@ $('zenMode').onclick=()=>{
  unloadFilm()
  studyMode($('session').dataset.view==='zen'?'':'zen')
 }
+$('openSplit').onclick=()=>{
+ const active=$('splitVideo')
+ if(active)active.click()
+ else studyVideo()
+}
 function studyVideo(v){
  if(!state.timer){
   const next=schedule(state,today()).days[0]
@@ -155,6 +160,7 @@ function studyVideo(v){
  }else $('pill').click()
  if(!$('session').open)return
  studyMode('split')
+ if(!v)return
  $('lessonUrl').value='https://youtu.be/'+v.id
  showLesson($('player'),v.id,v.title,v.channel)
 }
@@ -419,20 +425,21 @@ function showLesson(box,id,title,channel='YouTube'){
  video.referrerPolicy='strict-origin-when-cross-origin'
  const params=new URLSearchParams({playsinline:1,enablejsapi:1,origin:location.origin,start:previous?.seconds||0})
  video.src='https://www.youtube-nocookie.com/embed/'+id+'?'+params
- box.append(video)
  if(box===$('ytViewer')){
-  saveControl(box,v)
-  const upcoming=schedule(state,today()).days[0]
-  const label=state.timer?'Open in current focus':upcoming?.day===today()?'Start focus · '+upcoming.blocks[0].name:'Set up focus'
-  const split=action(box,label,()=>studyVideo(v))
+  const split=action(box,'Split Study',()=>studyVideo(v))
+  split.id='splitVideo'
   split.className='startSplit'
+  split.setAttribute('aria-haspopup','dialog')
+  box.append(video)
+  saveControl(box,v)
  }else{
+  box.append(video)
   const pick=$('chooseFilm').querySelector('select')
   if(pick&&[...pick.options].some(o=>o.value===id))pick.value=id
   $('session').scrollTop=0
  }
  trackLesson(video,v)
- if(box===$('ytViewer'))video.scrollIntoView({block:'nearest'})
+ if(box===$('ytViewer'))$('splitVideo').scrollIntoView({block:'start'})
 }
 for(const [id,direction] of [['previousFilm',-1],['nextFilm',1]]){
  $(id).onclick=()=>{
