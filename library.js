@@ -17,6 +17,9 @@ function mergeShelf(previous,request){
  for(const entry of entries){
   const prior=items.find(i=>i.id===entry.id)
   if(prior?.rev===entry.rev)continue
+  // Independent save and position revisions. A delayed offline edit must not
+  // roll back a newer edit from another browser, including a removal.
+  if(entry.kind==='video'&&prior&&prior.rev!==entry.base&&prior.at>entry.at)continue
   // Preserve both versions of a note if two offline browsers edited it.
   if(entry.kind==='note'&&prior&&prior.rev!==entry.base&&prior.text!==entry.text){
    const copyId='copy:'+prior.rev
@@ -25,7 +28,8 @@ function mergeShelf(previous,request){
   items=items.filter(i=>i.id!==entry.id)
   if(!entry.deleted)items.push(entry)
  }
- return {devices,items}
+ const cutoff=Date.now()-28*86400000
+ return {devices,items:items.filter(i=>i.kind!=='video'||i.at>cutoff)}
 }
 if(typeof module!=='undefined')module.exports={safeLink,mergeShelf,findStudy}
 else window.shelf=createShelf()
@@ -64,6 +68,7 @@ function createShelf(){
  function accept(data,sent){
   if(sent.remove===remove)remove=null
   if(sent.rename===rename)rename=null
+  const localVideoBefore=local().items.filter(i=>i.kind==='video')
   const {pending}=local()
   const rest=pending.filter(p=>!sent.entries.some(e=>e.rev===p.rev)).map(p=>{
    const earlier=sent.entries.find(e=>e.id===p.id)
@@ -73,6 +78,7 @@ function createShelf(){
   localStorage.setItem(namespace(),JSON.stringify({items,pending:rest}))
   device={...device,registered:true}
   localStorage.setItem(deviceKey(),JSON.stringify(device))
+  if(JSON.stringify(localVideoBefore)!==JSON.stringify(items.filter(i=>i.kind==='video')))document.dispatchEvent(new Event('videoschanged'))
   devices=data.devices
   drawDevices()
   refresh()
@@ -179,7 +185,7 @@ function createShelf(){
  }
  function openLibrary(topic){
   const box=openPanel('Study library')
-  const topics=[...new Set([...state.topics.map(t=>t.name),...local().items.map(i=>i.topic)])]
+  const topics=[...new Set([...state.topics.map(t=>t.name),...local().items.filter(i=>i.kind!=='video').map(i=>i.topic)])]
   if(!topics.length)return add(box,'p','Add a topic to your study plan first.')
   if(!topics.includes(topic))topic=topics[0]
   const selector=add(add(box,'label','Topic'),'select','')
@@ -234,7 +240,24 @@ function createShelf(){
   }
  }
  $('library').onclick=()=>openLibrary()
- return {openLibrary,items:()=>local().items,attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
+ function videoRows(){
+  const rows=new Map()
+  for(const i of local().items){
+   if(i.kind!=='video'||!/^[-\w]{11}$/.test(i.videoId)||i.at<=Date.now()-28*86400000)continue
+   const row=rows.get(i.videoId)||{id:i.videoId,at:0}
+   if(i.at>=row.at)Object.assign(row,{title:i.title,channel:i.channel,at:i.at})
+   if(i.saved===true)row.saved=true
+   if(Number.isSafeInteger(i.seconds)&&i.seconds>0)row.seconds=i.seconds
+   rows.set(row.id,row)
+  }
+  return [...rows.values()].filter(v=>v.saved||v.seconds).sort((a,b)=>b.at-a.at)
+ }
+ function videoEdit(v,change,wait){
+  if(uid()==='guest')return false
+  const key='saved' in change?'saved':'seconds'
+  return put({kind:'video',id:'video:'+key+':'+v.id,videoId:v.id,title:v.title,channel:v.channel,[key]:change[key]},wait)
+ }
+ return {openLibrary,videoRows,videoEdit,signedIn:()=>uid()!=='guest',items:()=>local().items.filter(i=>i.kind!=='video'),attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
 }
 
 function findStudy(rows,input,filter='All'){

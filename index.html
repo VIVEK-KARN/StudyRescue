@@ -523,6 +523,8 @@ footer a{color:inherit}
 .hubTabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .hubTabs button,#ytViewer button,#ytResults .saveVideo{font-size:14px;background:#ffffff10;color:#fff;border:1px solid #ffffff46;border-radius:14px;padding:10px 13px;min-height:44px;width:auto;margin:0}
 .hubTabs button[aria-pressed=true],#ytResults .saveVideo[aria-pressed=true]{background:#ffe0a1;color:#231940}
+#videoPanel #closeVideos,#videoPanel #importVideos{background:#fff4de;color:#241942}
+#videoCloud{display:block;color:#ffe0a1;margin:6px 0}
 #hubFilter{width:100%;background:#191530;color:white;border:1px solid #8574ad;font-size:16px;margin:0 0 8px}
 #hubFilter::placeholder{color:#d5cce9}
 #ytStatus{margin-top:10px}
@@ -560,8 +562,9 @@ footer a{color:inherit}
 <button id="resumeVideos">Continue watching</button>
 <button id="savedVideos">Watch later</button>
 </div>
-<input id="hubFilter" type="search" placeholder="Filter lessons on this device" aria-label="Filter lessons on this device">
-<small>Saved videos and progress stay in this browser. Playback needs internet.</small>
+<input id="hubFilter" type="search" placeholder="Filter lessons" aria-label="Filter lessons">
+<small id="videoInfo"></small><small id="videoCloud"></small>
+<button hidden id="importVideos">Import local videos</button>
 <div id="ytStatus" role="status"></div>
 <div id="ytViewer"></div>
 <div id="ytResults"></div>
@@ -620,7 +623,7 @@ footer a{color:inherit}
 <header><h2 id="deviceTitle">Sync devices</h2><button id="syncClose">Close</button></header>
 <section id="cloud" class="insight" hidden>
 <h3>Cloud sync</h3>
-<small>Use the same Google account on your own devices. Your plan, timer, history, signed-in notes, bookmarks and browser labels go to Firebase. Wait for “Cloud saved” before switching. Signing out leaves a local copy.</small>
+<small>Use the same Google account on your own devices. Your plan, timer, history, signed-in notes, bookmarks, saved videos, playback positions and browser labels go to Firebase. Wait for “Cloud saved” before switching. Signing out leaves a local copy.</small>
 <p id="cloudStatus" role="status"></p>
 <button id="cloudLogin">Connect with Google</button>
 <button id="cloudExit" hidden>Disconnect this browser</button>
@@ -661,7 +664,7 @@ footer a{color:inherit}
 <dialog id="demoPlayer" aria-labelledby="demoTitle">
 <header><h2 id="demoTitle">StudyRescue in 90 seconds</h2><button id="closeDemo">Close</button></header>
 <video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4"></video>
-<nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="72">1:12 Search</button></nav>
+<nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="72">1:12 Video sync</button></nav>
 <small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4" download>Download MP4</a></small>
 </dialog>
 <dialog id="panel" aria-labelledby="panelTitle">

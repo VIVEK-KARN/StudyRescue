@@ -368,6 +368,7 @@ function startSession(block,day,restored=null){
  detachTimer=()=>{
   finished=true
   $('pill').hidden=true
+  if($('player').querySelector('iframe'))stopTracking()
   $('player').replaceChildren()
   clearInterval(interval)
   stopAudio()

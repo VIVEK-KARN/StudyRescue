@@ -1,6 +1,7 @@
 function setupDesk(block){
  $('desk').open=false
  $('lessonUrl').value=''
+ if($('player').querySelector('iframe'))stopTracking()
  $('player').replaceChildren()
  shelf.bindNote($('notes'),$('noteStatus'),block.name)
  $('saveLesson').textContent='Bookmark link'
@@ -252,6 +253,10 @@ const starterLessons=[
 const lessonCache=new Map(),hubKey='studyrescue.lessons.v1'
 let lessonPlayer,tracking,hubMode
 function readLessons(){
+ if(shelf.signedIn())return shelf.videoRows()
+ return localLessons()
+}
+function localLessons(){
  try{
   const list=JSON.parse(localStorage.getItem(hubKey)||'[]')
   const active=list.filter(v=>v&&/^[-\w]{11}$/.test(v.id)&&v.at>Date.now()-28*86400000)
@@ -259,7 +264,8 @@ function readLessons(){
   return active
  }catch{return []}
 }
-function updateLesson(video,change){
+function updateLesson(video,change,wait=0){
+ if(shelf.signedIn())return shelf.videoEdit(video,change,wait)
  const rows=readLessons()
  const entry={...rows.find(v=>v.id===video.id),id:video.id,title:video.title,channel:video.channel,...change,at:Date.now()}
  const rest=rows.filter(v=>v.id!==entry.id)
@@ -291,14 +297,22 @@ function stopTracking(){
  lessonPlayer=null
 }
 function trackLesson(frame,v){
- let last=-1
- const sample=()=>{
+ let last=readLessons().find(i=>i.id===v.id)?.seconds||0,lastSent=Date.now()
+ const sample=(force=true)=>{
+  if(!frame.isConnected)return
   const seconds=Math.floor(lessonPlayer?.getCurrentTime?.()),duration=lessonPlayer?.getDuration?.()
-  if(last===Infinity||!duration||!Number.isFinite(seconds)||seconds<1||seconds===last)return
+  if(last===Infinity||!duration||!Number.isFinite(seconds)||seconds<1||seconds===last){
+   if(force)shelf.flush()
+   return
+  }
   last=seconds
-  updateLesson(v,{seconds:seconds>=duration-1?0:seconds})
+  // Save locally every five seconds, publish about once a minute and on pause.
+  const send=force||Date.now()-lastSent>=60000
+  if(send)lastSent=Date.now()
+  updateLesson(v,{seconds:seconds>=duration-1?0:seconds},send?0:60000)
+  if(force)shelf.flush()
  }
- tracking={sample,interval:setInterval(sample,5000)}
+ tracking={sample,interval:setInterval(()=>sample(false),5000)}
  const connect=()=>{
   if(!frame.isConnected||!window.YT?.Player)return
   lessonPlayer=new YT.Player(frame,{events:{
@@ -338,10 +352,8 @@ function showLesson(box,id,title,channel='YouTube'){
  const params=new URLSearchParams({playsinline:1,enablejsapi:1,origin:location.origin,start:previous?.seconds||0})
  video.src='https://www.youtube-nocookie.com/embed/'+id+'?'+params
  box.append(video)
- if(box===$('ytViewer')){
-  saveControl(box,v)
-  trackLesson(video,v)
- }
+ if(box===$('ytViewer'))saveControl(box,v)
+ trackLesson(video,v)
  video.scrollIntoView({block:'nearest'})
 }
 function cards(videos){
@@ -372,7 +384,35 @@ function filterLessons(){
  cards(matches)
  $('ytStatus').textContent=matches.length?matches.length+(matches.length===1?' lesson':' lessons')+' · Choose one to play.':q?'No matches. Try a shorter topic.':hubMode==='saved'?'Choose + Watch later on a lesson to save it here.':'Play a lesson in the Hub to resume it here.'
 }
+document.addEventListener('switchlibrary',()=>{
+ stopTracking()
+ $('player').replaceChildren()
+ clearLessons()
+})
+document.addEventListener('videoschanged',()=>{
+ if($('videoPanel').hidden)return
+ if(hubMode)filterLessons()
+ const current=readLessons()
+ for(const b of document.querySelectorAll('[data-save-video]')){
+  const saved=current.some(v=>v.id===b.dataset.saveVideo&&v.saved)
+  b.setAttribute('aria-pressed',String(saved))
+  b.textContent=saved?'✓ Saved · Remove':'+ Watch later'
+ }
+})
+$('importVideos').onclick=()=>{
+ if(!shelf.signedIn()||!confirm('Add this browser’s local saved videos and positions to your signed-in account? Existing cloud positions take priority.'))return
+ const existing=readLessons()
+ for(const v of localLessons()){
+  const prior=existing.find(i=>i.id===v.id)
+  if(v.saved&&!prior?.saved&&!updateLesson(v,{saved:true}))return
+  if(v.seconds&&!prior?.seconds&&!updateLesson(v,{seconds:v.seconds}))return
+ }
+ document.dispatchEvent(new Event('videoschanged'))
+ $('importVideos').hidden=true
+}
 function setHub(mode){
+ $('importVideos').hidden=!shelf.signedIn()||!localLessons().length
+ $('videoInfo').textContent=shelf.signedIn()?'Pause and wait for Cloud saved before switching devices. Open Continue watching on the same Google account.':'Saved in this browser. Connect Google under Sync devices to sync saved lessons and playback.'
  hubMode=mode
  $('hubFilter').hidden=!mode
  $('hubFilter').value=''
@@ -402,7 +442,7 @@ function fallbackLessons(query,message){
  $('ytStatus').textContent=message+' Showing free library lessons. You can also paste a YouTube link above.'
 }
 function clearLessons(){
- stopTracking()
+ if($('ytViewer').querySelector('iframe'))stopTracking()
  delete $('videoPanel').dataset.query
  setHub(null)
  $('videoPanel').hidden=true

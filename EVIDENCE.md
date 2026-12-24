@@ -6,7 +6,7 @@
 
 [Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
-The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the handoff at 00:42 and search at 01:12.
+The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42 and the video handoff at 01:12.
 
 **Feedback protocol.** Ask independent testers to skip a day, recover the SQL plan and distinguish web search from private search. Record whether they completed recovery without help, their ease rating and their main suggestion. The form prepares replies for testers to share directly. No independent responses are claimed here. Include only summaries or quotations for which testers gave permission.
 
@@ -186,6 +186,12 @@ Verification used node --test and browser-check.cjs in Edge at 1366, 390 and 320
 
 ## Free Learning Hub
 
-The shared YouTube search quota made repeated lookup expensive in requests. Codex added local filtering over 17 lessons, a bounded one-hour tab cache for repeated live queries and collection fallback. Watch later and recent playback positions stay on the device. No backend, billing change or extra credentials were required.
+The shared YouTube search quota made repeated lookup expensive in requests. Codex added local filtering over 17 lessons, a bounded one-hour tab cache for repeated live queries and collection fallback. The initial version kept saved lessons and positions on the device. No backend, billing change or extra credentials were required.
 
 In Edge, the browser checks exercised filtering without requests, saving and removing, simulated resume at 37 seconds, case and whitespace matching, and quota fallback across three screen widths. A separate 390 px real player check reached 9 seconds in The essence of calculus and reopened the embed with start=9. One biology embed returned unavailable despite valid metadata, so it was removed. Availability can still vary by viewer.
+
+## Video handoff
+
+Codex extended the account library with separate revisions for Watch later and playback seconds. This keeps a save or removal independent of edits to the playback position. Guest data requires explicit import. Pausing flushes queued progress. A network interruption before confirmation can delay a handoff.
+
+In library-check.cjs, isolated Edge profiles with simulated Firebase and player events carried a saved calculus lesson from laptop to phone at 137 seconds and back to laptop at 182 seconds. The demo uses those profiles at 01:12 and 01:18. Actual Google account video handoff still needs a two-device check.

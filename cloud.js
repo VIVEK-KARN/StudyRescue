@@ -26,6 +26,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
  $('cloud').hidden=false
  function display(message){
   if(document.body)document.body.dataset.cloud=message.startsWith('Cloud saved')?'saved':/Checking|Connecting|Saving/.test(message)?'busy':'waiting'
+  if(library)$('videoCloud').textContent=user?message:''
   status.textContent=(user?user.email+' · ':'')+message
   $('cloudBadge').textContent=$('timerCloud').textContent=message
  }
@@ -40,6 +41,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   epoch++
   unsubscribe?.()
   user=ref=choice=null
+  if(library)document.dispatchEvent(new Event('switchlibrary'))
   library?.detach()
   localStorage.removeItem(marker)
   if(library){$('panel').close();if(state.timer)setupDesk(state.timer.block)}
@@ -84,6 +86,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
    if(token!==epoch)return
    if(!account||(!interactive&&account.uid!==localStorage.getItem(marker)))return disconnect()
    user=account
+   if(library&&localStorage.getItem(marker)!==user.uid)document.dispatchEvent(new Event('switchlibrary'))
    localStorage.setItem(marker,user.uid)
    library?.attach(account)
    ref=api.doc(db,'plans',user.uid)
@@ -100,7 +103,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
  }
  $('cloudLogin').onclick=()=>{
   if(bridge.paired())return display('Disconnect direct pairing first.')
-  if(confirm('Sync this browser’s study plan, timer, history, signed-in library and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
+  if(confirm('Sync this browser’s study plan, timer, history, signed-in library, saved videos, playback positions and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
  }
  const saved=()=>display('Cloud saved · '+new Date().toLocaleTimeString())
  async function synchronize(){

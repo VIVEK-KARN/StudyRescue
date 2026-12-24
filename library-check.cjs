@@ -14,6 +14,14 @@ async function run(){
   await p.exposeFunction('writeDoc',s=>{stored=s})
   await p.route('**/*',route=>{
    const u=new URL(route.request().url())
+   if(u.pathname==='/iframe_api')return route.fulfill({contentType:'text/javascript',body:`
+    window.YT={Player:class{
+     constructor(frame,opt){window.pauseLesson=seconds=>{this.seconds=seconds;opt.events.onStateChange({data:2,target:this})}}
+     getCurrentTime(){return this.seconds||0}
+     getDuration(){return 1200}
+    }}
+    window.onYouTubeIframeAPIReady()`})
+   if(u.hostname==='www.youtube-nocookie.com')return route.fulfill({contentType:'text/html',body:'Test player'})
    if(u.hostname==='www.gstatic.com'){
     return route.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:`
      export const initializeApp=()=>({}),getAuth=()=>({authStateReady:async()=>{}}),getFirestore=()=>({}),doc=()=>({})
@@ -49,7 +57,36 @@ async function run(){
  await a.getByText('Save bookmark',{exact:true}).click()
  await saved(a)
  await a.click('#panelClose')
+ await a.click('#openHub')
+ await a.fill('#hubFilter','calculus')
+ await a.click('#ytResults .saveVideo')
+ await saved(a)
+ await a.click('#ytResults article button:first-child')
+ await a.waitForFunction(()=>window.pauseLesson!==undefined)
+ await a.evaluate(()=>window.pauseLesson(137))
+ await saved(a)
+ await a.click('#savedVideos')
+ await saved(a)
+ if(process.env.HUB_SHOTS)await a.locator('#videoPanel').screenshot({path:'../demo-shots/hublaptop.png'})
+ await a.click('#closeVideos')
  const b=await device(390)
+ await b.click('#openHub')
+ await b.click('#savedVideos')
+ assert.equal(await b.locator('#ytResults article').count(),1)
+ await b.click('#resumeVideos')
+ assert.match(await b.innerText('#ytResults'),/Resume 2:17/)
+ if(process.env.HUB_SHOTS)await b.locator('#videoPanel').screenshot({path:'../demo-shots/hubphone.png'})
+ await b.click('#ytResults article button:first-child')
+ assert.match(await b.getAttribute('#ytViewer iframe','src'),/start=137/)
+ await b.waitForFunction(()=>window.pauseLesson!==undefined)
+ await b.evaluate(()=>window.pauseLesson(182))
+ await saved(b)
+ await b.click('#closeVideos')
+ await poll(a);await saved(a)
+ await a.click('#openHub');await a.click('#resumeVideos')
+ assert.match(await a.innerText('#ytResults'),/Resume 3:02/)
+ await a.click('#closeVideos')
+ console.log('PASS laptop to phone video save and resume at 2:17, return at 3:02')
  await b.click('#library')
  assert.equal(await b.inputValue('#libraryNote'),'Review SQL')
  assert.equal(await b.getAttribute('#libraryList a','href'),'https://example.org/sql')

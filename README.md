@@ -12,7 +12,11 @@ Enter a topic and press **Search** to see Google results on the dashboard from [
 
 Select **Learning Hub** below search to filter 17 handpicked lessons by title, subject or channel. Filtering uses the bundled list and makes zero YouTube search calls. Thumbnails and playback require internet access. Live YouTube search reuses up to 30 recent results pages for an hour in the current tab. Unavailable, empty or quota-limited searches fall back to the local collection.
 
-Choose **+ Watch later** to save a lesson. **Continue watching** resumes from a recent playback position when the embedded player reports it. These lists are local to this browser and entries expire after 28 days of inactivity. They require browser storage and do not sync to Firebase. Selecting another shelf closes the player. Playback alone never credits study time.
+Choose **+ Watch later** to save a lesson. **Continue watching** resumes from a recent playback position when the embedded player reports it. When signed out, these lists stay in your browser. To move between devices, use **Sync devices** with the same Google account on both. Choose **Import local videos** in the Hub if you want to add earlier guest saves. Existing account positions take priority during import.
+
+Pause the lesson online and wait for **Cloud saved**. Open **Learning Hub → Continue watching** on the other device, select the lesson and press Play. The laptop can be off after confirmation. Playback may start near the saved second. Use one player at a time. An offline or abruptly closed tab can leave the other device with an earlier position.
+
+The signed-in library stores video IDs, titles, channels, saved flags and playback seconds in the same owner-only Firestore document as notes. Records expire after 28 days without an update to that record. Playback samples locally every five seconds, with periodic cloud checkpoints and a flush on pause. Existing Firebase free quotas apply. Selecting another shelf closes the player. Playback alone never credits study time.
 
 ### Watch a lesson
 
