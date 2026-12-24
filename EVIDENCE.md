@@ -183,3 +183,9 @@ The owner reported a working laptop-to-mobile timer handoff on the previous rele
 Learners asked to keep a lesson on the same page as their timer. Codex integrated explicit YouTube search, reusable URL parsing and a responsive embedded player. Direct links bypass the shared search quota. The browser key is limited by host and API. Other pages on that host can share quota.
 
 Verification used node --test and browser-check.cjs in Edge at 1366, 390 and 320 pixels. Mock search and player responses exercise result selection, minimum player dimensions, repeated queries, rejected lookalike hosts, quota fallback, direct links and closing playback without another tab. These tests do not establish video availability on a specific device.
+
+## Free Learning Hub
+
+The shared YouTube search quota made repeated lookup expensive in requests. Codex added local filtering over 17 lessons, a bounded one-hour tab cache for repeated live queries and collection fallback. Watch later and recent playback positions stay on the device. No backend, billing change or extra credentials were required.
+
+In Edge, the browser checks exercised filtering without requests, saving and removing, simulated resume at 37 seconds, case and whitespace matching, and quota fallback across three screen widths. A separate 390 px real player check reached 9 seconds in The essence of calculus and reopened the embed with start=9. One biology embed returned unavailable despite valid metadata, so it was removed. Availability can still vary by viewer.

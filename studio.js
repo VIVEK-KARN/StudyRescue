@@ -71,7 +71,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||b.closest('#videoPanel')||['videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||b.closest('#videoPanel')||['openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -230,19 +230,181 @@ function lessonId(text){
   if(code&&/^[-\w]{11}$/.test(code))return code
  }catch{}
 }
-function showLesson(box,id,title){
+const starterLessons=[
+ ['WUvTyaaNkzM','The essence of calculus','Math · 3Blue1Brown'],
+ ['rfscVS0vtbw','Python for beginners','Programming · freeCodeCamp.org'],
+ ['vo4pMVb0R6M','Introduction to psychology','Social science · CrashCourse'],
+ ['aircAruvnKk','What is a neural network?','AI · 3Blue1Brown'],
+ ['7snnRaC4t5c','Why math makes us anxious','Study skills · TED-Ed'],
+ ['9GorqroigqM','The Story of Stuff','Environment · The Story of Stuff Project'],
+ ['fNk_zzaMoSs','Vectors and linear algebra','Math · 3Blue1Brown'],
+ ['QnQe0xW_JY4','Carbon and life','Biology · CrashCourse'],
+ ['8mAITcNt710','Harvard CS50','Computer science · freeCodeCamp.org'],
+ ['8jPQjjsBbIc','How to stay calm under stress','Study skills · TED'],
+ ['mU6anWqZJcc','HTML and CSS from scratch','Web development · freeCodeCamp.org'],
+ ['HXNhEYqFo0o','Loops and recursion','Programming · Computerphile'],
+ ['Z1Yd7upQsXY','What are Python variables?','Programming · CS Dojo'],
+ ['pTnEG_WGd2Q','A roadmap for learning mathematics','Math · The Math Sorcerer'],
+ ['27JtRAI3QO8','Build a responsive portfolio','Web development · Bedimcode'],
+ ['1PnVor36_40','CSS in 20 minutes','Web development · Web Dev Simplified'],
+ ['zOjov-2OZ0E','Introduction to programming','Computer science · freeCodeCamp.org']
+].map(([id,title,channel])=>({id,title,channel}))
+const lessonCache=new Map(),hubKey='studyrescue.lessons.v1'
+let lessonPlayer,tracking,hubMode
+function readLessons(){
+ try{
+  const list=JSON.parse(localStorage.getItem(hubKey)||'[]')
+  const active=list.filter(v=>v&&/^[-\w]{11}$/.test(v.id)&&v.at>Date.now()-28*86400000)
+  if(active.length!==list.length)localStorage.setItem(hubKey,JSON.stringify(active))
+  return active
+ }catch{return []}
+}
+function updateLesson(video,change){
+ const rows=readLessons()
+ const entry={...rows.find(v=>v.id===video.id),id:video.id,title:video.title,channel:video.channel,...change,at:Date.now()}
+ const rest=rows.filter(v=>v.id!==entry.id)
+ if(entry.saved||entry.seconds)rest.unshift(entry)
+ try{localStorage.setItem(hubKey,JSON.stringify(rest));return true}
+ catch{$('ytStatus').textContent='Browser storage unavailable. Changes could not be saved.';return false}
+}
+function saveControl(parent,v){
+ const b=action(parent,'',()=>{
+  const saved=!readLessons().some(x=>x.id===v.id&&x.saved)
+  if(!updateLesson(v,{saved}))return
+  for(const button of document.querySelectorAll('[data-save-video="'+v.id+'"]'))paint(button,saved)
+  if(hubMode==='saved')filterLessons()
+ })
+ function paint(button,saved){
+  button.setAttribute('aria-pressed',String(saved))
+  button.textContent=saved?'✓ Saved · Remove':'+ Watch later'
+ }
+ b.className='saveVideo'
+ b.dataset.saveVideo=v.id
+ paint(b,readLessons().some(x=>x.id===v.id&&x.saved))
+}
+function stopTracking(){
+ if(!tracking)return
+ tracking.sample()
+ clearInterval(tracking.interval)
+ tracking=null
+ lessonPlayer?.destroy?.()
+ lessonPlayer=null
+}
+function trackLesson(frame,v){
+ let last=-1
+ const sample=()=>{
+  const seconds=Math.floor(lessonPlayer?.getCurrentTime?.()),duration=lessonPlayer?.getDuration?.()
+  if(last===Infinity||!duration||!Number.isFinite(seconds)||seconds<1||seconds===last)return
+  last=seconds
+  updateLesson(v,{seconds:seconds>=duration-1?0:seconds})
+ }
+ tracking={sample,interval:setInterval(sample,5000)}
+ const connect=()=>{
+  if(!frame.isConnected||!window.YT?.Player)return
+  lessonPlayer=new YT.Player(frame,{events:{
+   onError:e=>{
+    if(e.target===lessonPlayer)$('ytStatus').textContent='YouTube could not play this lesson here. Choose another video or check your connection.'
+   },
+   onStateChange:e=>{
+    if(e.target!==lessonPlayer)return
+    if(e.data===0){last=Infinity;updateLesson(v,{seconds:0})}
+    else if(e.data===1&&last===Infinity)last=-1
+    else if(e.data===2)sample()
+   }
+  }})
+ }
+ if(window.YT?.Player)return connect()
+ window.onYouTubeIframeAPIReady=connect
+ if(!document.getElementById('lessonApi')){
+  const script=document.createElement('script')
+  script.id='lessonApi';script.src='https://www.youtube.com/iframe_api'
+  script.onerror=()=>script.remove()
+  document.head.append(script)
+ }
+}
+window.addEventListener('pagehide',()=>tracking?.sample())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tracking?.sample()})
+function showLesson(box,id,title,channel='YouTube'){
+ stopTracking()
  $('player').replaceChildren()
  $('ytViewer').replaceChildren()
+ const previous=readLessons().find(v=>v.id===id)
+ const v={id,title:title||previous?.title||'YouTube · '+id,channel}
  const video=document.createElement('iframe')
- video.title=title||'YouTube lesson'
+ video.title=v.title
  video.allowFullscreen=true
  video.allow='encrypted-media; picture-in-picture; fullscreen'
  video.referrerPolicy='strict-origin-when-cross-origin'
- video.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1'
+ const params=new URLSearchParams({playsinline:1,enablejsapi:1,origin:location.origin,start:previous?.seconds||0})
+ video.src='https://www.youtube-nocookie.com/embed/'+id+'?'+params
  box.append(video)
+ if(box===$('ytViewer')){
+  saveControl(box,v)
+  trackLesson(video,v)
+ }
  video.scrollIntoView({block:'nearest'})
 }
+function cards(videos){
+ const grid=$('ytResults')
+ grid.replaceChildren()
+ const history=readLessons()
+ for(const v of videos){
+  const row=add(grid,'article','')
+  const b=action(row,'',()=>{
+   grid.querySelector('[aria-current]')?.removeAttribute('aria-current')
+   b.setAttribute('aria-current','true')
+   $('ytStatus').textContent=v.title
+   showLesson($('ytViewer'),v.id,v.title,v.channel)
+  })
+  const image=add(b,'img','')
+  image.alt='';image.loading='lazy';image.onerror=()=>image.remove()
+  image.src=v.thumb||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'
+  add(b,'strong',v.title)
+  const t=history.find(x=>x.id===v.id)?.seconds
+  add(b,'small',v.channel+(t?' · Resume '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):''))
+  saveControl(row,v)
+ }
+}
+function filterLessons(){
+ const q=$('hubFilter').value.trim().toLowerCase()
+ const list=hubMode==='explore'?starterLessons:readLessons().filter(v=>hubMode==='saved'?v.saved:v.seconds)
+ const matches=list.filter(v=>(v.title+' '+v.channel).toLowerCase().includes(q))
+ cards(matches)
+ $('ytStatus').textContent=matches.length?matches.length+(matches.length===1?' lesson':' lessons')+' · Choose one to play.':q?'No matches. Try a shorter topic.':hubMode==='saved'?'Choose + Watch later on a lesson to save it here.':'Play a lesson in the Hub to resume it here.'
+}
+function setHub(mode){
+ hubMode=mode
+ $('hubFilter').hidden=!mode
+ $('hubFilter').value=''
+ for(const [name,id] of Object.entries({explore:'exploreVideos',resume:'resumeVideos',saved:'savedVideos'})){
+  $(id).setAttribute('aria-pressed',String(mode===name))
+ }
+}
+function browseLessons(mode){
+ resourceRequest?.abort()
+ resourceRequest=null
+ clearLessons()
+ $('education').hidden=$('resourcePanel').hidden=true
+ $('videoPanel').hidden=false
+ setHub(mode)
+ filterLessons()
+}
+$('openHub').onclick=()=>{browseLessons('explore');$('videoPanel').scrollIntoView({block:'start'})}
+$('exploreVideos').onclick=()=>browseLessons('explore')
+$('resumeVideos').onclick=()=>browseLessons('resume')
+$('savedVideos').onclick=()=>browseLessons('saved')
+$('hubFilter').oninput=filterLessons
+function fallbackLessons(query,message){
+ setHub('explore')
+ $('hubFilter').value=query
+ filterLessons()
+ if(!$('ytResults').childElementCount){$('hubFilter').value='';filterLessons()}
+ $('ytStatus').textContent=message+' Showing free library lessons. You can also paste a YouTube link above.'
+}
 function clearLessons(){
+ stopTracking()
+ delete $('videoPanel').dataset.query
+ setHub(null)
  $('videoPanel').hidden=true
  $('ytViewer').replaceChildren()
  $('ytResults').replaceChildren()
@@ -276,6 +438,13 @@ async function searchLessons(query){
   status.textContent='Paste a YouTube video link or enter a topic.'
   return
  }
+ const key=query.toLowerCase().replace(/\s+/g,' ')
+ const cached=lessonCache.get(key)
+ if(cached&&Date.now()-cached.time<3600000){
+  cards(cached.list)
+  status.textContent='Recent results · Choose a lesson to play.'
+  return
+ }
  status.textContent='Searching YouTube…'
  panel.dataset.loading='true'
  const request=resourceRequest=new AbortController()
@@ -288,31 +457,24 @@ async function searchLessons(query){
   const data=await response.json()
   if(resourceRequest!==request||panel.hidden)return
   if(response.status===429||/quota|dailyLimit/i.test(data.error?.errors?.[0]?.reason||'')){
-   status.textContent='YouTube search limit reached. Try later or paste a YouTube link to watch here.'
+   fallbackLessons(query,'YouTube search limit reached.')
    return
   }
   if(!response.ok)throw Error()
+  const list=[]
   for(const item of data.items||[]){
    const id=item.id?.videoId,s=item.snippet
    if(!id||!/^[-\w]{11}$/.test(id)||!s)continue
-   const title=ytText(s.title)
-   const b=action(grid,'',()=>{
-    grid.querySelector('[aria-current]')?.removeAttribute('aria-current')
-    b.setAttribute('aria-current','true')
-    status.textContent=title
-    showLesson($('ytViewer'),id,title)
-   })
    const thumb=s.thumbnails?.medium?.url
-   if(thumb?.startsWith('https://i.ytimg.com/')){
-    const image=add(b,'img','')
-    image.alt='';image.loading='lazy';image.src=thumb
-   }
-   add(b,'strong',title)
-   add(b,'small',ytText(s.channelTitle))
+   list.push({id,title:ytText(s.title),channel:ytText(s.channelTitle),thumb:thumb?.startsWith('https://i.ytimg.com/')?thumb:null})
   }
-  status.textContent=grid.childElementCount?'Choose a lesson, then press Play.':'No embeddable videos found. Try another topic.'
+  if(!list.length)return fallbackLessons(query,'No embeddable results.')
+  if(lessonCache.size>=30)lessonCache.delete(lessonCache.keys().next().value)
+  lessonCache.set(key,{list,time:Date.now()})
+  cards(list)
+  status.textContent='Choose a lesson, then press Play.'
  }catch{
-  if(resourceRequest===request&&!panel.hidden)status.textContent='Search unavailable. Check your connection or paste a YouTube link to watch here.'
+  if(resourceRequest===request&&!panel.hidden)fallbackLessons(query,'Search unavailable.')
  }finally{
   clearTimeout(timeout)
   if(resourceRequest===request)delete panel.dataset.loading

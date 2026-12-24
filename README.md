@@ -8,6 +8,12 @@ Choose **Watch demo** on the dashboard to play the walkthrough in the app. Selec
 
 Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
 
+### Learning Hub
+
+Select **Learning Hub** below search to filter 17 handpicked lessons by title, subject or channel. Filtering uses the bundled list and makes zero YouTube search calls. Thumbnails and playback require internet access. Live YouTube search reuses up to 30 recent results pages for an hour in the current tab. Unavailable, empty or quota-limited searches fall back to the local collection.
+
+Choose **+ Watch later** to save a lesson. **Continue watching** resumes from a recent playback position when the embedded player reports it. These lists are local to this browser and entries expire after 28 days of inactivity. They require browser storage and do not sync to Firebase. Selecting another shelf closes the player. Playback alone never credits study time.
+
 ### Watch a lesson
 
 Enter a topic such as “fractions” and choose **YouTube**. Select a result and press Play. Close stops the embedded player. Paste a YouTube watch, short, live or share link to skip search. For a running timer, minimize it before searching.
