@@ -4,7 +4,7 @@
 
 ## Current release
 
-[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=hub14) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
 The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42 and the video handoff at 01:12.
 

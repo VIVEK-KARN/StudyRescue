@@ -2,7 +2,7 @@
 
 [Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=hub14) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
 
 Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 

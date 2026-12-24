@@ -1,4 +1,4 @@
-const cacheName='studyrescue-shell-v13'
+const cacheName='studyrescue-shell-v14'
 const files=['./','./index.html','./plan.js','./app.js','./sync.js','./library.js','./studio.js','./cloud.js','./vendor/qrcode.js','./vendor/peerjs.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>{
