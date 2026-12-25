@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="7b6a1d72c160e342"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="80968de598a96032"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -698,6 +698,41 @@ body .hero nav{gap:12px}
 #devices #cloudStatus{margin-bottom:14px}
 #devices #deviceTitle{font-size:clamp(20px,5vw,26px)}
 @media(max-width:480px){#devices{padding:0 14px 16px}#devices #syncIntro{padding:15px}#devices header{gap:6px}}
+
+#insights{gap:8px;justify-content:flex-start;margin:-4px 0 16px}
+#insights button{flex:1;min-height:44px;border-radius:16px;padding:10px 4px;font-size:14px}
+.reviewBanner{background:radial-gradient(ellipse at right top,var(--rich),transparent 80%),var(--deep);color:white;padding:22px 24px;margin:15px 0;border-radius:21px;position:relative;overflow:hidden}
+.reviewBanner:after{content:'✧';position:absolute;right:3%;top:-38px;font:175px Georgia;color:#ffffff19;pointer-events:none}
+.reviewBanner span{font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:1.4px;color:var(--glow)}
+.reviewBanner b{display:block;font-size:clamp(26px,5vw,38px);letter-spacing:-1px;margin:7px 0}
+#monthHeat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;align-items:center;margin-bottom:12px}
+#monthHeat span{font-size:12px;font-weight:600}
+#panel #monthHeat button{padding:0;min-height:44px;font-size:14px;border-radius:11px;border:1px solid #9982bb40;background:#8881bc14;color:inherit}
+#panel #monthHeat button[data-level="1"]{background:#e2d4ff!important;color:#311953}
+#panel #monthHeat button[data-level="2"]{background:#9365dc!important;color:#fff}
+#panel #monthHeat button[data-level="3"]{background:#472477!important;color:#fff}
+#panel #monthHeat button[aria-pressed=true]{outline:2px solid #c38129;outline-offset:1px}
+#monthHeat button[aria-current]{text-decoration:underline;text-underline-offset:4px}
+#reader{width:min(880px,98vw);height:94dvh;max-height:98dvh;padding:0 5%;overflow:auto}
+body #reader,body #reader header{background:#121329!important;color:#fbf1de}
+body #reader.paper,body #reader.paper header{background:#fff9ea!important;color:#2b2539}
+#reader header{position:sticky;top:0;z-index:1;gap:6px}
+#reader button{min-height:44px;padding:8px 12px}
+#reader #readTitle{color:inherit;overflow-wrap:anywhere;margin:32px auto 0;max-width:640px}
+#readText{white-space:pre-wrap;overflow-wrap:anywhere;max-width:640px;margin:20px auto 75px;font:19px/1.85 Georgia,serif}
+#timerDock:not([hidden]){display:flex;align-items:center;gap:4px;position:fixed;z-index:42;right:4vw;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,92vw);padding:5px;border-radius:30px;background:linear-gradient(125deg,var(--deep),var(--rich));border:1px solid var(--glow);box-shadow:0 8px 24px #10112338}
+#timerDock #pill,#timerDock #floatPause{position:static;min-height:44px;padding:8px 14px;border-radius:28px;box-shadow:none;border:0;font-size:14px}
+#timerDock #pill{background:none;color:white;flex:1;min-width:0;text-align:left}
+#timerDock #floatPause{background:var(--glow);color:#15142f}
+dialog #timerDock:not([hidden]){position:sticky;bottom:6px;right:auto;width:100%;margin:16px auto 0}
+#session #alarmTools{margin:10px auto;font-size:14px}
+#session #alarmTools button{min-height:44px;padding:8px 14px;border-radius:25px}
+#session #alarmSwitch[aria-pressed=true]{background:var(--glow);color:#12132c}
+#alarmHelp{display:block;max-width:410px;margin:0 auto;line-height:1.45}
+#session[data-view=zen] :is(#alarmTools,#alarmHelp){display:none}
+.sessionNotice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;background:#201840;color:#ffe6ad;border:1px solid #ebc487;padding:15px 22px;max-width:90vw;width:max-content;border-radius:20px;pointer-events:none;overflow-wrap:anywhere}
+@media(max-width:420px){#monthHeat{gap:3px}#insights button{font-size:13px}.reviewBanner{padding:18px 15px}#reader header button{padding:7px 9px}}
+@media print{#insights,#timerDock:not([hidden]){display:none}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav id="utilities" aria-label="Account and tools">
@@ -727,6 +762,7 @@ body .hero nav{gap:12px}
 <div class="briefCopy"><strong id="briefTitle"></strong><p id="briefText"></p></div>
 <button id="briefAction"></button></section>
 
+<nav id="insights" aria-label="Study insights"><button id="weekly">Weekly report</button><button id="streakView">Streak calendar</button></nav>
 <section id="firstSteps" hidden aria-label="Get started"><div><b>Welcome to StudyRescue</b><small>Try the sample above or add your topics, choose a target date and set your daily study time.</small></div><button id="beginPlan">Create my plan</button><button id="skipIntro" aria-label="Dismiss welcome">×</button></section>
 <section id="personal" aria-label="Pick up where you left off">
 <button id="recent"></button><button id="unfinished"></button><button id="deadline"></button></section>
@@ -906,10 +942,11 @@ body .hero nav{gap:12px}
 <label id="volumeRow" hidden>Volume<input type="range" id="volume" min="0" max="100" value="25"></label>
 <small id="soundStatus"></small>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="mini">Minimize</button><button id="leave">Close timer</button></nav>
+<nav id="alarmTools"><button id="alarmSwitch" aria-pressed="false">Alarm off</button><button id="testAlarm">Test &amp; enable</button></nav><small id="alarmHelp"></small>
 <small id="timerCloud"></small>
 <details id="desk"><summary>Study workspace</summary>
 <label>Notes for this topic<textarea id="notes" rows="4" maxlength="12000"></textarea></label>
-<small id="noteStatus"></small>
+<small id="noteStatus"></small><button id="readFocus">Reading mode</button>
 <label>YouTube lesson<input type="url" id="lessonUrl" placeholder="Paste a YouTube link"></label>
 <button id="saveLesson">Bookmark link</button> <button id="watch">Load video from YouTube</button>
 </details>
@@ -929,7 +966,10 @@ body .hero nav{gap:12px}
 <nav><button type="button" id="clear">Start fresh</button></nav>
 
 </form></dialog>
-<button id="pill" hidden></button>
-<script src="plan.js?sr=7b6a1d72c160e342"></script><script src="app.js?sr=7b6a1d72c160e342"></script><script src="library.js?sr=7b6a1d72c160e342"></script><script src="studio.js?sr=7b6a1d72c160e342"></script><script src="sync.js?sr=7b6a1d72c160e342"></script><script src="cloud.js?sr=7b6a1d72c160e342"></script></body></html>
+<dialog id="reader" aria-labelledby="readTitle">
+<header><nav><button id="smaller" aria-label="Decrease text size">A−</button><button id="larger" aria-label="Increase text size">A+</button><button id="paper">Paper</button></nav><button id="closeReader">Close</button></header>
+<h2 id="readTitle"></h2><div id="readText"></div></dialog>
+<div id="timerDock" hidden><button id="pill" hidden title="Open focus timer"></button><button id="floatPause">Pause</button></div>
+<script src="plan.js?sr=80968de598a96032"></script><script src="app.js?sr=80968de598a96032"></script><script src="library.js?sr=80968de598a96032"></script><script src="studio.js?sr=80968de598a96032"></script><script src="sync.js?sr=80968de598a96032"></script><script src="cloud.js?sr=80968de598a96032"></script></body></html>
 
 

@@ -379,6 +379,7 @@ function startSession(block,day,restored=null){
  $('subject').textContent=block.name
  setupDesk(block)
  setupAudio()
+ if(!restored)prepareAlarm()
  toggle.disabled=false
  field.max=block.minutes
  field.value=restored?.draft??''
@@ -407,6 +408,7 @@ function startSession(block,day,restored=null){
   save(doneId)
   reward(minutes)
   if(block.pomodoro&&source==='Timer')startBreak()
+  if(source==='Timer')signalEnd('Focus complete · '+durationText(minutes)+' saved · '+block.name)
  }
  function tick(){
   if(finished)return
@@ -416,7 +418,7 @@ function startSession(block,day,restored=null){
   const seconds=Math.ceil(remaining/1000)
   $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':')
   $('pill').textContent=(running?'◉ ':'Ⅱ ')+$('clock').textContent+' · '+block.name
-  toggle.textContent=running?'Pause':'Resume'
+  $('floatPause').textContent=toggle.textContent=running?'Pause':'Resume'
   $('limit').textContent=running?
    'Return on this browser to recover your timer. At zero, '+block.minutes+' minutes are logged automatically. Pause for breaks.':
    'Paused. Save whole minutes now or resume. Closing discards unsaved time.'
@@ -434,6 +436,7 @@ function startSession(block,day,restored=null){
  }
  toggle.onclick=()=>{
   if(running)return pause()
+  prepareAlarm()
   end=Date.now()+remaining
   running=true
   tick()
@@ -915,6 +918,9 @@ $('revision').onclick=()=>{
 }
 $('analytics').onclick=()=>{
  const box=openPanel('Study analytics'),r=reportFor(state,today())
+ const links=add(box,'nav','')
+ action(links,'Weekly report',()=>weeklyView())
+ action(links,'Streak calendar',()=>streakView())
  const top=insight(box)
  add(top,'h3',durationText(r.current)+' · last 7 days')
  add(top,'small','Previous 7 days · '+durationText(r.previous)+'   /   Plan total · '+durationText(r.total)+' logged of '+durationText(r.target)+' estimated')
@@ -1138,6 +1144,7 @@ function greet(){
  $('greeting').textContent='Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+(displayName?', '+displayName:'')
  const count=achievements(state,today())
  $('motivation').textContent=$('load').textContent+' left today · '+$('percent').textContent+' · '+(count.active>=5?'Weekly goal reached!':count.active+' of 5 active days this week')
+ if(typeof homeGreeting==='function')homeGreeting()
 }
 greet()
 document.addEventListener('planupdate',greet)
@@ -1180,6 +1187,7 @@ $('prefsTab').onclick=()=>{
 }
 $('awardsTab').onclick=()=>{
  const box=openPanel('Achievement centre'),r=achievements(state,today())
+ action(box,'Streak calendar',()=>streakView())
  add(box,'p','Best streak · '+r.best+' days   /   Personal best · '+durationText(r.peak)+' in one day')
  add(box,'small','Weekly challenges reset on Monday. This week began '+r.start+'.')
  for(const [label,n,goal] of [['First session',state.log.length,1],['Three-day streak',r.best,3],['One hour in a day',r.peak,60],['Five active days this week',r.active,5],['150 minutes this week',r.minutes,150]]){
@@ -1320,6 +1328,6 @@ function startBreak(){
   if(!clock.isConnected||!$('panel').open){clearInterval(breakInterval);return}
   const left=Math.max(0,Math.ceil((until-Date.now())/1000))
   clock.textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
-  if(!left){clearInterval(breakInterval);next.textContent='Choose next session'}
+  if(!left){clearInterval(breakInterval);signalEnd('Break complete · Ready for your next session');next.textContent='Choose next session'}
  },500)
 }

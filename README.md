@@ -26,6 +26,18 @@ Start focus or open Split Study directly on the galaxy panel. New learners can c
 
 The bell shows in-app notices while you use StudyRescue. Read status stays on this browser. Open your avatar to manage sync, themes and sign-out. Disconnecting keeps the plan on this device.
 
+### Weekly report and streak calendar
+
+Open **Weekly report** below the daily briefing or inside Analytics. The week starts Monday. A partial week is compared with the same weekdays last week. Select a day for its sessions or browse earlier weeks. The report uses the study log, including manually recorded minutes. The **Streak calendar** groups the same log by local calendar day. Pick a date to see the breakdown. Returning learners see their last session below the greeting.
+
+### Reading and the floating timer
+
+Choose **Reading mode** in Study library or the focus workspace. Adjust text size or switch between Paper and Night. Reading does not edit the original note. Choose **Minimize** on a focus session to keep the countdown and Pause or Resume controls in StudyRescue while you browse. Press the countdown to return. It cannot float over other apps.
+
+### Completion alarm
+
+Choose **Test & enable** in a focus session to hear three short pulses and enable completion audio on this browser. Choose **Alarm on** to turn it off. The setting is separate from background sounds. Focus expiry records the planned minutes, displays a completion message and adds a notice for today. The five-minute Pomodoro break also sounds if enabled and the break panel stays open. Browser suspension, autoplay restrictions or a muted device can prevent sound. Focus time recovers on return. For study start reminders, use **More → Reminders** and import the calendar file.
+
 ### Study modes and daily briefing
 
 Your briefing uses the current plan, logged minutes and upcoming recall checks. The ring measures today's logged minutes against logged plus scheduled minutes for today. Tap it to open Analytics, then select a weekday for its session breakdown. A shortfall takes priority over review prompts. The briefing runs locally.

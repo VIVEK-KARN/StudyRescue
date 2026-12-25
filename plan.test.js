@@ -127,3 +127,15 @@ test('best streak handles duplicate days, gaps and weekly reset',()=>{
  const r=achievements({log},today)
  a.equal(r.best,3);a.equal(r.peak,24);a.equal(r.active,1);a.equal(r.minutes,24)
 })
+
+test('weekly report compares Monday through today across the year boundary',()=>{
+ const {weeklyReview}=require('./plan')
+ const s={log:['2025-12-22','2025-12-24','2025-12-28','2025-12-29','2026-01-01','2026-01-02'].map(day=>({day,minutes:15,name:'A'}))}
+ const r=weeklyReview(s,'2026-01-01')
+ a.equal(r.start,'2025-12-29')
+ a.equal(r.minutes,30)
+ a.equal(r.previous,30)
+ a.equal(r.active,2)
+ a.deepEqual(r.topics,[['A',30]])
+ a.equal(weeklyReview(s,'2026-01-01',1).minutes,45)
+})

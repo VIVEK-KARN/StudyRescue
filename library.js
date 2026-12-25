@@ -295,6 +295,7 @@ function createShelf(){
   note.id='libraryNote';note.rows=5;note.maxLength=12000
   const status=add(box,'small','');status.id='libraryStatus'
   bindNote(note,status,topic)
+  action(box,'Reading mode',()=>readNote(topic,note.value)).id='readLibrary'
   if(uid()!=='guest'&&!read(archive(),null)){
    const guest=read('sr.library.guest',{items:[]}).items.filter(i=>i.topic===topic)
    const text=guest.find(i=>i.kind==='note')?.text??localStorage.getItem('sr.notes.'+topic)

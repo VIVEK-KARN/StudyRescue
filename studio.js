@@ -42,8 +42,9 @@ function weeklyBars(parent,r){
   add(item,'i','').style.height=3+54*d.minutes/peak+'px'
   add(item,'span',new Date(d.date+'T12:00').toLocaleDateString(undefined,{weekday:'short'}))
  }
+ if(r.current===undefined)return
  const difference=r.current-r.previous
- add(parent,'small',week.filter(d=>d.minutes).length+' active days · '+(difference?durationText(Math.abs(difference))+(difference>0?' more':' less'):'Same time')+' compared with the prior week')
+ add(parent,'small',week.filter(d=>d.minutes).length+(week.filter(d=>d.minutes).length===1?' active day · ':' active days · ')+(difference?durationText(Math.abs(difference))+(difference>0?' more':' less'):'Same time')+' compared with the prior week')
 }
 
 $('simulate').onclick=()=>{
@@ -87,7 +88,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||b.closest('#videoPanel,#utilities,.fly,#personal')||b.id==='heroSplit'||['openSplit','openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||b.closest('#videoPanel,#utilities,.fly,#personal,#insights,#timerDock')||b.id==='heroSplit'||['openSplit','openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
@@ -605,7 +606,6 @@ async function searchLessons(query){
   if(resourceRequest===request)delete panel.dataset.loading
  }
 }
-restoreTimer()
 $('hideResources').onclick=()=>{
  resourceRequest?.abort()
  $('resourcePanel').hidden=true
@@ -764,6 +764,8 @@ function refreshNotices(){
  const blocks=plan.days.find(d=>d.day===now)?.blocks||[]
  const due=reviewQueue(state,now).filter(r=>r.due<=now).length
  const missed=Object.entries(state.expected||{}).filter(([day,n])=>day<now&&day>=offset(now,-7)&&n>0).length
+ const completed=state.log.filter(l=>l.day===now&&l.source==='Timer').at(-1)
+ if(completed)notice('Focus complete · '+completed.name+' · '+durationText(completed.minutes)+' saved','timeline')
  if(missing)notice(durationText(missing)+' outside your study budget. Review recovery options.','emergency')
  if(missed&&plan.done<plan.total)notice('Unfinished work on '+missed+' of the last 7 days. Review your schedule.','monthTab')
  if(due)notice(due+' recall checks due. Start revision.','revision')
@@ -827,3 +829,181 @@ document.addEventListener('planupdate',refreshOverview)
 document.addEventListener('videoschanged',refreshRecent)
 document.addEventListener('switchlibrary',()=>queueMicrotask(refreshOverview))
 refreshOverview()
+
+function reviewHeader(box,label,total,caption){
+ const banner=add(box,'div','')
+ banner.className='reviewBanner'
+ add(banner,'span',label)
+ add(banner,'b',total)
+ add(banner,'div',caption)
+}
+const dayLabel=date=>new Date(date+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})
+function weeklyView(back=0){
+ const r=weeklyReview(state,today(),back)
+ const box=openPanel('Weekly report')
+ const nav=add(box,'nav','')
+ action(nav,'‹ Earlier',()=>weeklyView(back+1)).disabled=!state.log.some(l=>l.day<r.start)
+ action(nav,'Later ›',()=>weeklyView(back-1)).disabled=!back
+ const diff=r.minutes-r.previous
+ reviewHeader(box,dayLabel(r.start)+' – '+dayLabel(r.end)+' · '+r.end.slice(0,4),durationText(r.minutes),
+  r.active+' active '+(r.active===1?'day':'days')+' · '+r.sessions+(r.sessions===1?' session':' sessions'))
+ add(box,'p',diff?durationText(Math.abs(diff))+(diff>0?' more':' less')+' than the same days last week.':r.minutes?'You matched the same days last week.':'Log a session to start your report.')
+ const chart=insight(box)
+ weeklyBars(chart,r)
+ if(r.topics.length){
+  const best=r.days.reduce((a,b)=>b.minutes>a.minutes?b:a)
+  add(box,'h3','Where your time went')
+  for(const [name,min] of r.topics){
+   add(box,'small',name+' · '+durationText(min))
+   const meter=add(box,'progress','')
+   meter.max=r.minutes;meter.value=min;meter.setAttribute('aria-label',name)
+  }
+  add(box,'p','Your busiest day was '+dayLabel(best.date)+' with '+durationText(best.minutes)+'. '+r.topics[0][0]+' took '+Math.round(100*r.topics[0][1]/r.minutes)+'% of your study time.')
+ }
+ if(!back){
+  const plan=schedule(state,today()),next=plan.days[0]?.blocks[0]
+  const missing=plan.left.reduce((n,t)=>n+t.minutes,0)
+  const tip=insight(box)
+  add(tip,'h3','Next step')
+  add(tip,'p',missing?durationText(missing)+' won’t fit. Adjust your remaining days in Rescue plan.':next?'Make time for '+next.name+' on '+dayLabel(plan.days[0].day)+' · '+durationText(next.minutes)+'.':plan.total?'Check Revision for topics ready to revisit.':'Add your first topic in Edit study plan.')
+ }
+ action(box,'Streak calendar',()=>streakView())
+}
+function streakView(month=today().slice(0,7),selected=today()){
+ const now=today(),first=month+'-01'
+ const last=offset(month+'-28',4).slice(0,7)+'-01'
+ const prev=offset(first,-1).slice(0,7)
+ const box=openPanel('Streak calendar')
+ const totals=new Map()
+ for(const l of state.log)totals.set(l.day,(totals.get(l.day)||0)+l.minutes)
+ const active=[...totals.keys()].filter(d=>d.startsWith(month)).length
+ const nav=add(box,'nav','')
+ action(nav,'‹ Previous',()=>streakView(prev)).disabled=!state.log.some(l=>l.day<first)
+ action(nav,'Next ›',()=>streakView(last.slice(0,7))).disabled=last>now
+ const best=achievements(state,now).best
+ const monthName=new Date(first+'T12:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})
+ reviewHeader(box,monthName,active+(active===1?' active day':' active days'),'Current streak · '+$('streak').textContent+'   /   Best · '+best+(best===1?' day':' days'))
+ const grid=add(box,'div','')
+ grid.id='monthHeat'
+ for(const label of ['Mo','Tu','We','Th','Fr','Sa','Su'])add(grid,'span',label)
+ for(let j=0;j<(new Date(first).getUTCDay()+6)%7;j++)add(grid,'span','')
+ add(box,'small','Darker tiles show more minutes · 1–29 / 30–59 / 60+')
+ const detail=insight(box)
+ detail.setAttribute('role','status')
+ function select(date){
+  for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.date===date))
+  detail.replaceChildren()
+  add(detail,'h3',dayLabel(date)+' · '+durationText(totals.get(date)||0))
+  if(!totals.has(date))add(detail,'small','No sessions logged.')
+  for(const l of state.log.filter(l=>l.day===date))add(detail,'small',l.name+' · '+durationText(l.minutes))
+ }
+ for(let date=first;date<last;date=offset(date,1)){
+  const day=date,n=totals.get(day)||0
+  const b=action(grid,String(Number(day.slice(-2))),()=>select(day))
+  b.dataset.date=day;b.dataset.level=n>=60?3:n>=30?2:n?1:0
+  b.disabled=day>now
+  b.setAttribute('aria-label',day+' · '+durationText(n))
+  if(day===now)b.setAttribute('aria-current','date')
+ }
+ select(selected.startsWith(month)?selected:[...totals.keys()].filter(d=>d.startsWith(month)).sort().pop()||first)
+ action(box,'Weekly report',()=>weeklyView())
+}
+$('weekly').onclick=()=>weeklyView()
+$('streakView').onclick=()=>streakView()
+
+function readNote(topic,text){
+ $('readTitle').textContent=topic
+ $('readText').textContent=text.trim()?text:'No notes yet. Close this view to write your first note.'
+ $('reader').showModal()
+ $('reader').scrollTop=0
+}
+$('readFocus').onclick=()=>readNote($('subject').textContent,$('notes').value)
+$('closeReader').onclick=()=>$('reader').close()
+$('reader').onclose=()=>$('readText').textContent=''
+let readingSize=19
+function resizeReading(delta){
+ readingSize=Math.max(16,Math.min(31,readingSize+delta))
+ $('readText').style.fontSize=readingSize+'px'
+ $('smaller').disabled=readingSize===16
+ $('larger').disabled=readingSize===31
+}
+$('smaller').onclick=()=>resizeReading(-3)
+$('larger').onclick=()=>resizeReading(3)
+$('paper').onclick=()=>{
+ const light=$('reader').classList.toggle('paper')
+ $('paper').textContent=light?'Night':'Paper'
+}
+document.addEventListener('switchlibrary',()=>$('reader').close())
+function homeGreeting(){
+ const last=state.log.at(-1)
+ if(!last)return
+ const days=Math.round((Date.parse(today())-Date.parse(last.day))/86400000)
+ const when=days===0?'today':days===1?'yesterday':dayLabel(last.day)
+ $('motivation').textContent='Welcome back · '+durationText(last.minutes)+' on '+last.name+' '+when+($('streak').textContent.startsWith('0 ')?'':' · '+$('streak').textContent+' in a row')
+}
+
+homeGreeting()
+
+// Keep one timer across the dashboard and modal surfaces, including the note reader.
+function placeDock(){
+ const dock=$('timerDock')
+ dock.hidden=$('pill').hidden
+ const host=document.querySelector('dialog[open]#reader')||document.querySelector('dialog[open]#devices')||document.querySelector('dialog[open]:not(#session)')||document.body
+ if(host!==dock.parentNode)host.append(dock)
+}
+const dockWatch=new MutationObserver(placeDock)
+for(const d of document.querySelectorAll('dialog'))dockWatch.observe(d,{attributes:true,attributeFilter:['open']})
+dockWatch.observe($('pill'),{attributes:true,attributeFilter:['hidden']})
+$('floatPause').onclick=()=>$('toggle').click()
+
+placeDock()
+
+// Completion sound is separate from optional ambient audio.
+let alarmContext
+function prepareAlarm(){
+ if(!profile.alarm)return
+ try{
+  if(!alarmContext)alarmContext=new AudioContext()
+  if(alarmContext.state==='suspended')alarmContext.resume().catch(()=>{})
+ }catch{}
+}
+function ringAlarm(){
+ if(!profile.alarm)return
+ prepareAlarm()
+ if(!alarmContext)return
+ const ctx=alarmContext
+ for(const delay of [0,.32,.64]){
+  const tone=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+delay
+  tone.frequency.value=830
+  gain.gain.setValueAtTime(0,at)
+  gain.gain.linearRampToValueAtTime(.16,at+.025)
+  gain.gain.exponentialRampToValueAtTime(.0001,at+.26)
+  tone.connect(gain).connect(ctx.destination)
+  tone.start(at);tone.stop(at+.27)
+ }
+}
+function paintAlarm(){
+ $('alarmSwitch').textContent=profile.alarm?'Alarm on':'Alarm off'
+ $('alarmSwitch').setAttribute('aria-pressed',String(!!profile.alarm))
+ $('alarmHelp').textContent='End of focus and break. Keep this tab open and volume on. Sleeping devices may delay or silence alerts.'
+}
+$('alarmSwitch').onclick=()=>{
+ profile.alarm=!profile.alarm
+ remember();paintAlarm();prepareAlarm()
+}
+$('testAlarm').onclick=()=>{
+ profile.alarm=true
+ remember();paintAlarm();ringAlarm()
+ $('alarmHelp').textContent=alarmContext?'Alarm enabled. If silent, check device volume and browser audio permissions.':'Audio unavailable. You’ll still see a completion message.'
+}
+paintAlarm()
+function signalEnd(message){
+ ringAlarm()
+ const host=document.querySelector('dialog[open]#reader')||document.querySelector('dialog[open]')||document.body
+ const toast=add(host,'div',message)
+ toast.className='sessionNotice'
+ toast.setAttribute('role','alert')
+ setTimeout(()=>toast.remove(),8000)
+}
+
+restoreTimer()

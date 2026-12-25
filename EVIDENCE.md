@@ -231,3 +231,9 @@ Previously learners had to import guest notes per topic and videos separately af
 - Run `node --test` for merge, duplicate, capacity and conflict cases.
 - Run `node library-check.cjs <browser-path>` with Playwright for emulated 390, 820 and 1366 pixel screens. It uses simulated Google and Firestore responses. The tablet case interrupts the first transaction and retries from the pending backup. Verify a single log entry, two notes including a legacy note, a bookmark, Watch later and the playback position after repeat login.
 - The public smoke check uses a signed-out browser. It does not write personal data to production.
+
+## Weekly review and completion feedback
+
+A partial week compared to seven complete days understated recent effort. Codex added a Monday-based report with matching comparison periods and a year-boundary test in plan.test.js. The monthly calendar and returning greeting use the existing log. Reading mode is read-only. The floating controls operate the existing timer without a second clock.
+
+The browser check exercises the report, date grid, reader theme and type size, minimized pause and resume, expiry message and alarm test. It measures the three Web Audio signals in the browser, which cannot establish speaker volume or locked-device behavior. The sound setting is local and initially off. No additional hosted service is required.

@@ -226,3 +226,24 @@ function achievements(s,now){
  return {best,peak,start,active:week.length,minutes:week.reduce((v,d)=>v+days.get(d),0)}
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{moveBlock,achievements})
+
+function weeklyReview(s,now,weeksAgo=0){
+ const monday=achievements(s,now).start
+ const start=offset(monday,-7*weeksAgo)
+ const end=weeksAgo?offset(start,6):now
+ const days=Array.from({length:7},(_,i)=>({date:offset(start,i),minutes:0}))
+ const topics=new Map()
+ let minutes=0,previous=0,sessions=0
+ const from=offset(start,-7),to=offset(end,-7)
+ for(const row of s.log){
+  if(row.day>=from&&row.day<=to)previous+=row.minutes
+  if(row.day<start||row.day>end)continue
+  sessions++
+  minutes+=row.minutes
+  topics.set(row.name,(topics.get(row.name)||0)+row.minutes)
+  days.find(d=>d.date===row.day).minutes+=row.minutes
+ }
+ return {start,end,days,minutes,previous,sessions,active:days.filter(d=>d.minutes).length,
+  topics:[...topics].sort((a,b)=>b[1]-a[1])}
+}
+if(typeof module!=='undefined')module.exports.weeklyReview=weeklyReview
