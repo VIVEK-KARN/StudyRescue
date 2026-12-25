@@ -14,8 +14,12 @@
   $('syncButton').textContent='⇄ '+label
   $('timerSync').textContent=label
  }
+ function readCloudMarker(){
+  try{return localStorage.getItem('sr.cloud.user')}catch{return null}
+ }
  function refresh(){
-  $('startPair').hidden=!!pair
+  $('guestChoice').hidden=!!pair||!!window.cloudActive||!!readCloudMarker()
+  $('startPair').hidden=!!pair||!!window.cloudActive
   $('linkedPair').hidden=!pair
   $('showCode').hidden=!pair?.host
   $('pairIssue').hidden=!remote
@@ -24,11 +28,12 @@
  }
  function open(){
   refresh()
+  $('advancedSync').open=!!(pair||remote||$('joinCode').value)
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
  }
  $('syncButton').onclick=$('timerSync').onclick=open
- $('syncClose').onclick=()=>dialog.close()
+ $('guestButton').onclick=$('syncClose').onclick=()=>dialog.close()
  dialog.onclose=()=>{$('invite').hidden=true}
  function library(name){
   if(window[name])return Promise.resolve()

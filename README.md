@@ -8,6 +8,10 @@ Choose **More → Watch demo** to play the walkthrough in the app. Select a chap
 
 Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://studyrescue.web.app/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
 
+### Sign-in is optional
+
+StudyRescue starts in guest mode on a new browser. Under **Sync devices**, **Continue as Guest** returns to the dashboard without signing in or uploading your plan. Clearing site data can erase local progress. Use **Advanced options → Offline transfer and recovery** for a backup. **Continue with Google** enables automatic cloud sync with the same account on other devices. No Firebase account is needed by learners.
+
 ### Your dashboard
 
 Start focus or open Split Study directly on the galaxy panel. New learners can choose Create my plan to start with a blank syllabus. Swipe through the cards on a phone to resume a lesson, see unfinished work and check the deadline. More contains the tour, walkthrough, reminders, history, scenario planner and print options.
@@ -139,7 +143,7 @@ Use the sidebar on laptops or the bottom bar on phones. Start tour introduces th
 
 ## Continue on a second device
 
-1. Open StudyRescue on both devices. Use one tab on each device. On the device with the plan, choose **Sync devices → Create pairing code**. This also works from an active timer.
+1. Open StudyRescue on both devices. Use one tab on each device. On the device with the plan, choose **Sync devices → Advanced options → Create pairing code**. This also works from an active timer.
 2. Scan the QR with the other device or paste the private code into **Sync devices** on the second device. Choose **Connect**. Check the two summaries, then **Use other device** to adopt the original plan.
 3. Wait for **Synced** on both devices. You can close the first device and continue on the second. Reopen both online when switching back. No server stores the plan for later retrieval.
 4. Use **Disconnect & forget** on both devices to end pairing. Create a new code if the old one was exposed. Never post the code or QR. Anyone with the code can access and modify the plan while connected.

@@ -1,6 +1,6 @@
 // Generated release ID and checksums are refreshed by node release.cjs.
-const release='571e11d3ce76f8ad'
-const checksums={"index.html":"gXlmEP6/DxAkRVf5OCoKp0iAzWH1ktOJZ2AnBxeGoxQ=","plan.js":"Uhoy3bAIPOFiGXkiBJ64e6rSN/P3osDVdCY8VEXVT3M=","app.js":"zV97SdHVUu4w1Nvzir7WCC+W5mJVLvhEwUZSpakIcb8=","sync.js":"/dam57bO/AJoHeLDuf1DpcM+7e0+nzF4tsKLmprdI7g=","library.js":"4mER7aKLa0DFt5UHknYmKqTXr5S/WtoYCvXTVPXX2Es=","studio.js":"gpMp2nKBY2tj1dsuov23Eyjlt1Gw8zlVTVvEgcm818k=","cloud.js":"olXfeRwsHqvs3/8//O7pxm5kdQv1ERFxcDqTV0zj6S4=","vendor/qrcode.js":"GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=","vendor/peerjs.min.js":"dgTYwxvsTxNLDRXC2AsdCV6hivAFNU9DnxQpH817QWg=","manifest.webmanifest":"86852rlOI++UDPyVXqaYfOJw2lgHzP0pmzCZXTnlayo=","icon-192.png":"/xvSLg0FA26cp07b6Vj+BjYBLYMDHEjsWCrGJu3ThtQ=","icon-512.png":"O1URKqRhbfTDXARPODBHfTeDg+84NyjCj3rHzAYXap4="}
+const release='6e1f31775372af74'
+const checksums={"index.html":"7CikNT8Q0NqMrGwgKSBrJW/G3TZJCcmQZSWlqKaOubU=","plan.js":"Uhoy3bAIPOFiGXkiBJ64e6rSN/P3osDVdCY8VEXVT3M=","app.js":"zV97SdHVUu4w1Nvzir7WCC+W5mJVLvhEwUZSpakIcb8=","sync.js":"BUwkSN91a4E56cTdf5h7PxPcCbiGLf8dM0l/KYBJGEM=","library.js":"4mER7aKLa0DFt5UHknYmKqTXr5S/WtoYCvXTVPXX2Es=","studio.js":"gpMp2nKBY2tj1dsuov23Eyjlt1Gw8zlVTVvEgcm818k=","cloud.js":"R20tJwytihk9H4MPTyDlxWn2P9DRIvIqgMEAjAaS/Uk=","vendor/qrcode.js":"GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=","vendor/peerjs.min.js":"dgTYwxvsTxNLDRXC2AsdCV6hivAFNU9DnxQpH817QWg=","manifest.webmanifest":"86852rlOI++UDPyVXqaYfOJw2lgHzP0pmzCZXTnlayo=","icon-192.png":"/xvSLg0FA26cp07b6Vj+BjYBLYMDHEjsWCrGJu3ThtQ=","icon-512.png":"O1URKqRhbfTDXARPODBHfTeDg+84NyjCj3rHzAYXap4="}
 const cacheName='studyrescue-shell-'+release
 const root=self.registration.scope
 const urlFor=file=>new URL(file,root).href

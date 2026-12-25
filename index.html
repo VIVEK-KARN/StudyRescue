@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="571e11d3ce76f8ad"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="6e1f31775372af74"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -684,6 +684,20 @@ body .hero nav{gap:12px}
  body .hero nav :is(#heroSplit,#focus){padding:8px 9px;font-size:13px}
 }
 @media print{body #utilities,#personal,#firstSteps,.fly,body #welcome{display:none}}
+
+#devices #syncIntro{padding:18px 20px;margin:16px 0;border-radius:18px;background:radial-gradient(circle at 92% 16%,#fff 1px,transparent 2px),radial-gradient(circle at 85% 28%,var(--glow) 1px,transparent 2px),linear-gradient(115deg,var(--deep),var(--rich));color:white}
+#devices #syncIntro h3{font-size:19px;color:var(--glow);margin:0}
+#devices #syncIntro p{font-size:15px;line-height:1.5;margin:8px 0 0}
+#devices :is(#cloudLogin,#guestButton){width:100%;min-height:48px;border-radius:14px;font-size:16px}
+#devices #cloudLogin{background:var(--jewel);color:white;border:none}
+#devices #guestButton{margin-top:10px}
+#devices #guestChoice small{text-align:center;line-height:1.5}
+#advancedSync{border-top:1px solid #9386ae59;margin-top:16px}
+#devices summary{padding:14px 0;cursor:pointer;font-weight:600;min-height:48px}
+#devices #cloudStatus:empty{display:none}
+#devices #cloudStatus{margin-bottom:14px}
+#devices #deviceTitle{font-size:clamp(20px,5vw,26px)}
+@media(max-width:480px){#devices{padding:0 14px 16px}#devices #syncIntro{padding:15px}#devices header{gap:6px}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav id="utilities" aria-label="Account and tools">
@@ -789,16 +803,21 @@ body .hero nav{gap:12px}
 </aside></div></main>
 <div id="reward" hidden role="status"></div><footer><a href="feedback.html" target="_blank" rel="noopener">Give feedback</a><small id="storage">Stored locally · Sync is optional</small></footer>
 <dialog id="devices" aria-labelledby="deviceTitle">
-<header><h2 id="deviceTitle">Sync devices</h2><button id="syncClose">Close</button></header>
+<header><h2 id="deviceTitle">Save &amp; sync</h2><button id="syncClose">Close</button></header>
 <section id="cloud" class="insight" hidden>
-<h3>Cloud sync</h3>
-<small>Use the same Google account on your own devices. Your plan, timer, history, signed-in notes, bookmarks, saved videos, playback positions and browser labels go to Firebase. Wait for “Cloud saved” before switching. Signing out leaves a local copy.</small>
+<div id="syncIntro"><h3>Pick up where you left off</h3><p>Use the same Google account on your phone, tablet and laptop. Wait for “Cloud saved” before switching devices.</p></div>
+
 <p id="cloudStatus" role="status"></p>
-<button id="cloudLogin">Connect with Google</button>
+<button id="cloudLogin">Continue with Google</button>
+<div id="guestChoice"><button id="guestButton">Continue as Guest</button><small>No account needed. Your progress stays in this browser. Clearing site data can erase it.</small></div>
 <button id="cloudExit" hidden>Disconnect this browser</button>
 <div id="members"></div><div id="cloudChoice" hidden><p id="cloudCompare"></p><button id="cloudPull">Use cloud copy</button> <button id="cloudPush">Use this device</button></div>
 </section>
+<details id="advancedSync"><summary>Advanced options</summary>
+<h3>How cloud sync works</h3>
+<small>Use the same Google account on your own devices. Your plan, timer, history, signed-in notes, bookmarks, saved videos, playback positions and browser labels go to Firebase. Wait for “Cloud saved” before switching. Signing out leaves a local copy.</small>
 <h3>Direct transfer</h3>
+<small id="pairHint" hidden>Disconnect cloud sync before pairing devices.</small>
 <p id="deviceStatus" role="status">Not paired</p>
 <small>Free, direct sync between two devices. Keep both online with StudyRescue open until both say “Synced”. Your plan, time log and timer travel together. Profile and appearance stay local.</small>
 <div id="pairIssue" hidden>
@@ -828,7 +847,7 @@ body .hero nav{gap:12px}
 <p>The backup contains your private study data in plain text. Transfer it only to a device you trust.</p>
 <nav><button id="exportPlan">Save backup</button><button id="restorePlan">Restore previous copy</button></nav>
 <label>Import backup<input id="importPlan" type="file" accept=".json,application/json"></label>
-</details>
+</details></details>
 </dialog>
 <dialog id="demoPlayer" aria-labelledby="demoTitle">
 <header><h2 id="demoTitle">StudyRescue in 90 seconds</h2><button id="closeDemo">Close</button></header>
@@ -907,6 +926,6 @@ body .hero nav{gap:12px}
 
 </form></dialog>
 <button id="pill" hidden></button>
-<script src="plan.js?sr=571e11d3ce76f8ad"></script><script src="app.js?sr=571e11d3ce76f8ad"></script><script src="library.js?sr=571e11d3ce76f8ad"></script><script src="studio.js?sr=571e11d3ce76f8ad"></script><script src="sync.js?sr=571e11d3ce76f8ad"></script><script src="cloud.js?sr=571e11d3ce76f8ad"></script></body></html>
+<script src="plan.js?sr=6e1f31775372af74"></script><script src="app.js?sr=6e1f31775372af74"></script><script src="library.js?sr=6e1f31775372af74"></script><script src="studio.js?sr=6e1f31775372af74"></script><script src="sync.js?sr=6e1f31775372af74"></script><script src="cloud.js?sr=6e1f31775372af74"></script></body></html>
 
 

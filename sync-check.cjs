@@ -23,11 +23,11 @@ async function run(){
   }
   try{
    await a.click('#focus')
-   await a.click('#timerSync')
+   await a.click('#timerSync');await a.click('#advancedSync > summary')
    await a.click('#hostPair')
    await a.waitForFunction(()=>document.querySelector('#deviceStatus').textContent.startsWith('Ready'))
    const code=await a.inputValue('#inviteCode')
-   await b.tap('#syncButton')
+   await b.tap('#syncButton');await b.tap('#advancedSync > summary')
    await b.fill('#joinCode',code)
    await b.tap('#joinPair')
    await b.tap('#takeRemote')

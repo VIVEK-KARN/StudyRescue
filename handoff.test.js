@@ -20,7 +20,7 @@ test('staggered laptop and mobile sessions preserve a paused timer and flag offl
   const ctx={TextEncoder,module:{exports:{}},state,key:'plan',navigator:{onLine:true},window:new EventTarget(),document:new EventTarget(),
    $:id=>elements[id]??=new EventTarget(),confirm:()=>true,
    localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
-   bridge:{paired:()=>false,validate:x=>x,replace:s=>ctx.state=s,summary:s=>s.version,backup:s=>ctx.backup=s},
+   bridge:{refresh(){},paired:()=>false,validate:x=>x,replace:s=>ctx.state=s,summary:s=>s.version,backup:s=>ctx.backup=s},
    load:async()=>api}
   vm.runInNewContext(fs.readFileSync(require.resolve('./cloud'),'utf8')+'\nenableCloud({},load)',ctx)
   ctx.$('cloudLogin').onclick()

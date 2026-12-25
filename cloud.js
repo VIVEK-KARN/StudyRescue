@@ -34,6 +34,8 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   window.cloudActive=active
   $('cloudLogin').hidden=active
   $('cloudExit').hidden=!active
+  $('pairHint').hidden=!active
+  bridge.refresh()
   $('startPair').inert=active
   $('importPlan').disabled=active
  }
@@ -69,7 +71,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   if(ref===current)disconnect()
  }
  async function connect(interactive){
-  if(bridge.paired())return display('Disconnect direct pairing first.')
+  if(bridge.paired())return display('Disconnect direct pairing under Advanced options first.')
   const token=++epoch
   lock(true)
   display('Connecting…')
@@ -102,7 +104,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   }
  }
  $('cloudLogin').onclick=()=>{
-  if(bridge.paired())return display('Disconnect direct pairing first.')
+  if(bridge.paired())return display('Disconnect direct pairing under Advanced options first.')
   if(confirm('Sync this browser’s study plan, timer, history, signed-in library, saved videos, playback positions and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
  }
  const saved=()=>display('Cloud saved · '+new Date().toLocaleTimeString())

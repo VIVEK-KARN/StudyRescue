@@ -219,3 +219,7 @@ Production moved to https://studyrescue.web.app/ on the existing unbilled projec
 The previous phone layout put search and utility controls before the current task. Codex moved the session and Split Study into the first screen, grouped secondary actions under More and connected the bell, profile and personal cards to existing data. New learners can start a blank plan without changing the example until they save it.
 
 Reproduce with `node browser-check.cjs <browser-path>` using Playwright and Chromium. The checks cover 320, 390, 820 and 1366 pixel viewports, profile access, notice acknowledgement, blank plan setup and offline recovery. These are emulated layouts. The library check uses simulated Google and Firestore responses for handoff. The refreshed video uses sample data. Notifications are in-app only and require no push service.
+
+## Optional sign-in
+
+A learner mistook the technical sync description for a Firebase account requirement. Codex separated guest use from Google sync and moved implementation details and direct transfer under Advanced options. The browser test compares the local plan before and after choosing guest, checks that pairing starts collapsed and exercises backup recovery. Simulated account tests check that the guest choice disappears during Google sync. Pairing and conflict resolution remain covered by sync-check.cjs.

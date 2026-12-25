@@ -43,6 +43,8 @@ async function run(){
   await p.goto('https://study.example/index.html')
   await p.click('#syncButton');await p.click('#cloudLogin')
   await saved(p)
+  assert.ok(!await p.isVisible('#guestButton'))
+  assert.ok(await p.isVisible('#cloudExit'))
   assert.match(await p.textContent('#greeting'),/Sam/)
   assert.equal(await p.locator('#avatar img').count(),1)
   await p.click('#syncClose')
