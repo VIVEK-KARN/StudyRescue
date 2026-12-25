@@ -4,7 +4,7 @@
 
 ## Current release
 
-[Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=webapp1) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
+[Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
 The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42, split study at 00:54, Zen at 01:06, the video handoff at 01:12 and the updated dashboard at 01:24.
 
@@ -213,3 +213,9 @@ After an existing tab showed the previous Learning Hub, Codex changed the servic
 Production moved to https://studyrescue.web.app/ on the existing unbilled project. The deployment staged only the public site files and reused the existing database and rules. The demo, reminders and review links now use the new address.
 
 30 Node tests passed. In temporary Edge profiles at 390 and 1366 px the published site installed its release cache, played the demo and opened Split Study offline. A live YouTube query returned HTTP 200. With simulated Google login, Firestore and player events against the hosted app, two profiles restored the same lesson at 137 and 182 seconds and exchanged notes and bookmarks. This did not exercise a real personal Google account. The local update test rejected an incomplete release and retained the open draft.
+
+## Session-first galaxy dashboard
+
+The previous phone layout put search and utility controls before the current task. Codex moved the session and Split Study into the first screen, grouped secondary actions under More and connected the bell, profile and personal cards to existing data. New learners can start a blank plan without changing the example until they save it.
+
+Reproduce with `node browser-check.cjs <browser-path>` using Playwright and Chromium. The checks cover 320, 390, 820 and 1366 pixel viewports, profile access, notice acknowledgement, blank plan setup and offline recovery. These are emulated layouts. The library check uses simulated Google and Firestore responses for handoff. The refreshed video uses sample data. Notifications are in-app only and require no push service.

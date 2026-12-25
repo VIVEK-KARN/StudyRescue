@@ -87,24 +87,10 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
  if($('pill').hidden||!state.timer)return
  const b=e.target.closest('button')
- if(!b||b.closest('dialog')||b.closest('#videoPanel')||['openSplit','openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
+ if(!b||b.closest('dialog')||b.closest('#videoPanel,#utilities,.fly,#personal')||b.id==='heroSplit'||['openSplit','openHub','videoSearch','pill','watchDemo','inlineSearch','wikiSearch','closeLearning','externalGoogle','hideResources','commands','library','timeline','simulate','statsTab','analytics','syncButton','print','switchScene','collapse','awardsTab','homeTab'].includes(b.id))return
  e.preventDefault();e.stopImmediatePropagation();$('pill').click()
 },true)
 document.addEventListener('dragstart',e=>{if(!$('pill').hidden)e.preventDefault()},true)
-function continueCard(){
- const quick=$('quick')
- $('continueCard')?.remove()
- const last=state.log.at(-1)
- if(!last||state.timer)return
- const next=schedule(state,today()).days[0]
- if(next?.day!==today())return
- const card=action(quick,'Continue · '+next.blocks[0].name+' · '+durationText(next.blocks[0].minutes),()=>$('focusTab').click())
- card.id='continueCard'
- card.style.cssText='max-width:100%;white-space:normal;overflow-wrap:anywhere'
- quick.prepend(card)
-}
-document.addEventListener('planupdate',continueCard)
-document.addEventListener('syncchange',continueCard)
 function studyMode(mode){
  const dialog=$('session')
  dialog.dataset.view=mode
@@ -164,7 +150,6 @@ function studyVideo(v){
  $('lessonUrl').value='https://youtu.be/'+v.id
  showLesson($('player'),v.id,v.title,v.channel)
 }
-continueCard()
 
 $('timeline').onclick=()=>{
  const box=openPanel('Study history')
@@ -338,6 +323,7 @@ function localLessons(){
  }catch{return []}
 }
 function updateLesson(video,change,wait=0){
+ queueMicrotask(refreshRecent)
  if(shelf.signedIn())return shelf.videoEdit(video,change,wait)
  const rows=readLessons()
  const entry={...rows.find(v=>v.id===video.id),id:video.id,title:video.title,channel:video.channel,...change,at:Date.now()}
@@ -713,3 +699,131 @@ async function searchLearning(query){
   if(learningSequence===seq)status.textContent='Google could not load. Check your connection or try Wikipedia.'
  }
 }
+
+// Dashboard data stays in the existing plan and the active library.
+function dashboardCard(id,label,title,detail,open){
+ const card=$(id)
+ card.replaceChildren()
+ add(card,'small',label)
+ add(card,'b',title)
+ add(card,'span',detail)
+ card.onclick=open
+}
+function refreshRecent(){
+ const videos=readLessons().filter(v=>v.seconds>0).sort((a,b)=>b.at-a.at)
+ const v=videos[0]
+ if(!v)return dashboardCard('recent','Learning Hub','Explore lessons','Find a video',()=>$('openHub').click())
+ dashboardCard('recent','Continue watching',v.title||'Video lesson','Resume at '+Math.floor(v.seconds/60)+':'+String(v.seconds%60).padStart(2,'0'),()=>{
+  browseLessons('resume')
+  showLesson($('ytViewer'),v.id,v.title,v.channel)
+ })
+}
+function refreshOverview(){
+ const now=today(), totals=new Map()
+ for(const l of state.log)totals.set(l.name,(totals.get(l.name)||0)+l.minutes)
+ const pending=state.topics.map(t=>({...t,left:t.minutes-(totals.get(t.name)||0)})).filter(t=>t.left>0)
+ const next=pending.find(t=>t.left<t.minutes)||pending[0]
+ dashboardCard('unfinished','Open topics',next?.name||(state.topics.length?'All complete':'Add topics'),next?durationText(next.left)+' left · '+pending.length+' open':'View your plan',()=>next?$('list').scrollIntoView({block:'start'}):$('edit').click())
+ const days=Math.round((Date.parse(state.exam)-Date.parse(now))/86400000)
+ dashboardCard('deadline','Target date',new Date(state.exam+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),days>0?days+' day'+(days===1?'':'s')+' left':days===0?'Due today':'Target passed',()=>$('monthTab').click())
+ $('firstSteps').hidden=!(state.demo||!state.topics.length)||introDismissed()
+ refreshRecent()
+ refreshNotices()
+}
+function introDismissed(){
+ try{return localStorage.getItem(shelf.namespace()+'.welcome')==='done'}catch{return false}
+}
+$('skipIntro').onclick=()=>{
+ $('firstSteps').hidden=true
+ try{localStorage.setItem(shelf.namespace()+'.welcome','done')}catch{}
+}
+$('beginPlan').onclick=()=>{
+ editPlan()
+ if(state.demo){
+  importingExample=true
+  $('raw').value=$('planName').value=''
+  syncExample()
+ }
+ $('planName').focus()
+}
+$('heroSplit').onclick=()=>$('openSplit').click()
+function refreshNotices(){
+ const now=today(),plan=schedule(state,now),list=$('noticeList')
+ const key=shelf.namespace()+'.notices'
+ let seen=[]
+ try{seen=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(seen))seen=[]}catch{}
+ const ids=[]
+ list.replaceChildren()
+ function notice(text,target){
+  const id=now+'|'+state.exam+'|'+target+'|'+(target==='focusTab'?plan.done:target==='emergency'?missing:'')
+  ids.push(id)
+  const b=action(list,text,()=>$(target).click())
+  b.classList.toggle('fresh',!seen.includes(id))
+ }
+ const missing=plan.left.reduce((n,b)=>n+b.minutes,0)
+ const blocks=plan.days.find(d=>d.day===now)?.blocks||[]
+ const due=reviewQueue(state,now).filter(r=>r.due<=now).length
+ const missed=Object.entries(state.expected||{}).filter(([day,n])=>day<now&&day>=offset(now,-7)&&n>0).length
+ if(missing)notice(durationText(missing)+' outside your study budget. Review recovery options.','emergency')
+ if(missed&&plan.done<plan.total)notice('Unfinished work on '+missed+' of the last 7 days. Review your schedule.','monthTab')
+ if(due)notice(due+' recall checks due. Start revision.','revision')
+ if(blocks.length)notice('Today · '+blocks[0].name+' · '+durationText(blocks[0].minutes),'focusTab')
+ if(plan.total&&plan.done===plan.total)notice('Plan completed! View your progress.','analytics')
+ if(achievements(state,now).active>=5)notice('Weekly goal reached · 5 active days','awardsTab')
+ else if(state.log.length)notice('First study session complete · View awards','awardsTab')
+ if(!ids.length)add(list,'p','You’re all caught up.')
+ const count=ids.filter(id=>!seen.includes(id)).length
+ $('unread').hidden=$('markRead').hidden=!count
+ $('unread').textContent=count
+ $('bell').setAttribute('aria-label',count+' unread notifications')
+ $('markRead').onclick=()=>{
+  try{localStorage.setItem(key,JSON.stringify(ids))}catch{}
+  $('unread').hidden=$('markRead').hidden=true
+  $('bell').setAttribute('aria-label','0 unread notifications')
+  for(const item of list.children)item.classList.remove('fresh')
+  $('bell').focus()
+ }
+}
+function accountDetails(){
+ const user=window.googleProfile
+ $('identity').textContent=user?.displayName||profile.name||'My profile'
+ $('accountStatus').textContent=$('cloudStatus').textContent||$('cloudBadge').textContent||'Saved on this device'
+ $('logout').hidden=$('cloudExit').hidden
+}
+$('profileSync').onclick=()=>$('syncButton').click()
+$('appearance').onclick=()=>$('prefsTab').click()
+$('logout').onclick=()=>$('cloudExit').click()
+new MutationObserver(accountDetails).observe($('cloudStatus'),{childList:true})
+let openTrigger
+function hideFlyout(){
+ if(!openTrigger)return
+ $(openTrigger.getAttribute('aria-controls')).hidden=true
+ openTrigger.setAttribute('aria-expanded','false')
+ openTrigger=null
+}
+for(const trigger of $('utilities').children){
+ trigger.setAttribute('aria-expanded','false')
+ trigger.onclick=()=>{
+  const wasOpen=trigger===openTrigger
+  hideFlyout()
+  if(wasOpen)return
+  accountDetails()
+  refreshNotices()
+  openTrigger=trigger
+  trigger.setAttribute('aria-expanded','true')
+  const box=$(trigger.getAttribute('aria-controls'))
+  box.hidden=false
+  box.querySelector('button:not([hidden]):enabled')?.focus({preventScroll:true})
+ }
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#utilities')&&(!e.target.closest('.fly')||e.target.closest('.fly button')&&e.target.id!=='markRead'))hideFlyout()
+},true)
+document.addEventListener('keydown',e=>{
+ if(openTrigger&&e.key==='Escape'){openTrigger.focus();hideFlyout()}
+})
+document.addEventListener('focusin',e=>{if(!e.target.closest('.fly,#utilities'))hideFlyout()})
+document.addEventListener('planupdate',refreshOverview)
+document.addEventListener('videoschanged',refreshRecent)
+document.addEventListener('switchlibrary',()=>queueMicrotask(refreshOverview))
+refreshOverview()

@@ -338,12 +338,12 @@ function render(){
  const next=blocks[0]
  const plan=next?'Next up: '+next.name+' for '+durationText(next.minutes)+'. ':p.done===p.total&&p.total?'All topics complete. ':p.days[0]?'Next study day: '+p.days[0].day+'. ':''
  $('briefText').textContent=plan+(missing?durationText(missing)+' won’t fit before your target. Review your available hours.':dueCount?dueCount+' recall checks due today.':next?'Your remaining work fits.':p.total&&p.done===p.total?'Take a look at your progress.':state.skip===now?'Today is skipped.':studied?'You’ve finished today’s plan.':p.days.length?'Enjoy your time off.':'Add a topic or adjust your dates.')
- const task=missing?['Review plan','emergency']:dueCount?['Review now','revision']:next?['Split study','focus']:p.total?['View progress','analytics']:['Edit plan',null]
+ const task=missing?['Review plan','emergency']:dueCount?['Review now','revision']:next?['View calendar','monthTab']:p.total?['View progress','analytics']:['Edit plan',null]
  $('briefAction').textContent=task[0]
  $('briefAction').onclick=()=>{
   if(!task[1])return editPlan()
   $(task[1]).click()
-  if(task[1]==='focus'&&$('session').open)studyMode('split')
+
  }
  $('goalRing').onclick=()=>$('analytics').click()
  $('streak').textContent=streak+(streak===1?' day':' days')
@@ -1046,7 +1046,7 @@ $('collapse').onclick=()=>{profile.compact=!profile.compact;railSize();remember(
 for(const b of document.querySelectorAll('#rail button:not(#collapse)'))b.title=b.innerText.trim()||b.textContent.trim()
 $('homeTab').onclick=()=>scrollTo(0,0)
 $('statsTab').onclick=()=>$('analytics').click()
-$('avatar').onclick=()=>$('prefsTab').click()
+
 
 function action(parent,label,fn){
  const b=add(parent,'button',label)

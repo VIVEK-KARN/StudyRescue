@@ -23,14 +23,28 @@ async function run(){
  const url=process.argv[3]||'http://127.0.0.1:'+server.address().port+'/StudyRescue/'
  const browser=await chromium.launch({executablePath:process.argv[2],headless:true})
  try{
- for(const width of [1366,390,320]){
-  const context=await browser.newContext({viewport:{width,height:width>500?880:780},hasTouch:width<500,isMobile:width<500,reducedMotion:'reduce'})
+ for(const width of [820,390,320,1366]){
+  const context=await browser.newContext({viewport:{width,height:width>500?880:780},hasTouch:width<=820,isMobile:width<500,reducedMotion:'reduce'})
   const page=await context.newPage()
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(12000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(url)
-  const click=id=>width<500?page.tap('#'+id):page.click('#'+id)
+  async function click(id){
+   if(['watchDemo','tour','timeline'].includes(id))await page.click('#moreButton')
+   await (width<500?page.tap('#'+id):page.click('#'+id))
+  }
+  assert.deepEqual(errors,[])
+  if(process.env.REVIEW)await page.screenshot({path:'../view-'+width+'.png'})
+  await click('avatar')
+  assert.ok(await page.isVisible('#appearance'))
+  await click('bell')
+  await click('markRead')
+  assert.ok(!await page.isVisible('#unread'))
+  await click('beginPlan')
+  assert.equal(await page.inputValue('#raw'),'')
+  await click('cancel')
+  await click('skipIntro')
   async function fits(){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('dialog[open]')].every(d=>d.scrollWidth<=d.clientWidth)),'overflow '+width)
   }
@@ -244,7 +258,7 @@ async function run(){
   await page.fill('#notes','Split screen notes')
   const playerRect=await page.locator('#player iframe').boundingBox()
   const notesRect=await page.locator('#notes').boundingBox()
-  assert.ok(width<500?notesRect.y>=playerRect.y+playerRect.height:notesRect.x>=playerRect.x+playerRect.width)
+  assert.ok(width<=820?notesRect.y>=playerRect.y+playerRect.height:notesRect.x>=playerRect.x+playerRect.width)
   await fits()
   await capture('split')
   await click('splitMode')

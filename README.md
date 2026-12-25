@@ -2,11 +2,17 @@
 
 [Launch StudyRescue](https://studyrescue.web.app/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-[Watch the 90-second walkthrough](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=webapp1) · [Try the three-minute feedback exercise](https://studyrescue.web.app/feedback.html)
+[Watch the 90-second walkthrough](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the three-minute feedback exercise](https://studyrescue.web.app/feedback.html)
 
-Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
+Choose **More → Watch demo** to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 
 Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://studyrescue.web.app/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
+
+### Your dashboard
+
+Start focus or open Split Study directly on the galaxy panel. New learners can choose Create my plan to start with a blank syllabus. Swipe through the cards on a phone to resume a lesson, see unfinished work and check the deadline. More contains the tour, walkthrough, reminders, history, scenario planner and print options.
+
+The bell shows in-app notices while you use StudyRescue. Read status stays on this browser. Open your avatar to manage sync, themes and sign-out. Disconnecting keeps the plan on this device.
 
 ### Study modes and daily briefing
 

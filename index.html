@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="a3055bc2e9e75d13"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="571e11d3ce76f8ad"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -626,9 +626,73 @@ body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-
 #openSplit:hover,#splitVideo:hover{filter:brightness(1.12)}
 @media(max-width:540px){#openHub span{display:none}#studyShortcuts{gap:6px}#studyShortcuts button,#studyShortcuts #openSplit{flex:1;min-width:0;font-size:13px;padding:9px 4px}#videoPanel #ytViewer #splitVideo{width:100%}}
 @media print{#studyShortcuts{display:none}}
+
+/* Session-first dashboard */
+body>header{position:relative;z-index:12;padding:17px 0;gap:6px;flex-wrap:nowrap}
+#utilities{display:flex;align-items:center;width:auto;flex-wrap:nowrap;gap:9px}
+#utilities button{min-height:44px;border-radius:24px;display:grid;place-items:center;margin:0}
+#utilities #avatar,#bell{width:44px;height:44px;padding:0;overflow:hidden}
+#utilities #avatar img{grid-area:1/1}
+#bell{position:relative}
+#unread{position:absolute;top:2px;right:2px;background:#ae3055;color:white;width:17px;line-height:17px;border-radius:50%;font-size:11px}
+body .fly{position:absolute;right:0;top:calc(100% - 8px);width:min(340px,100%);border:1px solid #ffffff30;background:linear-gradient(130deg,var(--deep),var(--rich));color:white;border-radius:22px;padding:16px;box-shadow:0 24px 56px #0c09274a;overflow:auto;max-height:70vh;overflow-wrap:anywhere}
+.fly h2{color:white;font-size:19px;margin:6px}
+.fly small{color:#eeeaff;display:block;margin:8px}
+body .fly button{display:block;text-align:left;min-height:44px;width:100%;padding:11px 14px;margin:3px 0;border:0;background:#ffffff0d;color:white;font-size:15px;border-radius:12px;white-space:normal}
+body .fly button:is(:hover,:focus-visible){background:#ffffff28}
+.fly .fresh:before{content:'●  ';color:var(--glow)}
+body .fly [hidden],body .fly[hidden],#firstSteps[hidden]{display:none}
+body #welcome{display:flex;gap:10px;margin:4px 0 16px}
+#welcome>div{flex:1}
+#welcome button{margin:0;min-height:44px}
+body .hero #heroSplit{background:#151430a6;color:white;border:1px solid #ffffff85;border-radius:32px;min-height:46px;padding:10px 22px}
+body .hero #heroSplit:hover{background:#ffffff33}
+body .hero nav{gap:12px}
+#firstSteps,#personal{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#firstSteps{background:linear-gradient(110deg,var(--rich),var(--deep));color:white;padding:16px 20px;border-radius:20px}
+#firstSteps div{flex:1}
+#firstSteps small{color:#f6f3ff;display:block;margin-top:4px}
+#firstSteps button{min-height:44px;background:var(--glow);color:#171529;border:none}
+#firstSteps #skipIntro{background:transparent;color:white;font-size:23px;width:44px;padding:0}
+#personal{align-items:stretch}
+#personal button{flex:1;min-width:0;text-align:left;position:relative;padding:16px 20px;border-radius:20px;border:1px solid #887bc53d;box-shadow:0 6px 20px #23165408}
+#personal button:after{content:'↗';position:absolute;right:16px;top:12px;font-size:18px}
+#personal :is(b,small,span){display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#personal small{font:600 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.2px;padding-right:17px}
+#personal b{font-size:19px;margin:6px 0 3px}
+#personal span{font-size:14px;opacity:.82}
+@media(prefers-reduced-motion:no-preference){.fly{animation:rise .22s ease-out}#personal button{transition:transform .2s,box-shadow .2s}#personal button:hover{transform:translateY(-3px);box-shadow:0 12px 22px #23165416}}
+@media(max-width:760px){
+ body>header strong{display:flex;align-items:center;font-size:20px;gap:6px}
+ body>header strong svg{width:28px;height:28px}
+ #utilities{gap:5px}
+ body #welcome{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ body #welcome>div{grid-column:1/-1}
+ body #welcome #syncButton,body #welcome #edit{grid-column:auto;grid-row:auto;font-size:14px;padding:9px 4px}
+ #personal{overflow:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:6px}
+ #personal button{flex:0 0 min(78%,250px);scroll-snap-align:start;padding:14px}
+ #firstSteps{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px}
+ #skipIntro{grid-column:2;grid-row:1}
+ #beginPlan{grid-column:1/-1}
+ body .hero nav{gap:8px}
+ body .hero nav :is(#heroSplit,#focus){font-size:14px;min-height:46px;padding:10px 14px}
+ #duration{flex-basis:100%}
+}
+@media(max-width:370px){
+ body>header strong{font-size:17px;letter-spacing:-.5px}#utilities #moreButton{white-space:nowrap;padding:6px}
+ body>header strong svg{display:none}
+ body .hero nav :is(#heroSplit,#focus){padding:8px 9px;font-size:13px}
+}
+@media print{body #utilities,#personal,#firstSteps,.fly,body #welcome{display:none}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
-<nav><button id="help">How to use</button><button id="calendar">Reminders</button><button id="print">Print / PDF</button><button class="primary" id="edit">Edit study plan</button></nav></header>
+<nav id="utilities" aria-label="Account and tools">
+<button id="moreButton" aria-controls="moreMenu">More ▾</button>
+<button id="bell" aria-controls="inbox" aria-label="Notifications"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 20q2 3 4 0"/></svg><b id="unread" hidden></b></button>
+<button id="avatar" aria-controls="accountMenu" aria-label="Profile and account">✦</button></nav>
+<section class="fly" id="moreMenu" hidden aria-label="More tools"><button id="watchDemo" aria-haspopup="dialog">▶ Watch demo · 90s</button><button id="tour">Quick tour</button><button id="help">How to use</button><button id="calendar">Reminders</button><button id="timeline">History</button><button id="simulate">What if?</button><button id="print">Print / PDF</button></section>
+<section class="fly" id="inbox" hidden><h2>Notifications</h2><div id="noticeList"></div><button id="markRead">Mark all as read</button></section>
+<section class="fly" id="accountMenu" hidden><h2 id="identity"></h2><small id="accountStatus"></small><button id="profileSync">Sync devices</button><button id="appearance">Profile &amp; themes</button><button id="logout">Sign out on this device</button></section></header>
 <nav id="rail" aria-label="Study navigation">
 <button id="collapse" title="Collapse navigation">☰ <span>Workspace</span></button>
 <button id="homeTab" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Home</span></button>
@@ -638,7 +702,20 @@ body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-
 <button id="awardsTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="M8 15L6 22l6-3 6 3-2-7"/></svg><span>Awards</span></button>
 <button id="prefsTab"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Settings</span></button>
 </nav>
-<section id="welcome"><button id="avatar" aria-label="Personalize your profile">✦</button><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="syncButton">⇄ Sync devices</button><button id="tour">Quick tour</button></section>
+<section id="welcome"><div><h2 id="greeting"></h2><small id="motivation"></small></div><button id="syncButton">⇄ Sync devices</button><button class="primary" id="edit">Edit study plan</button></section>
+<main id="output" class="arrive">
+<section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
+<button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
+<nav><button id="focus">▶ &nbsp; Start focus</button><button id="heroSplit">Split Study</button><span id="duration"></span></nav>
+</section>
+<section id="brief" aria-label="Daily briefing">
+<button id="goalRing" aria-label="Explore today's progress"><b id="goalValue"></b></button>
+<div class="briefCopy"><strong id="briefTitle"></strong><p id="briefText"></p></div>
+<button id="briefAction"></button></section>
+
+<section id="firstSteps" hidden aria-label="Get started"><div><b>Welcome to StudyRescue</b><small>Try the sample above or add your topics, choose a target date and set your daily study time.</small></div><button id="beginPlan">Create my plan</button><button id="skipIntro" aria-label="Dismiss welcome">×</button></section>
+<section id="personal" aria-label="Pick up where you left off">
+<button id="recent"></button><button id="unfinished"></button><button id="deadline"></button></section>
 <form id="googleSearch" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer" role="search" aria-label="Study resources">
 <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input name="q" id="resourceQuery" aria-label="Study topic or YouTube link" placeholder="Search a topic or paste a YouTube link" type="search" required pattern=".*\S.*" maxlength="500" autocomplete="off">
@@ -678,16 +755,7 @@ body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-
 <p role="status" id="resourceMessage"></p><div id="resourceHits"></div>
 <small>Excerpts from Wikipedia contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>
 </section>
-<nav id="quick"><button id="watchDemo" aria-haspopup="dialog">▶ Watch demo · 90s</button><button id="library">Study library</button><button id="timeline">History</button><button id="simulate">What if?</button><button id="commands">Search my studies · Ctrl K</button><small id="cloudBadge" role="status"></small></nav><main id="output" class="arrive">
-<section class="hero" aria-live="polite"><div class="sky" aria-hidden="true"><canvas id="scene"></canvas><div class="aurora"></div><i id="satellite"></i><div id="sparkles"></div><i class="meteor"></i></div>
-<button id="switchScene" aria-label="Switch dashboard scene">Scene</button><div id="caption"></div><h1 id="next"></h1><p id="hint"></p>
-<nav><button id="focus">▶ &nbsp; Start focus</button><span id="duration"></span></nav>
-</section>
-<section id="brief" aria-label="Daily briefing">
-<button id="goalRing" aria-label="Explore today's progress"><b id="goalValue"></b></button>
-<div class="briefCopy"><strong id="briefTitle"></strong><p id="briefText"></p></div>
-<button id="briefAction"></button></section>
-<nav id="hub" aria-label="Study tools">
+<nav id="quick"><button id="library">Study library</button><button id="commands">Search my studies · Ctrl K</button><small id="cloudBadge" role="status"></small></nav><nav id="hub" aria-label="Study tools">
 <button id="emergency">Rescue plan</button><button id="revision">Revision</button><button id="analytics">Analytics</button><button id="install">Install app</button>
 </nav>
 <div class="workspace">
@@ -764,9 +832,9 @@ body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-
 </dialog>
 <dialog id="demoPlayer" aria-labelledby="demoTitle">
 <header><h2 id="demoTitle">StudyRescue in 90 seconds</h2><button id="closeDemo">Close</button></header>
-<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=webapp1"></video>
+<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=dashboard2"></video>
 <nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="54">0:54 Split study</button><button data-time="72">1:12 Video sync</button><button data-time="84">1:24 Dashboard</button></nav>
-<small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4?v=webapp1" download>Download MP4</a></small>
+<small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4?v=dashboard2" download>Download MP4</a></small>
 </dialog>
 <dialog id="panel" aria-labelledby="panelTitle">
 <header><h2 id="panelTitle"></h2><button id="panelClose">Close</button></header>
@@ -839,6 +907,6 @@ body:is([data-palette=galaxy],[data-palette=emerald],[data-palette=ocean],[data-
 
 </form></dialog>
 <button id="pill" hidden></button>
-<script src="plan.js?sr=a3055bc2e9e75d13"></script><script src="app.js?sr=a3055bc2e9e75d13"></script><script src="library.js?sr=a3055bc2e9e75d13"></script><script src="studio.js?sr=a3055bc2e9e75d13"></script><script src="sync.js?sr=a3055bc2e9e75d13"></script><script src="cloud.js?sr=a3055bc2e9e75d13"></script></body></html>
+<script src="plan.js?sr=571e11d3ce76f8ad"></script><script src="app.js?sr=571e11d3ce76f8ad"></script><script src="library.js?sr=571e11d3ce76f8ad"></script><script src="studio.js?sr=571e11d3ce76f8ad"></script><script src="sync.js?sr=571e11d3ce76f8ad"></script><script src="cloud.js?sr=571e11d3ce76f8ad"></script></body></html>
 
 
