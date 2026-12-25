@@ -495,7 +495,7 @@ $('importVideos').onclick=()=>{
  $('importVideos').hidden=true
 }
 function setHub(mode){
- $('importVideos').hidden=!shelf.signedIn()||!localLessons().length
+ $('importVideos').hidden=!shelf.signedIn()||shelf.hasArchive()||!localLessons().length
  $('videoInfo').textContent=shelf.signedIn()?'Pause and wait for Cloud saved before switching devices. Open Continue watching on the same Google account.':'Saved in this browser. Connect Google under Sync devices to sync saved lessons and playback.'
  hubMode=mode
  $('hubFilter').hidden=!mode

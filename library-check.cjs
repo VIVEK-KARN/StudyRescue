@@ -5,9 +5,9 @@ let stored
 async function run(){
  const browser=await chromium.launch({executablePath:process.argv[2]})
  try{
- async function device(width){
+ async function device(width,guest=false){
   const p=await browser.newPage({viewport:{width,height:800},hasTouch:width<600,isMobile:width<600,serviceWorkers:'block'})
-  p.setDefaultTimeout(6000)
+  p.setDefaultTimeout(12000)
   p.on('pageerror',e=>console.error(e))
   p.on('dialog',d=>d.accept())
   await p.exposeFunction('readDoc',()=>stored||null)
@@ -28,6 +28,7 @@ async function run(){
      export const GoogleAuthProvider=class {},signOut=async()=>{},signInWithPopup=async()=>({user:{uid:'sample',displayName:'Sam',photoURL:'https://lh3.googleusercontent.com/sample'}})
      export function onSnapshot(ref,opts,cb){cb({metadata:{}});return ()=>{}}
      export async function runTransaction(db,fn){
+      if(window.failOnce){window.failOnce=false;throw Error('interrupted')}
       const doc=await window.readDoc()
       let write
       const result=await fn({get:async()=>({exists:()=>!!doc,data:()=>doc}),set:(ref,data)=>write=data})
@@ -41,6 +42,7 @@ async function run(){
    return route.fulfill({path:u.pathname.slice(1)})
   })
   await p.goto('https://study.example/index.html')
+  if(guest)return p
   await p.click('#syncButton');await p.click('#cloudLogin')
   await saved(p)
   assert.ok(!await p.isVisible('#guestButton'))
@@ -109,6 +111,55 @@ async function run(){
  await b.waitForFunction(()=>document.getElementById('cloudBadge').textContent.includes('disconnected remotely'))
  assert.equal(await b.locator('#avatar img').count(),0)
  console.log('PASS profile, notes in both directions, bookmark, two browsers and remote disconnect')
+ const normal=stored
+ for(const width of [390,820,1366]){
+  stored=undefined
+  const p=await device(width,true)
+  await p.click('#library')
+  await p.fill('#libraryNote','Guest note')
+  await p.fill('[aria-label="Bookmark URL"]','https://example.org/guest')
+  await p.getByText('Save bookmark',{exact:true}).click()
+  await p.click('#panelClose')
+  await p.evaluate(()=>{
+   recordMinutes(state.topics[0],7,today(),'Manual')
+   save()
+   updateLesson({id:'abcdefghijk',title:'Guest lesson',channel:'Lessons'},{saved:true,seconds:137,duration:600})
+   localStorage.setItem('sr.notes.Legacy','Old revision')
+  })
+  await p.click('#syncButton')
+  if(width===820)await p.evaluate(()=>window.failOnce=true)
+  await p.click('#cloudLogin')
+  if(width===820){
+   await p.waitForSelector('#retrySave')
+   assert.equal(stored,undefined)
+   assert.ok(await p.evaluate(()=>JSON.parse(localStorage['sr.library.sample.guestBackup']).pending))
+   await p.click('#retrySave')
+  }
+  await saved(p)
+  const check=()=>{
+   const doc=JSON.parse(stored.payload)
+   assert.equal(doc.log.length,1)
+   assert.equal(doc.log[0].minutes,7)
+   assert.equal(doc.shelf.items.length,5)
+   assert.ok(doc.shelf.items.some(i=>i.text==='Guest note'))
+   assert.ok(doc.shelf.items.some(i=>i.text==='Old revision'))
+   assert.ok(doc.shelf.items.some(i=>i.url==='https://example.org/guest'))
+   assert.ok(doc.shelf.items.some(i=>i.saved))
+   assert.ok(doc.shelf.items.some(i=>i.seconds===137))
+  }
+  check()
+  assert.match(await p.textContent('#migrationStatus'),/complete/)
+  await p.click('#advancedSync > summary')
+  assert.ok(await p.isVisible('#guestArchive'))
+  await p.click('#cloudExit')
+  await p.waitForSelector('#cloudLogin')
+  await p.click('#cloudLogin')
+  await saved(p)
+  check()
+  await p.close()
+  console.log('PASS guest migration and repeat login',width)
+ }
+ stored=normal
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

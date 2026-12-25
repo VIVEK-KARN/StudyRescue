@@ -52,3 +52,36 @@ test('offline progress cannot undo later playback or a Watch later removal',()=>
  const rewind=mergeShelf(delayed,{...request,entries:[{...progress,base:'p2',rev:'p3',seconds:80,at:at+12}]})
  assert.equal(rewind.items.find(i=>i.id===progress.id).seconds,80)
 })
+
+test('guest merge is repeatable, preserves conflicting notes, and respects later edits',()=>{
+ const at=Date.now()
+ const note={id:'note:A',kind:'note',topic:'A',text:'cloud',rev:'a',at}
+ const link={id:'l',kind:'link',topic:'A',url:'https://example.org/',rev:'b'}
+ const progress={id:'video:seconds:abc',kind:'video',videoId:'abc',seconds:42,rev:'c',at}
+ const guest={id:'batch',entries:[{...note,text:'guest',rev:'d'},{...link,id:'x',rev:'e'},{...progress,seconds:7,at:at-10},
+  {id:'video:saved:abc',videoId:'abc',kind:'video',saved:true,rev:'f',at}]}
+ const cloud=mergeShelf(null,{...request,entries:[note,link,progress]})
+ const first=mergeShelf(cloud,{...request,guest})
+ assert.equal(first.items.length,5)
+ assert.equal(first.items.find(i=>i.kind==='copy').text,'guest')
+ assert.equal(first.items.find(i=>i.id===progress.id).seconds,42)
+ assert.deepEqual(mergeShelf(first,{...request,guest}),first)
+ const second=mergeShelf(first,{...request,guest:{...guest,id:'retry'}})
+ assert.deepEqual(second.items,first.items)
+ const removed=mergeShelf(first,{...request,entries:[{id:'l',deleted:true,rev:'del'}]})
+ assert.deepEqual(mergeShelf(removed,{...request,guest}),removed)
+})
+test('guest import fails safely at the library limit',()=>{
+ const before=mergeShelf(null,request)
+ assert.throws(()=>mergeShelf(before,{...request,guest:{id:'big',entries:[{kind:'note',text:'x'.repeat(350001)}]}}),/capacity/)
+ assert.deepEqual(before.items,[])
+})
+test('same plan combines distinct sessions once and flags ambiguous plans',()=>{
+ const {guestPlan}=require('./cloud')
+ const row={name:'A',at:1,minutes:10}
+ const local={version:'a',topics:[{name:'A',minutes:60}],log:[row]}
+ const remote={...local,version:'b',log:[row,{...row,at:2}]}
+ assert.equal(guestPlan(local,remote,'c').log.length,2)
+ for(const change of [{timer:{}},{daily:10},{log:[{...row,at:2,minutes:60}]},{log:[{...row,minutes:12}]}])
+  assert.equal(guestPlan(local,{...remote,...change},'c'),undefined)
+})

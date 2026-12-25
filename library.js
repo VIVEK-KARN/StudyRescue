@@ -7,6 +7,28 @@ function safeLink(value){
  }catch{}
  return ''
 }
+// Import once inside the owner's plan transaction. Never replace a distinct note.
+function mergeGuest(items,guest){
+ const out=items.slice()
+ for(const entry of guest.entries){
+  const same=out.findIndex(i=>i.id===entry.id)
+  const old=out[same]
+  if(entry.kind==='link'){
+   if(out.some(i=>i.kind==='link'&&i.topic===entry.topic&&safeLink(i.url)===entry.url))continue
+   out.push(old?{...entry,id:'import:'+entry.rev}:entry)
+  }else if(entry.kind==='note'){
+   if(!entry.text||out.some(i=>i.topic===entry.topic&&(i.kind==='note'||i.kind==='copy')&&i.text===entry.text))continue
+   if(!old)out.push(entry)
+   else if(!old.text)out[same]=entry
+   else out.push({...entry,kind:'copy',id:'copy:'+entry.rev})
+  }else if(entry.kind==='video'){
+   if(!old)out.push(entry)
+   else if(entry.at>old.at)out[same]=entry
+  }
+ }
+ if(JSON.stringify(out).length>350000)throw Error('capacity')
+ return out
+}
 function mergeShelf(previous,request){
  const {device,registered,remove,entries}=request
  let devices=previous?.devices||[],items=previous?.items||[]
@@ -28,8 +50,9 @@ function mergeShelf(previous,request){
   items=items.filter(i=>i.id!==entry.id)
   if(!entry.deleted)items.push(entry)
  }
+ if(request.guest&&previous?.importId!==request.guest.id)items=mergeGuest(items,request.guest)
  const cutoff=Date.now()-28*86400000
- return {devices,items:items.filter(i=>i.kind!=='video'||i.at>cutoff)}
+ return {importId:request.guest?.id||previous?.importId,devices,items:items.filter(i=>i.kind!=='video'||i.at>cutoff)}
 }
 if(typeof module!=='undefined')module.exports={safeLink,mergeShelf,findStudy}
 else window.shelf=createShelf()
@@ -44,7 +67,79 @@ function createShelf(){
  const deviceKey=()=>namespace()+'.session'
  let devices=[],device,remove,rename,delay
  const label=()=>/Android|iPhone|Mobile/i.test(navigator.userAgent)?'Mobile':'Computer'
+ // A pending snapshot survives a reload. Only the account chosen at sign-in can send it.
+ const archive=()=>namespace()+'.guestBackup'
+ function captureGuest(accountId){
+  const key='sr.library.'+accountId+'.guestBackup'
+  const prior=JSON.parse(localStorage.getItem(key)||'null')
+
+  const records=JSON.parse(localStorage.getItem('sr.library.guest')||'{"items":[]}').items
+  const entries=[]
+  const seen=JSON.parse(localStorage.getItem('sr.guestImported')||'{}')
+  const marks={},originals=[]
+  function collect(item,stamp){
+   originals.push(item)
+   const key=item.id
+   if(seen[key]===stamp)return
+   marks[key]=stamp
+   entries.push(item)
+  }
+  for(const i of records){
+   if(i.kind==='note'&&i.text)collect(i,i.rev)
+   if(i.kind==='link'&&safeLink(i.url))collect({...i,url:safeLink(i.url)},i.rev)
+  }
+  for(let n=0;n<localStorage.length;n++){
+   const k=localStorage.key(n)
+   if(!k.startsWith('sr.notes.'))continue
+   const topic=k.slice(9),text=localStorage.getItem(k)
+   if(text&&!records.some(i=>i.kind==='note'&&i.topic===topic))
+    collect({id:'note:'+topic,kind:'note',topic,text,rev:uuid(),at:Date.now()},'legacy')
+  }
+  for(const v of localLessons()){
+   for(const field of ['saved','seconds']){
+    if(!v[field])continue
+    collect({id:'video:'+field+':'+v.id,kind:'video',videoId:v.id,title:v.title,channel:v.channel,
+     [field]:v[field],duration:v.duration,rev:uuid(),at:v.at},v.at+'|'+v[field])
+   }
+  }
+  if(prior?.pending&&Object.keys(marks).every(k=>prior.marks[k]===marks[k]))return
+  if(!entries.length&&(!state.version||seen.plan===state.version))return
+  if(prior?.pending){
+   for(const item of prior.entries)if(!entries.some(i=>i.id===item.id))entries.push(item)
+  }
+  marks.plan=state.version
+  localStorage.setItem(key,JSON.stringify({id:uuid(),pending:true,plan:state,entries,marks,originals:originals.filter(i=>!entries.includes(i))}))
+ }
+ function showMigration(){
+  const backup=read(archive(),null)
+  $('guestArchive').hidden=!backup
+  $('migrationStatus').hidden=!backup
+  if(!backup)return
+  const notes=backup.entries.filter(i=>i.kind==='note').length
+  const links=backup.entries.filter(i=>i.kind==='link').length
+  const videos=new Set(backup.entries.filter(i=>i.kind==='video').map(i=>i.videoId)).size
+  const summary=backup.entries.length?' Notes · '+notes+' / Bookmarks · '+links+' / Videos · '+videos+'.':''
+  $('migrationStatus').textContent=backup.pending?'Saving guest work… Keep this browser open until Cloud saved.':
+   'Guest import complete.'+summary+' Backup available under Advanced options.'
+  $('guestArchive').onclick=()=>{
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({plan:backup.plan,library:[...backup.entries,...backup.originals]})],{type:'application/json'}))
+   a.download='StudyRescue-guest-'+today()+'.json'
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  }
+ }
+ function completeMigration(sent){
+  if(!sent?.guest)return
+  const backup=read(archive(),null)
+  if(backup?.id!==sent.guest.id||!backup.pending)return
+  localStorage.setItem('sr.guestImported',JSON.stringify({...read('sr.guestImported',{}),...backup.marks}))
+  backup.pending=false
+  localStorage.setItem(archive(),JSON.stringify(backup))
+  showMigration()
+ }
  function attach(account){
+  showMigration()
   window.googleProfile=account
   greet()
   device=read(deviceKey(),null)
@@ -55,6 +150,8 @@ function createShelf(){
   refresh()
  }
  function detach(){
+  $('guestArchive').hidden=$('migrationStatus').hidden=true
+  $('guestArchive').onclick=null
   localStorage.removeItem(deviceKey())
   window.googleProfile=null
   devices=[];device=remove=rename=null
@@ -63,7 +160,8 @@ function createShelf(){
   $('members').replaceChildren()
  }
  function request(){
-  return {device,registered:!!device.registered,entries:local().pending,remove,rename}
+  const backup=read(archive(),null)
+  return {guest:backup?.pending?backup:null,device,registered:!!device.registered,entries:local().pending,remove,rename}
  }
  function accept(data,sent){
   if(sent.remove===remove)remove=null
@@ -197,7 +295,7 @@ function createShelf(){
   note.id='libraryNote';note.rows=5;note.maxLength=12000
   const status=add(box,'small','');status.id='libraryStatus'
   bindNote(note,status,topic)
-  if(uid()!=='guest'){
+  if(uid()!=='guest'&&!read(archive(),null)){
    const guest=read('sr.library.guest',{items:[]}).items.filter(i=>i.topic===topic)
    const text=guest.find(i=>i.kind==='note')?.text??localStorage.getItem('sr.notes.'+topic)
    if(text||guest.some(i=>i.kind==='link'))action(box,'Import local notes & links',()=>{
@@ -257,7 +355,7 @@ function createShelf(){
   const key='saved' in change?'saved':'seconds'
   return put({kind:'video',id:'video:'+key+':'+v.id,videoId:v.id,title:v.title,channel:v.channel,[key]:change[key],...(change.duration?{duration:change.duration}:{})},wait)
  }
- return {openLibrary,videoRows,videoEdit,signedIn:()=>uid()!=='guest',items:()=>local().items.filter(i=>i.kind!=='video'),attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
+ return {hasArchive:()=>!!read(archive(),null),captureGuest,completeMigration,openLibrary,videoRows,videoEdit,signedIn:()=>uid()!=='guest',items:()=>local().items.filter(i=>i.kind!=='video'),attach,detach,request,accept,bindNote,bookmark,refresh,flush,namespace}
 }
 
 function findStudy(rows,input,filter='All'){

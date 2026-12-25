@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="6e1f31775372af74"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="7b6a1d72c160e342"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -694,7 +694,7 @@ body .hero nav{gap:12px}
 #devices #guestChoice small{text-align:center;line-height:1.5}
 #advancedSync{border-top:1px solid #9386ae59;margin-top:16px}
 #devices summary{padding:14px 0;cursor:pointer;font-weight:600;min-height:48px}
-#devices #cloudStatus:empty{display:none}
+#devices #migrationStatus{background:#e7f8f1;color:#195a47;padding:12px;border-radius:12px}#devices #cloudStatus:empty{display:none}
 #devices #cloudStatus{margin-bottom:14px}
 #devices #deviceTitle{font-size:clamp(20px,5vw,26px)}
 @media(max-width:480px){#devices{padding:0 14px 16px}#devices #syncIntro{padding:15px}#devices header{gap:6px}}
@@ -808,12 +808,16 @@ body .hero nav{gap:12px}
 <div id="syncIntro"><h3>Pick up where you left off</h3><p>Use the same Google account on your phone, tablet and laptop. Wait for “Cloud saved” before switching devices.</p></div>
 
 <p id="cloudStatus" role="status"></p>
+<small id="guestInfo">Signing in also imports guest progress, notes, bookmarks and saved videos from this browser. Only continue on your own device.</small>
+<small id="migrationStatus" role="status" hidden></small>
 <button id="cloudLogin">Continue with Google</button>
 <div id="guestChoice"><button id="guestButton">Continue as Guest</button><small>No account needed. Your progress stays in this browser. Clearing site data can erase it.</small></div>
+<button hidden id="retrySave">Retry save</button>
 <button id="cloudExit" hidden>Disconnect this browser</button>
-<div id="members"></div><div id="cloudChoice" hidden><p id="cloudCompare"></p><button id="cloudPull">Use cloud copy</button> <button id="cloudPush">Use this device</button></div>
+<div id="cloudChoice" hidden><p id="cloudCompare"></p><button id="cloudPull">Use cloud copy</button> <button id="cloudPush">Use this device</button></div><div id="members"></div>
 </section>
 <details id="advancedSync"><summary>Advanced options</summary>
+<button id="guestArchive" hidden>Download guest backup</button>
 <h3>How cloud sync works</h3>
 <small>Use the same Google account on your own devices. Your plan, timer, history, signed-in notes, bookmarks, saved videos, playback positions and browser labels go to Firebase. Wait for “Cloud saved” before switching. Signing out leaves a local copy.</small>
 <h3>Direct transfer</h3>
@@ -926,6 +930,6 @@ body .hero nav{gap:12px}
 
 </form></dialog>
 <button id="pill" hidden></button>
-<script src="plan.js?sr=6e1f31775372af74"></script><script src="app.js?sr=6e1f31775372af74"></script><script src="library.js?sr=6e1f31775372af74"></script><script src="studio.js?sr=6e1f31775372af74"></script><script src="sync.js?sr=6e1f31775372af74"></script><script src="cloud.js?sr=6e1f31775372af74"></script></body></html>
+<script src="plan.js?sr=7b6a1d72c160e342"></script><script src="app.js?sr=7b6a1d72c160e342"></script><script src="library.js?sr=7b6a1d72c160e342"></script><script src="studio.js?sr=7b6a1d72c160e342"></script><script src="sync.js?sr=7b6a1d72c160e342"></script><script src="cloud.js?sr=7b6a1d72c160e342"></script></body></html>
 
 

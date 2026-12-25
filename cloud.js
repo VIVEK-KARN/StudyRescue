@@ -8,6 +8,30 @@ const firebaseConfig = {
  appId: "1:369806401176:web:5fbb6b8f8ac317544efaed"
 }
 
+// Combine independent first-time histories only if no schedule or timer decision is required.
+function guestPlan(local,remote,version){
+ if(!remote||local.timer||remote.timer||local.parents?.includes(remote.version)||remote.parents?.includes(local.version))return
+ for(const key of ['name','exam','daily','weekend','skip','demo','topics','off','pins','reviews']){
+  const value=s=>s[key]??(['off','pins','reviews'].includes(key)?[]:null)
+  if(JSON.stringify(value(local))!==JSON.stringify(value(remote)))return
+ }
+ const log=new Map()
+ for(const row of [...remote.log,...local.log]){
+  if(!Number.isFinite(row.at))return
+  const old=log.get(row.at)
+  if(old&&JSON.stringify(old)!==JSON.stringify(row))return
+  log.set(row.at,row)
+ }
+ if([local,remote].some(s=>new Set(s.log.map(r=>r.at)).size!==s.log.length))return
+ const remaining=new Map(local.topics.map(t=>[t.name,t.minutes]))
+ for(const row of log.values()){
+  const left=remaining.get(row.name)-row.minutes
+  if(!(left>=0))return
+  remaining.set(row.name,left)
+ }
+ return {...local,version,parents:[local.version,remote.version,...new Set([...(local.parents||[]),...(remote.parents||[])])].slice(0,100),
+  log:[...log.values()].sort((a,b)=>a.at-b.at),expected:{...remote.expected,...local.expected}}
+}
 function cloudDecision(local,remote,base){
  if(!remote)return base?'conflict':'upload'
  if(!local.version)return local.demo&&!local.log.length?'download':'conflict'
@@ -16,7 +40,7 @@ function cloudDecision(local,remote,base){
  if(base===remote.version||local.parents?.includes(remote.version))return 'upload'
  return 'conflict'
 }
-if(typeof module!=='undefined')module.exports={cloudDecision}
+if(typeof module!=='undefined')module.exports={cloudDecision,guestPlan}
 else if(firebaseConfig)enableCloud(firebaseConfig)
 
 function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js')){
@@ -32,6 +56,8 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
  }
  function lock(active){
   window.cloudActive=active
+  $('retrySave').hidden=true
+  $('guestInfo').hidden=active
   $('cloudLogin').hidden=active
   $('cloudExit').hidden=!active
   $('pairHint').hidden=!active
@@ -87,8 +113,13 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
    const account=interactive?(await api.signInWithPopup(auth,new api.GoogleAuthProvider())).user:auth.currentUser
    if(token!==epoch)return
    if(!account||(!interactive&&account.uid!==localStorage.getItem(marker)))return disconnect()
+   const priorUser=localStorage.getItem(marker)
+   if(library&&priorUser!==account.uid)document.dispatchEvent(new Event('switchlibrary'))
+   if(interactive&&library&&!priorUser){
+    try{library.captureGuest(account.uid)}
+    catch{lock(false);display('Import paused. Check browser storage before trying again. Guest data is still here.');return}
+   }
    user=account
-   if(library&&localStorage.getItem(marker)!==user.uid)document.dispatchEvent(new Event('switchlibrary'))
    localStorage.setItem(marker,user.uid)
    library?.attach(account)
    ref=api.doc(db,'plans',user.uid)
@@ -105,8 +136,9 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
  }
  $('cloudLogin').onclick=()=>{
   if(bridge.paired())return display('Disconnect direct pairing under Advanced options first.')
-  if(confirm('Sync this browser’s study plan, timer, history, signed-in library, saved videos, playback positions and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
+  if(confirm('Sync this browser’s study plan, timer, history, guest notes, bookmarks, saved videos, playback positions and browser label to your Google account in StudyRescue? Use only a private device.'))connect(true)
  }
+ $('retrySave').onclick=()=>synchronize()
  const saved=()=>display('Cloud saved · '+new Date().toLocaleTimeString())
  async function synchronize(){
   if(!ref)return
@@ -114,6 +146,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
   if(busy){again=true;return}
   const token=epoch,docRef=ref,baseKey=marker+'.'+user.uid
   busy=true
+  $('retrySave').hidden=true
   display('Checking cloud…')
   try{
    const sent=library?.request()
@@ -133,6 +166,16 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
     if(remote&&!remote.version)throw Error()
     const mode=decision&&decision.version===remote?.version&&decision.local===local.version?
      decision.mode:cloudDecision(local,remote,base)
+    if(mode==='conflict'&&sent?.guest&&!base&&remote&&local.version){
+     const combined=guestPlan(local,remote,'join-'+sent.guest.id+'-'+local.version.slice(-12)+'-'+remote.version.slice(-12))
+     if(combined){
+      bridge.validate(combined)
+      const payload=JSON.stringify({...combined,shelf})
+      if(payload.length>750000||new TextEncoder().encode(payload).length>1000000)throw Error('capacity')
+      tx.set(docRef,{payload})
+      return {mode:'download',remote:combined,shelf}
+     }
+    }
     if(mode==='upload'){
      if(!local.version)return {mode:'initialize'}
      if(remote&&decision)bridge.backup(remote)
@@ -153,6 +196,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
    if(mode==='initialize'){persist();return}
    if(mode==='conflict'){
     display('Choose a copy in Sync devices')
+    if(sent?.guest)$('migrationStatus').textContent='Your library is saved. Choose which study plan to use. Your guest backup is under Advanced options.'
     $('cloudChoice').hidden=false
     $('cloudCompare').textContent='This device · '+bridge.summary(local)+' / Cloud · '+(remote?bridge.summary(remote):'Empty')+'. The other plan is backed up locally.'
     $('cloudPull').hidden=!remote
@@ -165,10 +209,15 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
     if($('editor').open){display('Finish editing to receive cloud changes');return}
     bridge.replace(remote,true)
    }
+   library?.completeMigration(sent)
    localStorage.setItem(baseKey,mode==='download'?remote.version:local.version)
    if(!again&&navigator.onLine)saved()
   }catch(error){
-   if(token===epoch&&error.message==='capacity')display('Cloud full · shorten notes or remove links')
+   if(token===epoch&&library)$('retrySave').hidden=false
+   if(token===epoch&&error.message==='capacity'){
+    display('Library or cloud storage full · free space and retry')
+    if(library&&!$('migrationStatus').hidden)$('migrationStatus').textContent='Import paused. Your guest backup is under Advanced options.'
+   }
    else if(token===epoch)display('Cloud pending · check connection, permissions or quota')
   }finally{
    busy=false

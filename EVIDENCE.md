@@ -223,3 +223,11 @@ Reproduce with `node browser-check.cjs <browser-path>` using Playwright and Chro
 ## Optional sign-in
 
 A learner mistook the technical sync description for a Firebase account requirement. Codex separated guest use from Google sync and moved implementation details and direct transfer under Advanced options. The browser test compares the local plan before and after choosing guest, checks that pairing starts collapsed and exercises backup recovery. Simulated account tests check that the guest choice disappears during Google sync. Pairing and conflict resolution remain covered by sync-check.cjs.
+
+## Guest migration
+
+Previously learners had to import guest notes per topic and videos separately after signing in. Codex traced the browser storage keys and added a pending local snapshot before the account switch. The existing Firestore transaction combines eligible sessions and library entries. Revision tracking prevents repeated imports, and conflicting notes remain available separately. Incompatible plans require an explicit choice. Device preferences stay local.
+
+- Run `node --test` for merge, duplicate, capacity and conflict cases.
+- Run `node library-check.cjs <browser-path>` with Playwright for emulated 390, 820 and 1366 pixel screens. It uses simulated Google and Firestore responses. The tablet case interrupts the first transaction and retries from the pending backup. Verify a single log entry, two notes including a legacy note, a bookmark, Watch later and the playback position after repeat login.
+- The public smoke check uses a signed-out browser. It does not write personal data to production.

@@ -12,6 +12,14 @@ Enter a topic and press **Search** to see Google results on the dashboard from [
 
 StudyRescue starts in guest mode on a new browser. Under **Sync devices**, **Continue as Guest** returns to the dashboard without signing in or uploading your plan. Clearing site data can erase local progress. Use **Advanced options → Offline transfer and recovery** for a backup. **Continue with Google** enables automatic cloud sync with the same account on other devices. No Firebase account is needed by learners.
 
+### Moving from guest to Google
+
+On your own device, open **Sync devices → Continue with Google** in the browser you used as a guest. Confirm the import and wait for **Cloud saved**. Guest notes, links and available video records transfer with the plan. A later sign-in skips previously imported revisions. Local appearance and browser preferences stay on the device. Google sign-in is optional.
+
+For independent histories with matching settings, distinct timestamped study sessions can combine. Incompatible plans, ambiguous histories or running timers may require choosing a plan. Review the summaries first. Differing notes remain available as separate versions. The latest timestamp wins for video position. The existing 28-day retention policy still applies to video records.
+
+**Advanced options → Download guest backup** exports the latest local migration snapshot as private JSON for reference. This includes library data and is separate from the plan-only restore format. Keep it private. If a save fails, check connectivity and available storage, then choose **Retry save**. Keep the original browser data until you verify the result on your other device.
+
 ### Your dashboard
 
 Start focus or open Split Study directly on the galaxy panel. New learners can choose Create my plan to start with a blank syllabus. Swipe through the cards on a phone to resume a lesson, see unfinished work and check the deadline. More contains the tour, walkthrough, reminders, history, scenario planner and print options.
@@ -31,7 +39,7 @@ Your briefing uses the current plan, logged minutes and upcoming recall checks. 
 
 Select **Learning Hub** below search to filter 17 handpicked lessons by title, subject or channel. Filtering uses the bundled list and makes zero YouTube search calls. Thumbnails and playback require internet access. Live YouTube search reuses up to 30 recent results pages for an hour in the current tab. Unavailable, empty or quota-limited searches fall back to the local collection.
 
-Choose **+ Watch later** to save a lesson. **Continue watching** resumes from a recent playback position when the embedded player reports it. When signed out, these lists stay in your browser. To move between devices, use **Sync devices** with the same Google account on both. Choose **Import local videos** in the Hub if you want to add earlier guest saves. Existing account positions take priority during import.
+Choose **+ Watch later** to save a lesson. **Continue watching** resumes from a recent playback position when the embedded player reports it. When signed out, these lists stay in your browser. To move between devices, use **Sync devices** with the same Google account on both. New guest sign-ins import available videos automatically. Existing signed-in sessions may still see **Import local videos** for earlier guest saves.
 
 Pause the lesson online and wait for **Cloud saved**. Open **Learning Hub → Continue watching** on the other device, select the lesson and press Play. The laptop can be off after confirmation. Playback may start near the saved second. Use one player at a time. An offline or abruptly closed tab can leave the other device with an earlier position.
 
@@ -164,7 +172,7 @@ The web app is registered. Automatic cloud handoff requires the site owner to co
 
 ## Library, identity and connected browsers
 
-Open **Study library** to select a topic, write a note and save HTTPS bookmarks. Focus → Study workspace edits the same note and can save the lesson URL. Before switching devices, wait for **Cloud saved**. Edits are written locally and cloud updates are batched after a typing pause. Conflicting edits preserve a separate copy under the topic. Use **Import local notes & links** to copy existing guest material for the chosen topic into your account. Saved resources survive plan resets and are separate from the plan-only file export and direct pairing.
+Open **Study library** to select a topic, write a note and save HTTPS bookmarks. Focus → Study workspace edits the same note and can save the lesson URL. Before switching devices, wait for **Cloud saved**. Edits are written locally and cloud updates are batched after a typing pause. Conflicting edits preserve a separate copy under the topic. For sessions connected before automatic migration, **Import local notes & links** remains available for earlier guest material. Saved resources survive plan resets and are separate from the plan-only file export and direct pairing.
 
 **History** searches completed sessions by topic, grouped by study day with local finish times where available. Undo removes a session from the log. Settings lets you override your Google name and picture. Under **Sync devices**, rename this browser or disconnect a different registered browser. This is an app-level request honored on reconnection. It cannot wipe a local plan or cached data, revoke Google authorization or keep someone with account access from signing in again. Offline sign-out can leave a stale entry in this list.
 
