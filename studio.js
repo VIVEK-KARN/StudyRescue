@@ -290,7 +290,7 @@ for(const button of document.querySelectorAll('#demoPlayer [data-time]')){
 
 let resourceRequest
 
-// Public browser configuration limited to YouTube Data API and the GitHub Pages host.
+// Public browser configuration limited to YouTube Data API and the StudyRescue host.
 const youtubeBrowserKey='AIzaSyB8DhRMwdLIGYJZrqqXl8y6fs7iiriYAuo'
 function lessonId(text){
  try{

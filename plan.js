@@ -79,7 +79,7 @@ function calendar(days,now,time=''){
    lines.push('DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+offset(day,1).replaceAll('-',''))
   }
   lines.push('TRANSP:TRANSPARENT','SUMMARY:StudyRescue - '+minutes+' min','DESCRIPTION:'+description)
-  if(time)lines.push('URL:https://vivek-karn.github.io/StudyRescue/','BEGIN:VALARM',
+  if(time)lines.push('URL:https://studyrescue.web.app/','BEGIN:VALARM',
    'ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:Time to study with StudyRescue','END:VALARM')
   lines.push('END:VEVENT')
  }

@@ -1,10 +1,10 @@
 # StudyRescue | Codex Evidence Pack
 
-**Vivek Karn**  ·  [Live app](https://vivek-karn.github.io/StudyRescue/)  ·  [Source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Download PDF](docs/StudyRescue-Evidence.pdf)
+**Vivek Karn**  ·  [Live app](https://studyrescue.web.app/)  ·  [Source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Download PDF](docs/StudyRescue-Evidence.pdf)
 
 ## Current release
 
-[Watch the 90-second demo](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=studio15) · [Try the feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=webapp1) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
 The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42, split study at 00:54, Zen at 01:06, the video handoff at 01:12 and the updated dashboard at 01:24.
 
@@ -14,7 +14,7 @@ The walkthrough uses actual browser captures with sample data, on-screen explana
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
-**Verification** · 28 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+**Verification** · 30 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
 
 ## What happens when you miss a day?
 
@@ -22,7 +22,7 @@ The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) co
 
 StudyRescue helps a learner decide whether to add study time or change priorities. It measures the gap in minutes and previews which topics lose time before the learner changes the plan.
 
-[Open the app](https://vivek-karn.github.io/StudyRescue/)  ·  [Review source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Commit history](https://github.com/VIVEK-KARN/StudyRescue/commits/main/)  ·  [Project instructions](https://github.com/VIVEK-KARN/StudyRescue/blob/main/AGENTS.md)
+[Open the app](https://studyrescue.web.app/)  ·  [Review source](https://github.com/VIVEK-KARN/StudyRescue)  ·  [Commit history](https://github.com/VIVEK-KARN/StudyRescue/commits/main/)  ·  [Project instructions](https://github.com/VIVEK-KARN/StudyRescue/blob/main/AGENTS.md)
 
 ### A one-minute demonstration
 
@@ -207,3 +207,9 @@ The learner wanted lessons, notes and timing together on laptops and phones. Cod
 ## Automatic release checks
 
 After an existing tab showed the previous Learning Hub, Codex changed the service worker to verify the complete app shell before activation. The update client waits for an idle page before reloading. The offline release excludes online video and third-party services. update-check.cjs in Edge rejected an incomplete deployment, switched an idle tab, preserved an open phone-sized editor until dismissed, then reopened offline. browser-check.cjs passed at 1366, 390 and 320 px.
+
+## Firebase Hosting migration
+
+Production moved to https://studyrescue.web.app/ on the existing unbilled project. The deployment staged only the public site files and reused the existing database and rules. The demo, reminders and review links now use the new address.
+
+30 Node tests passed. In temporary Edge profiles at 390 and 1366 px the published site installed its release cache, played the demo and opened Split Study offline. A live YouTube query returned HTTP 200. With simulated Google login, Firestore and player events against the hosted app, two profiles restored the same lesson at 137 and 182 seconds and exchanged notes and bookmarks. This did not exercise a real personal Google account. The local update test rejected an incomplete release and retained the open draft.

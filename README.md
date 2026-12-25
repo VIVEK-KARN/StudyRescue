@@ -1,12 +1,12 @@
 # StudyRescue
 
-[Launch StudyRescue](https://vivek-karn.github.io/StudyRescue/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
+[Launch StudyRescue](https://studyrescue.web.app/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-[Watch the 90-second walkthrough](https://vivek-karn.github.io/StudyRescue/docs/StudyRescue-Demo.mp4?v=studio15) · [Try the three-minute feedback exercise](https://vivek-karn.github.io/StudyRescue/feedback.html)
+[Watch the 90-second walkthrough](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=webapp1) · [Try the three-minute feedback exercise](https://studyrescue.web.app/feedback.html)
 
 Choose **Watch demo** on the dashboard to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
 
-Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://vivek-karn.github.io/StudyRescue/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
+Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://studyrescue.web.app/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
 
 ### Study modes and daily briefing
 
@@ -31,7 +31,7 @@ The signed-in library stores video IDs, titles, channels, saved flags and playba
 
 Enter a topic such as “fractions” and choose **YouTube**. Select a result and press Play. Close stops the embedded player. Paste a YouTube watch, short, live or share link to skip search. For a running timer, minimize it before searching.
 
-Search sends your query to the YouTube Data API and loads thumbnails from YouTube. Playback uses YouTube’s privacy-enhanced embed. Videos may have ads, sign-in or playback restrictions. See [YouTube Terms](https://www.youtube.com/t/terms) and [Google Privacy](https://policies.google.com/privacy). Search uses a shared [daily quota](https://developers.google.com/youtube/v3/getting-started). The public browser key is restricted to the YouTube Data API and the owner's GitHub Pages host. Other deployments need their own key. Direct links skip the search quota but still require online playback.
+Search sends your query to the YouTube Data API and loads thumbnails from YouTube. Playback uses YouTube’s privacy-enhanced embed. Videos may have ads, sign-in or playback restrictions. See [YouTube Terms](https://www.youtube.com/t/terms) and [Google Privacy](https://policies.google.com/privacy). Search uses a shared [daily quota](https://developers.google.com/youtube/v3/getting-started). The public browser key is restricted to the YouTube Data API and approved StudyRescue hosts. Other deployments need their own key. Direct links skip the search quota but still require online playback.
 
 Select **How to use** to try the SQL interview demo without changing your saved plan.
 
@@ -167,3 +167,9 @@ For testing, run node --test and run browser-check.cjs and library-check.cjs usi
 Open the hosted app online once to get the updater. The app checks on startup, return to the foreground, reconnection and every five minutes while visible. Nearby checks are combined. A new release downloads in the background and replaces the page when idle. Close open dialogs and videos and finish your active timer to allow the switch. Offline devices keep their last complete version until connectivity returns. A static file preview does not receive updates.
 
 For a release, run `node release.cjs` followed by `node --test` and commit the generated index.html and sw.js together with your edits. Add new offline files to the list in release.cjs. The release test checks for stale generated files. With Playwright available, run `node update-check.cjs /path/to/browser` for an isolated upgrade test.
+
+### Firebase Hosting
+
+The production address is https://studyrescue.web.app/. Use the same Google account under **Sync devices** to load existing cloud data. If prompted to choose a copy, review both and select the cloud copy to restore an existing saved plan. Local-only data, sign-in sessions and appearance settings are specific to the browser and origin.
+
+After preparing the release, run `node hosting.cjs` and `firebase deploy --only hosting:studyrescue --project studyrescue` with the authorized Firebase CLI. Only the staged public files are deployed. GitHub stores source and runs checks. Pushing source alone does not publish a Firebase release. After deployment, client updates are automatic. Keep the project on Spark and monitor the shared hosting and database quotas.
