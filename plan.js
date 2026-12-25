@@ -247,3 +247,14 @@ function weeklyReview(s,now,weeksAgo=0){
   topics:[...topics].sort((a,b)=>b[1]-a[1])}
 }
 if(typeof module!=='undefined')module.exports.weeklyReview=weeklyReview
+
+function endReminder(end,now){
+ const utc=t=>new Date(Math.ceil(t/1000)*1000).toISOString().replace(/[-:]/g,'').replace('.000','')
+ if(!Number.isFinite(end)||end<=now)throw Error('Start or resume a focus timer first.')
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyRescue//Timer//EN',
+  'BEGIN:VEVENT','UID:focus-'+end+'@studyrescue.web.app','DTSTAMP:'+utc(now),
+  'DTSTART:'+utc(end),'DTEND:'+utc(end+60000),'SUMMARY:StudyRescue focus complete',
+  'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S',
+  'DESCRIPTION:Your focus session has ended','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+}
+if(typeof module!=='undefined')module.exports.endReminder=endReminder

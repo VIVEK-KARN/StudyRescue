@@ -237,3 +237,9 @@ Previously learners had to import guest notes per topic and videos separately af
 A partial week compared to seven complete days understated recent effort. Codex added a Monday-based report with matching comparison periods and a year-boundary test in plan.test.js. The monthly calendar and returning greeting use the existing log. Reading mode is read-only. The floating controls operate the existing timer without a second clock.
 
 The browser check exercises the report, date grid, reader theme and type size, minimized pause and resume, expiry message and alarm test. It measures the three Web Audio signals in the browser, which cannot establish speaker volume or locked-device behavior. The sound setting is local and initially off. No additional hosted service is required.
+
+## Background alerts
+
+A learner asked about a locked phone and playback in another app. Focus can schedule its sound on the browser audio clock. An optional service worker notification and an independent calendar export provide additional routes. Browser suspension, device sound settings and calendar import behavior still affect delivery.
+
+The unit test covers the UTC end event crossing midnight. The browser check downloads the calendar file, pauses and resumes, checks the stale-alert warning and exercises notification controls with a simulated permission and notification service. This does not verify a physical locked phone.

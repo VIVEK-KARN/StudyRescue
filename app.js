@@ -373,12 +373,15 @@ function startSession(block,day,restored=null){
  let remaining=restored?.remaining??full,end=restored?.end??(Date.now()+full)
  let running=restored?.running??true,finished=false,interval
  function checkpoint(){
+  updateDeadline(running?end:0)
   state.timer={block,day,remaining,end,running,draft:field.value}
+  armTone(state.timer)
   persist()
  }
  $('subject').textContent=block.name
  setupDesk(block)
  setupAudio()
+ updateDeadline(running?end:0)
  if(!restored)prepareAlarm()
  toggle.disabled=false
  field.max=block.minutes
@@ -386,6 +389,7 @@ function startSession(block,day,restored=null){
  field.placeholder='1–'+block.minutes
  detachTimer=()=>{
   finished=true
+  cancelTone()
   $('pill').hidden=true
   if($('player').querySelector('iframe'))stopTracking()
   $('player').replaceChildren()
@@ -401,6 +405,7 @@ function startSession(block,day,restored=null){
  }
  function log(minutes,source){
   if(finished)return
+  const sounded=cancelTone(source==='Timer')
   const doneId=source==='Timer'&&state.version?'end-'+state.version:null
   detachTimer()
   delete state.timer
@@ -408,7 +413,7 @@ function startSession(block,day,restored=null){
   save(doneId)
   reward(minutes)
   if(block.pomodoro&&source==='Timer')startBreak()
-  if(source==='Timer')signalEnd('Focus complete · '+durationText(minutes)+' saved · '+block.name)
+  if(source==='Timer')signalEnd('Focus complete · '+durationText(minutes)+' saved · '+block.name,end,sounded)
  }
  function tick(){
   if(finished)return
@@ -454,6 +459,7 @@ function startSession(block,day,restored=null){
  $('record').onsubmit=e=>{e.preventDefault();log(Number(field.value),'Manual')}
  dialog.showModal()
  if(!restored)checkpoint()
+ else armTone(restored)
  document.addEventListener('visibilitychange',tick)
  interval=setInterval(tick,250)
  tick()
@@ -1328,6 +1334,6 @@ function startBreak(){
   if(!clock.isConnected||!$('panel').open){clearInterval(breakInterval);return}
   const left=Math.max(0,Math.ceil((until-Date.now())/1000))
   clock.textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
-  if(!left){clearInterval(breakInterval);signalEnd('Break complete · Ready for your next session');next.textContent='Choose next session'}
+  if(!left){clearInterval(breakInterval);signalEnd('Break complete · Ready for your next session',until);next.textContent='Choose next session'}
  },500)
 }

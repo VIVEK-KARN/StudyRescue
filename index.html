@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="80968de598a96032"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="085c24e24881c085"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -733,6 +733,12 @@ dialog #timerDock:not([hidden]){position:sticky;bottom:6px;right:auto;width:100%
 .sessionNotice{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;background:#201840;color:#ffe6ad;border:1px solid #ebc487;padding:15px 22px;max-width:90vw;width:max-content;border-radius:20px;pointer-events:none;overflow-wrap:anywhere}
 @media(max-width:420px){#monthHeat{gap:3px}#insights button{font-size:13px}.reviewBanner{padding:18px 15px}#reader header button{padding:7px 9px}}
 @media print{#insights,#timerDock:not([hidden]){display:none}}
+
+#backgroundAlarm{max-width:440px;margin:12px auto;text-align:left;border:1px solid #ffffff38;border-radius:18px;background:#ffffff0b;color:white;padding:0 16px}
+#backgroundAlarm summary{padding:14px 0;cursor:pointer;color:var(--glow);font-weight:600}
+#backgroundAlarm small{display:block;margin:8px 0 16px;line-height:1.5}
+#session #backgroundAlarm button{width:100%;min-height:44px}
+#session[data-view=zen] #backgroundAlarm{display:none}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav id="utilities" aria-label="Account and tools">
@@ -943,6 +949,13 @@ dialog #timerDock:not([hidden]){position:sticky;bottom:6px;right:auto;width:100%
 <small id="soundStatus"></small>
 <div id="dial"><div id="clock" role="timer"></div></div><nav><button id="toggle">Pause</button><button id="mini">Minimize</button><button id="leave">Close timer</button></nav>
 <nav id="alarmTools"><button id="alarmSwitch" aria-pressed="false">Alarm off</button><button id="testAlarm">Test &amp; enable</button></nav><small id="alarmHelp"></small>
+<details id="backgroundAlarm"><summary>Lock screen &amp; background alerts</summary>
+<b id="endTime"></b>
+<small>For a reliable ring while using YouTube, set your device’s Clock alarm for the finish time. Check alarm volume.</small>
+<button id="deviceAlert" type="button">Enable notifications</button>
+<small id="deviceHelp" role="status"></small>
+<button id="endCalendar" type="button">Save end alert to calendar</button>
+<small id="exportHelp" role="status"></small></details>
 <small id="timerCloud"></small>
 <details id="desk"><summary>Study workspace</summary>
 <label>Notes for this topic<textarea id="notes" rows="4" maxlength="12000"></textarea></label>
@@ -970,6 +983,6 @@ dialog #timerDock:not([hidden]){position:sticky;bottom:6px;right:auto;width:100%
 <header><nav><button id="smaller" aria-label="Decrease text size">A−</button><button id="larger" aria-label="Increase text size">A+</button><button id="paper">Paper</button></nav><button id="closeReader">Close</button></header>
 <h2 id="readTitle"></h2><div id="readText"></div></dialog>
 <div id="timerDock" hidden><button id="pill" hidden title="Open focus timer"></button><button id="floatPause">Pause</button></div>
-<script src="plan.js?sr=80968de598a96032"></script><script src="app.js?sr=80968de598a96032"></script><script src="library.js?sr=80968de598a96032"></script><script src="studio.js?sr=80968de598a96032"></script><script src="sync.js?sr=80968de598a96032"></script><script src="cloud.js?sr=80968de598a96032"></script></body></html>
+<script src="plan.js?sr=085c24e24881c085"></script><script src="app.js?sr=085c24e24881c085"></script><script src="library.js?sr=085c24e24881c085"></script><script src="studio.js?sr=085c24e24881c085"></script><script src="sync.js?sr=085c24e24881c085"></script><script src="cloud.js?sr=085c24e24881c085"></script></body></html>
 
 

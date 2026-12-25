@@ -139,3 +139,14 @@ test('weekly report compares Monday through today across the year boundary',()=>
  a.deepEqual(r.topics,[['A',30]])
  a.equal(weeklyReview(s,'2026-01-01',1).minutes,45)
 })
+
+test('end alert uses the exact deadline across midnight with one generic reminder',()=>{
+ const {endReminder}=require('./plan')
+ const now=Date.parse('2027-01-01T23:59:30Z')
+ const file=endReminder(now+45001,now)
+ a.match(file,/DTSTART:20270102T000016Z/)
+ a.match(file,/DTEND:20270102T000116Z/)
+ a.equal(file.match(/BEGIN:VALARM/g).length,1)
+ a.match(file,/TRIGGER:PT0S/)
+ a.throws(()=>endReminder(now,now))
+})

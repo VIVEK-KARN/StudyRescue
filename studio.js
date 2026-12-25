@@ -967,13 +967,30 @@ function prepareAlarm(){
   if(alarmContext.state==='suspended')alarmContext.resume().catch(()=>{})
  }catch{}
 }
-function ringAlarm(){
+// Schedule on the audio clock as well as checking wall time on resume.
+let scheduledTone
+function cancelTone(completing=false){
+ if(!scheduledTone)return false
+ const {at,nodes}=scheduledTone
+ scheduledTone=null
+ if(completing&&alarmContext.state==='running'&&alarmContext.currentTime>=at-.025)return true
+ for(const tone of nodes)tone.disconnect()
+ return false
+}
+function armTone(timer){
+ cancelTone()
+ if(profile.alarm&&timer?.running&&timer.end>Date.now())ringAlarm(timer.end)
+}
+function ringAlarm(deadline=0){
  if(!profile.alarm)return
  prepareAlarm()
  if(!alarmContext)return
  const ctx=alarmContext
+ const start=ctx.currentTime+Math.max(0,deadline-Date.now())/1000
+ if(deadline)scheduledTone={at:start,nodes:[]}
  for(const delay of [0,.32,.64]){
-  const tone=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+delay
+  const tone=ctx.createOscillator(),gain=ctx.createGain(),at=start+delay
+  if(deadline)scheduledTone.nodes.push(tone)
   tone.frequency.value=830
   gain.gain.setValueAtTime(0,at)
   gain.gain.linearRampToValueAtTime(.16,at+.025)
@@ -989,16 +1006,70 @@ function paintAlarm(){
 }
 $('alarmSwitch').onclick=()=>{
  profile.alarm=!profile.alarm
- remember();paintAlarm();prepareAlarm()
+ remember();paintAlarm();prepareAlarm();armTone(state.timer)
 }
 $('testAlarm').onclick=()=>{
  profile.alarm=true
- remember();paintAlarm();ringAlarm()
+ remember();paintAlarm();ringAlarm();armTone(state.timer)
  $('alarmHelp').textContent=alarmContext?'Alarm enabled. If silent, check device volume and browser audio permissions.':'Audio unavailable. You’ll still see a completion message.'
 }
 paintAlarm()
-function signalEnd(message){
- ringAlarm()
+
+let lastExport=0
+function updateDeadline(end){
+ const button=$('endCalendar')
+ button.disabled=!end
+ $('endTime').textContent=end?'Finishes '+new Date(end).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit',second:'2-digit'}):'Paused · resume to set an alert'
+ $('exportHelp').textContent=lastExport&&lastExport!==end?'Your previous calendar alert won’t change. Remove it in Calendar and add a new one after resuming.':'Import the downloaded event and check its alert is set for the start of the event. Pausing or stopping here won’t cancel the calendar alert.'
+}
+$('endCalendar').onclick=()=>{
+ const t=state.timer
+ if(!t?.running||t.end<=Date.now())return updateDeadline(0)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([endReminder(t.end,Date.now())],{type:'text/calendar;charset=utf-8'}))
+ a.download='StudyRescue-focus-end.ics'
+ a.click()
+ lastExport=t.end
+ $('exportHelp').textContent='Open StudyRescue-focus-end.ics in Calendar, save the event and verify its alert. Update it manually if you pause or stop.'
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function refreshDeviceAlerts(){
+ const enabled=profile.deviceAlert&&window.Notification?.permission==='granted'
+ $('deviceAlert').setAttribute('aria-pressed',String(!!enabled))
+ $('deviceAlert').textContent=enabled?'Turn off notifications':'Enable notifications'
+ $('deviceHelp').textContent=enabled?'Enabled on this browser. If the browser sleeps, this alert may arrive late.':'Optional. For a locked screen, use your Clock app or the calendar event below.'
+}
+async function deliverAlert(title){
+ const reg=await navigator.serviceWorker.getRegistration()
+ if(!reg?.active||!reg.showNotification)throw Error('Unavailable')
+ await reg.showNotification(title,{body:'StudyRescue',tag:'sr-focus',icon:'icon-192.png',silent:false})
+}
+$('deviceAlert').onclick=async()=>{
+ if(profile.deviceAlert&&window.Notification?.permission==='granted'){
+  profile.deviceAlert=false;remember();refreshDeviceAlerts();return
+ }
+ const help=$('deviceHelp')
+ if(!window.Notification?.requestPermission||!navigator.serviceWorker){
+  help.textContent='Browser notifications unavailable. Use Clock or Calendar instead.'
+  return
+ }
+ try{
+  if(await Notification.requestPermission()!=='granted'){
+   help.textContent='Notifications are off. Check browser permissions or use Calendar.'
+   return
+  }
+  await deliverAlert('Test alert · StudyRescue')
+  profile.deviceAlert=true
+  remember();refreshDeviceAlerts()
+ }catch{help.textContent='Could not send a test. Check notification settings or use Calendar.'}
+}
+refreshDeviceAlerts()
+
+function signalEnd(message,deadline,sounded=false){
+ if(profile.deviceAlert&&window.Notification?.permission==='granted'&&Date.now()-deadline<60000)
+  deliverAlert(message.startsWith('Focus')?'Focus session complete':'Break complete').catch(()=>{$('deviceHelp').textContent='Notification unavailable. Use your Clock app for a reliable alarm.'})
+
+ if(!sounded)ringAlarm()
  const host=document.querySelector('dialog[open]#reader')||document.querySelector('dialog[open]')||document.body
  const toast=add(host,'div',message)
  toast.className='sessionNotice'

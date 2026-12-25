@@ -38,6 +38,12 @@ Choose **Reading mode** in Study library or the focus workspace. Adjust text siz
 
 Choose **Test & enable** in a focus session to hear three short pulses and enable completion audio on this browser. Choose **Alarm on** to turn it off. The setting is separate from background sounds. Focus expiry records the planned minutes, displays a completion message and adds a notice for today. The five-minute Pomodoro break also sounds if enabled and the break panel stays open. Browser suspension, autoplay restrictions or a muted device can prevent sound. Focus time recovers on return. For study start reminders, use **More → Reminders** and import the calendar file.
 
+### Lock screen and background alerts
+
+During focus, expand **Lock screen & background alerts**. The finish time follows the countdown. Enable notifications to send a test notification on supported devices. The alert contains no topic or account information. Your browser and operating system decide whether it makes sound. The audio clock can play the enabled alarm while JavaScript timers are throttled, provided audio continues running.
+
+A suspended or closed browser cannot reliably wake a phone. For an independent reminder, choose **Save end alert to calendar**, open the .ics file with your calendar, save it and check for a notification at the event start. The one-minute event begins at the focus deadline. Calendar apps may ignore imported reminders. For a stronger audible alarm, set Clock to the displayed finish time. If you pause or stop, remove or update external alerts manually. No push server or paid service is used.
+
 ### Study modes and daily briefing
 
 Your briefing uses the current plan, logged minutes and upcoming recall checks. The ring measures today's logged minutes against logged plus scheduled minutes for today. Tap it to open Analytics, then select a weekday for its session breakdown. A shortfall takes priority over review prompts. The briefing runs locally.
