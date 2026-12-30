@@ -4,7 +4,7 @@
 
 ## Current release
 
-The live page and service worker both reported release `a95ec6cac2932ff1`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/69f0206). The PDF includes a release checklist on page 4.
+The live page and service worker both reported release `1ac7e0c131df8217`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/a01ea41). The PDF includes a release checklist on page 4.
 
 [Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=tour3) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
@@ -33,7 +33,19 @@ The 90-second walkthrough uses the current interface and sample data. Google aut
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
-**Verification** · 36 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+**Verification** · 37 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+
+## Judging guide
+
+| Criterion | Points | What to inspect |
+|---|---:|---|
+| Lifecycle coverage and depth | 30 | [Eight stages](#eight-stages-with-evidence) link the original recovery problem to the implementation and automation. |
+| Codex capability use and fit | 25 | [Codex contributions](#how-codex-contributed) and [tour regression test](demo.test.js). During capture, Codex caught a reader contrast issue and a missing profile field, then tested the revised UI. |
+| Model and reasoning effort | 20 | [Model record](#model-record-and-limitations). GPT-6 was used for the tour review. Per-task effort settings were unavailable. |
+| Working result and engineering craft | 15 | [Browser checks](browser-check.cjs) cover playback, chapter jumps, timer recovery and offline use. |
+| Problem worth solving and originality | 10 | [Missed-day example](#what-happens-when-you-miss-a-day) exposes a 30-minute shortfall and shows how to recover it. Independent learner feedback is pending. |
+
+**Publication check.** The downloaded MP4 matched the local file byte for byte. Both streams decoded without errors. Edge opened the live tour at 390, 820 and 1366 CSS pixels, found 13 chapters and jumped to 0:42 and 1:24. After going offline, each browser reopened the planner and exercised Split Study, the timer and calendar export. The video requires a connection or a prior download. Physical lock-screen alarm delivery remains unverified.
 
 ## What happens when you miss a day?
 
