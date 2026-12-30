@@ -4,7 +4,7 @@
 
 ## Current release
 
-The live page and service worker both reported release `085c24e24881c085`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/eb5bf12). The PDF includes a release checklist on page 4.
+The live page and service worker both reported release `a95ec6cac2932ff1`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/69f0206). The PDF includes a release checklist on page 4.
 
 [Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
@@ -16,7 +16,7 @@ The walkthrough uses actual browser captures with sample data, on-screen explana
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
-**Verification** · 35 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+**Verification** · 36 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
 
 ## What happens when you miss a day?
 
@@ -245,3 +245,9 @@ The browser check exercises the report, date grid, reader theme and type size, m
 A learner asked about a locked phone and playback in another app. Focus can schedule its sound on the browser audio clock. An optional service worker notification and an independent calendar export provide additional routes. Browser suspension, device sound settings and calendar import behavior still affect delivery.
 
 The unit test covers the UTC end event crossing midnight. The browser check downloads the calendar file, pauses and resumes, checks the stale-alert warning and exercises notification controls with a simulated permission and notification service. This does not verify a physical locked phone.
+
+## Dashboard usability review and alarm timing
+
+The dashboard repeated the next topic and hid private search below the learning panel. The updated design combines daily progress with weekly activity and the current streak. Search my studies sits next to web search. An automated overflow check covered 320, 390, 768, 820, 1024, 1210 and 1366 CSS pixels.
+
+The [device check](https://studyrescue.web.app/feedback.html?test=1#device) uses the same audio scheduling code as focus mode without writing real study data. In three visible Edge windows, Web Audio analysis detected the first of three pulses 29.78 to 29.79 seconds after starting the 30-second check. This measures browser audio generation only. Physical speakers, app switching and screen locking were not tested. Both feedback paths were exercised with synthetic input. No responses were submitted and no independent participant results are claimed.
