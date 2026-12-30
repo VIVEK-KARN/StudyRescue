@@ -4,6 +4,8 @@
 
 ## Current release
 
+The live page and service worker both reported release `085c24e24881c085`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/eb5bf12). The PDF includes a release checklist on page 4.
+
 [Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
 The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42, split study at 00:54, Zen at 01:06, the video handoff at 01:12 and the updated dashboard at 01:24.
@@ -14,7 +16,7 @@ The walkthrough uses actual browser captures with sample data, on-screen explana
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
-**Verification** · 30 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
+**Verification** · 35 Node tests passed, including a check that all 50 source patterns match the directory. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels, including note text, bookmark targets and encoded external queries. The [two-profile test](library-check.cjs) uses simulated Firebase services. [Latest workflow runs](https://github.com/VIVEK-KARN/StudyRescue/actions)
 
 ## What happens when you miss a day?
 
@@ -26,7 +28,7 @@ StudyRescue helps a learner decide whether to add study time or change prioritie
 
 ### A one-minute demonstration
 
-Open How to use. The SQL interview example needs 150 minutes over three days. At 60 minutes per day, 30 minutes are spare. Select Skip today to see a 30-minute shortfall. Try 75 min/day to fit the work into the final two days. The demo does not overwrite the active plan.
+Open **More → How to use**. The SQL interview example needs 150 minutes over three days. At 60 minutes per day, 30 minutes are spare. Select Skip today to see a 30-minute shortfall. Try 75 min/day to fit the work into the final two days. The demo does not overwrite the active plan.
 
 ### Why compare options?
 
@@ -161,7 +163,7 @@ Both devices must overlap online for direct synchronization. This does not estab
 
 - **Need and design.** The learner may shut down a laptop before opening a phone. A shared store can retain a paused deadline and the log. Direct pairing still needs overlapping connectivity. The optional cloud path uses Google authentication, an owner-only Firestore document and transactions to check revisions. See [setup and constraints](docs/free-sync.md).
 - **Implementation.** [Cloud reconciliation](cloud.js), [access rules](firestore.rules) and [study tools](studio.js). The time-budget preview reuses the deterministic scheduler. Notes remain local.
-- **Verification.** 22 Node tests passed, including [revision decisions](cloud.test.js) and a [simulated sequential handoff](handoff.test.js) with offline divergence. The [Edge suite](browser-check.cjs) passed at 1366, 390 and 320 CSS pixels. A keyboard test found Enter dismissed the newly opened preview. Preventing the default action fixed it. Checks included zero availability, minimizing and reopening the timer, notes, invalid video input and offline recovery.
+- **Verification.** 22 Node tests passed, including [revision decisions](cloud.test.js) and a [simulated sequential handoff](handoff.test.js) with offline divergence. The [Edge suite](browser-check.cjs) passed at 1366, 820, 390 and 320 CSS pixels. A keyboard test found Enter dismissed the newly opened preview. Preventing the default action fixed it. Checks included zero availability, minimizing and reopening the timer, notes, invalid video input and offline recovery.
 - **Release boundary.** No Firebase project, credentials or payment account were provisioned. The real sign-in, Firestore rules, live handoff, embedded playback and physical phone still need verification. The included automation runs Node tests before packaging. No model or effort settings are inferred for this update.
 
 ### Firebase registration follow-up
