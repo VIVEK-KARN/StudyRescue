@@ -271,7 +271,14 @@ $('watchDemo').onclick=()=>{
 }
 $('closeDemo').onclick=()=>$('demoPlayer').close()
 $('demoPlayer').onclose=()=>demoVideo.pause()
-for(const button of document.querySelectorAll('#demoPlayer [data-time]')){
+const chapters=[...document.querySelectorAll('#demoPlayer [data-time]')]
+function showChapter(){
+ const active=chapters.filter(b=>Number(b.dataset.time)<=demoVideo.currentTime).at(-1)
+ for(const b of chapters)b.setAttribute('aria-current',String(b===active))
+}
+demoVideo.addEventListener('timeupdate',showChapter)
+showChapter()
+for(const button of chapters){
  button.onclick=()=>{demoVideo.currentTime=Number(button.dataset.time);playDemo()}
 }
 

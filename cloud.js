@@ -51,7 +51,7 @@ function enableCloud(config,load=name=>import('https://www.gstatic.com/firebasej
  function display(message){
   if(document.body)document.body.dataset.cloud=message.startsWith('Cloud saved')?'saved':/Checking|Connecting|Saving/.test(message)?'busy':'waiting'
   if(library)$('videoCloud').textContent=user?message:''
-  status.textContent=(user?user.email+' · ':'')+message
+  status.textContent=(user?.email?user.email+' · ':'')+message
   $('cloudBadge').textContent=$('timerCloud').textContent=message
  }
  function lock(active){

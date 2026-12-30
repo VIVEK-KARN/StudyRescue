@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-release="a95ec6cac2932ff1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-release="1ac7e0c131df8217"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171633">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -717,7 +717,7 @@ body .hero nav{gap:12px}
 body #reader,body #reader header{background:#121329!important;color:#fbf1de}
 body #reader.paper,body #reader.paper header{background:#fff9ea!important;color:#2b2539}
 #reader header{position:sticky;top:0;z-index:1;gap:6px}
-#reader button{min-height:44px;padding:8px 12px}
+#reader button{min-height:44px;padding:8px 12px;background:#f7f1ff;color:#221944;border:1px solid #a495c0}#reader button:hover{background:#ffdfaa;color:#18142b}
 #reader #readTitle{color:inherit;overflow-wrap:anywhere;margin:32px auto 0;max-width:640px}
 #readText{white-space:pre-wrap;overflow-wrap:anywhere;max-width:640px;margin:20px auto 75px;font:19px/1.85 Georgia,serif}
 #timerDock:not([hidden]){display:flex;align-items:center;gap:4px;position:fixed;z-index:42;right:4vw;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,92vw);padding:5px;border-radius:30px;background:linear-gradient(125deg,var(--deep),var(--rich));border:1px solid var(--glow);box-shadow:0 8px 24px #10112338}
@@ -788,6 +788,14 @@ body :is(button,a,summary,select,input,textarea):focus-visible{outline:3px solid
 }
 @media(max-width:370px){#insights button::after{display:none}#insights button{padding:10px 8px}#quick button{font-size:13px}}
 @media print{#dailyOverview,#quick{display:none}}
+
+#demoPlayer nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(117px,1fr));gap:6px}
+#demoPlayer nav button{font-size:13px;padding:8px 4px;min-height:44px}
+#demoPlayer nav button[aria-current=true]{background:#ffda9c;border-color:#ffda9c;color:#19162f}
+#demoPlayer details{margin-top:12px;line-height:1.55;color:#eae6ff}
+#demoPlayer summary{cursor:pointer;font-weight:600}
+#demoPlayer details p{margin:10px 0;color:inherit}
+@media(max-width:570px){#demoPlayer nav{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:4px 0 8px}#demoPlayer nav button{flex:none;padding:8px 12px}}
 </style></head><body>
 <header><strong><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#162d42"/><path d="M20 3L23 17L36 20L23 23L20 37L17 23L4 20L17 17Z" fill="#f6d59d"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f6d59d" stroke-width=".8"/></svg>StudyRescue</strong>
 <nav id="utilities" aria-label="Account and tools">
@@ -948,9 +956,17 @@ body :is(button,a,summary,select,input,textarea):focus-visible{outline:3px solid
 </dialog>
 <dialog id="demoPlayer" aria-labelledby="demoTitle">
 <header><h2 id="demoTitle">StudyRescue in 90 seconds</h2><button id="closeDemo">Close</button></header>
-<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=dashboard2"></video>
-<nav aria-label="Video chapters"><button data-time="6">0:06 Recovery</button><button data-time="42">0:42 Sync</button><button data-time="54">0:54 Split study</button><button data-time="72">1:12 Video sync</button><button data-time="84">1:24 Dashboard</button></nav>
-<small id="videoHint" role="status">The handoff uses simulated cloud data. <a href="docs/StudyRescue-Demo.mp4?v=dashboard2" download>Download MP4</a></small>
+<video id="demoVideo" controls playsinline preload="none" aria-label="StudyRescue walkthrough with on-screen text and instrumental music" src="docs/StudyRescue-Demo.mp4?v=tour3"></video>
+<nav aria-label="Video chapters"><button data-time="0">0:00 Overview</button><button data-time="6">0:06 Recovery</button><button data-time="19">0:19 Plan</button><button data-time="27">0:27 Guest</button><button data-time="31">0:31 Split Study</button><button data-time="35">0:35 Alerts</button><button data-time="42">0:42 Sync</button><button data-time="52">0:52 Video</button><button data-time="56">0:56 Search</button><button data-time="64">1:04 Reading</button><button data-time="68">1:08 Reports</button><button data-time="76">1:16 Profile</button><button data-time="84">1:24 Dashboard</button></nav>
+<small id="videoHint" role="status">Sample data · Simulated Google sync and video playback. <a href="docs/StudyRescue-Demo.mp4?v=tour3" download>Download MP4</a></small>
+<details id="demoText"><summary>Read the walkthrough</summary>
+<p><b>0:00 · Plan an interview.</b> In More → How to use, try the SQL example. Three days at 60 minutes give you 180 minutes for 150 minutes of work. Skip today and you’re 30 minutes short. Add 15 minutes to each remaining day to fit everything.</p>
+<p><b>0:19 · Adjust the plan.</b> Enter your own topics and estimates. Preview a tighter budget in What if? Guest work stays in this browser.</p>
+<p><b>0:31 · Focus.</b> Split Study puts lessons beside notes. Test the chime or import a calendar reminder. A sleeping device can silence browser audio. Zen simplifies the screen. Minimize to pause while browsing.</p>
+<p><b>0:42 · Switch devices.</b> Connect Google on your own device. Check the guest import and wait for Cloud saved. The simulated phone resumes the paused session and records 15 minutes. Continue watching restores a saved video at 2:17.</p>
+<p><b>0:56 · Search and read.</b> Search my studies finds private notes and bookmarks. The separate web search finds lessons. Use Reading mode to change the text size and background.</p>
+<p><b>1:08 · Review.</b> Compare weekly minutes and open a day on the streak calendar. The bell shows milestones. Your profile shows sync and themes. Advanced options includes guest backup and direct transfer.</p>
+<p><b>1:24 · Try it.</b> Open More → How to use to start without an account.</p></details>
 </dialog>
 <dialog id="panel" aria-labelledby="panelTitle">
 <header><h2 id="panelTitle"></h2><button id="panelClose">Close</button></header>
@@ -1034,6 +1050,6 @@ body :is(button,a,summary,select,input,textarea):focus-visible{outline:3px solid
 <header><nav><button id="smaller" aria-label="Decrease text size">A−</button><button id="larger" aria-label="Increase text size">A+</button><button id="paper">Paper</button></nav><button id="closeReader">Close</button></header>
 <h2 id="readTitle"></h2><div id="readText"></div></dialog>
 <div id="timerDock" hidden><button id="pill" hidden title="Open focus timer"></button><button id="floatPause">Pause</button></div>
-<script src="plan.js?sr=a95ec6cac2932ff1"></script><script src="app.js?sr=a95ec6cac2932ff1"></script><script src="library.js?sr=a95ec6cac2932ff1"></script><script src="studio.js?sr=a95ec6cac2932ff1"></script><script src="sync.js?sr=a95ec6cac2932ff1"></script><script src="cloud.js?sr=a95ec6cac2932ff1"></script></body></html>
+<script src="plan.js?sr=1ac7e0c131df8217"></script><script src="app.js?sr=1ac7e0c131df8217"></script><script src="library.js?sr=1ac7e0c131df8217"></script><script src="studio.js?sr=1ac7e0c131df8217"></script><script src="sync.js?sr=1ac7e0c131df8217"></script><script src="cloud.js?sr=1ac7e0c131df8217"></script></body></html>
 
 

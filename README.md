@@ -2,9 +2,9 @@
 
 [Launch StudyRescue](https://studyrescue.web.app/) · [Codex Evidence Pack](EVIDENCE.md) · [PDF](docs/StudyRescue-Evidence.pdf)
 
-[Watch the 90-second walkthrough](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the three-minute feedback exercise](https://studyrescue.web.app/feedback.html)
+[Watch the 90-second walkthrough](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=tour3) · [Try the three-minute feedback exercise](https://studyrescue.web.app/feedback.html)
 
-Choose **More → Watch demo** to play the walkthrough in the app. Select a chapter to jump to recovery, sync or search. Video playback needs internet access on the hosted site.
+Choose **More → Watch demo** to play the walkthrough in the app. Use the chapter buttons or expand **Read the walkthrough**. Recovery starts at 0:06, Split Study at 0:31, the simulated device handoff at 0:42 and reports at 1:08. The lesson player and Google account use sample data. Video playback needs internet access on the hosted site.
 
 Enter a topic and press **Search** to see Google results on the dashboard from [50 educational sites](https://studyrescue.web.app/docs/study-sites.html). SafeSearch is enabled. The free Google widget loads on demand and can show advertising. Google receives your submitted query. Linked sites may require registration or offer paid extras. Use **Wikipedia** to request a separate summary or **Full web ↗** to open unrestricted Google search in a new tab. Select **Search my studies** or press Ctrl/Cmd + K. Search topics, notes, bookmarks, study sessions and actions locally. Google opens a separate tab. YouTube shows lessons on the dashboard.
 

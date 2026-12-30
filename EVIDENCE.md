@@ -6,13 +6,30 @@
 
 The live page and service worker both reported release `a95ec6cac2932ff1`. [Review this release](https://github.com/VIVEK-KARN/StudyRescue/commit/69f0206). The PDF includes a release checklist on page 4.
 
-[Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=dashboard2) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
+[Watch the 90-second demo](https://studyrescue.web.app/docs/StudyRescue-Demo.mp4?v=tour3) · [Try the feedback exercise](https://studyrescue.web.app/feedback.html)
 
-The walkthrough uses actual browser captures with sample data, on-screen explanations and original instrumental music. The laptop and mobile handoff uses simulated authentication and storage. The video shows recovery at 00:06, the timer handoff at 00:42, split study at 00:54, Zen at 01:06, the video handoff at 01:12 and the updated dashboard at 01:24.
+The 90-second walkthrough uses the current interface and sample data. Google authentication, cloud handoff, the lesson player and video position are simulated. The existing soundtrack is retained. The in-app player includes 13 jump points and a text walkthrough.
+
+| Start | What to check |
+|---|---|
+| 0:00 | Galaxy dashboard, study budget and time remaining |
+| 0:06 | Skip a day and recover 30 missing minutes |
+| 0:19 | Custom topics and What if? preview |
+| 0:27 | Guest access and optional sign-in |
+| 0:31 | Split Study, notes and simulated lesson |
+| 0:35 | Alarm limitations, calendar reminder, Zen and floating timer |
+| 0:42 | Guest import, Cloud saved and phone handoff |
+| 0:52 | Watch later and Continue watching at 2:17 |
+| 0:56 | Private search, web search and bookmarks |
+| 1:04 | Reading mode |
+| 1:08 | Weekly report and streak calendar |
+| 1:16 | Notifications, profile, guest backup and direct transfer |
+| 1:24 | Updated dashboard and route to the interactive guide |
+
 
 **Feedback protocol.** Ask independent testers to skip a day, recover the SQL plan and distinguish web search from private search. Record whether they completed recovery without help, their ease rating and their main suggestion. The form prepares replies for testers to share directly. No independent responses are claimed here. Include only summaries or quotations for which testers gave permission.
 
-**Dashboard walkthrough and search.** The 90-second video plays in a dialog with chapter controls. The Edge suite checks playback, a jump to the sync chapter, pause on close and inline results with a Wikipedia test response at three widths. Enter now runs Google Programmable Search across [50 resources](docs/study-sites.html) with SafeSearch enabled. The first browser check caught the default Google overlay blocking the dashboard close control. Switching the engine to Results only resolved it. A real photosynthesis query returned National Geographic Education results at 1366, 390 and 320 pixels. The Wikipedia and Full web options remain separate. Browser checks intercept the destination with synthetic text, verify URL encoding and check that the feedback form defaults to private responses.
+**Dashboard walkthrough and search.** The 90-second video plays in a dialog with chapter controls. The Edge suite checks playback, a jump to the sync chapter, pause on close and inline results with a Wikipedia test response at four widths. Enter now runs Google Programmable Search across [50 resources](docs/study-sites.html) with SafeSearch enabled. The first browser check caught the default Google overlay blocking the dashboard close control. Switching the engine to Results only resolved it. A real photosynthesis query returned National Geographic Education results at 1366, 390 and 320 pixels. The Wikipedia and Full web options remain separate. Browser checks intercept the destination with synthetic text, verify URL encoding and check that the feedback form defaults to private responses.
 
 The [search update](https://github.com/VIVEK-KARN/StudyRescue/commit/9fb2359) connects scheduled topics, saved notes, HTTPS bookmarks, session history and app actions. Results are computed locally. Google and YouTube searches require a separate action. The participant confirmed the previous library update worked. This is participant feedback, not an independent usability study.
 
@@ -68,11 +85,11 @@ A participant screenshot showed a reset dropdown. Remove the forced reset and ch
 
 ### 07   Deliver  ·  [7bdbf92](https://github.com/VIVEK-KARN/StudyRescue/commit/7bdbf92)
 
-Publish through GitHub Pages. Add the interactive guide and editable plan names. Check that cancelling the tutorial leaves the original plan unchanged.
+The first release used GitHub Pages. [Firebase Hosting](https://studyrescue.web.app/) now serves the app. Add the interactive guide and editable plan names. Check that cancelling the tutorial leaves the original plan unchanged.
 
 ### 08   Automate  ·  [4b4c56b](https://github.com/VIVEK-KARN/StudyRescue/commit/4b4c56b)
 
-On pushes and pull requests GitHub Actions runs the Node tests and packages the static app. Pages handles deployment. Browser smoke checks are run separately.
+On pushes and pull requests GitHub Actions runs the Node tests and packages the static app. Production releases use Firebase Hosting after node hosting.cjs stages the public files. Browser smoke checks are run separately.
 
 ## How Codex contributed
 
@@ -119,9 +136,9 @@ Effort settings were unavailable across these entries. Verification scope cannot
 
 ### Automated verification
 
-Run node --test from the repository root with Node 24. All 28 tests passed on the educational search release. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
+Run node --test from the repository root with Node 24. The current test count is in the verification summary above. The suite checks lost minutes, budget limits, unavailable dates, priority trade-offs and calendar text escaping.
 
-[Node tests](https://github.com/VIVEK-KARN/StudyRescue/blob/main/plan.test.js)  ·  [CI run](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743739858)  ·  [Pages deployment](https://github.com/VIVEK-KARN/StudyRescue/actions/runs/50743737304)  ·  [Browser checks](https://github.com/VIVEK-KARN/StudyRescue/blob/main/smoke.js)
+[Node tests](https://github.com/VIVEK-KARN/StudyRescue/blob/main/plan.test.js)  ·  [Latest CI runs](https://github.com/VIVEK-KARN/StudyRescue/actions)  ·  [Firebase staging script](hosting.cjs)  ·  [Browser checks](https://github.com/VIVEK-KARN/StudyRescue/blob/main/smoke.js)
 
 ### Browser verification
 
