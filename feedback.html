@@ -7,20 +7,36 @@
 h1{font:normal clamp(32px,6vw,46px)/1.12 Georgia;margin:15px 0}
 section,form{background:white;border:1px solid #e6e0f0;border-radius:22px;padding:clamp(16px,4vw,30px);margin-top:18px;box-shadow:0 14px 44px #32177309}
 h2{font-size:20px;margin:0}label{display:block;margin:18px 0 6px;font-weight:600}select,textarea,input,button,a{font:inherit;border-radius:12px;padding:12px;border:1px solid #c5bed7;color:inherit}textarea,input,select{width:100%;background:white}button,a{display:inline-block;background:#493398;color:white;text-decoration:none;cursor:pointer;font-weight:600;margin:6px 4px 6px 0}small,p{color:#554f69}b{color:#503699}ol{padding-left:21px}li{padding:5px 0}#reply{background:#f5f3fd;font-size:15px}button:focus-visible,a:focus-visible{outline:3px solid #d08c22}#status{overflow-wrap:anywhere}[hidden]{display:none}
+
+fieldset{border:none;margin:0;padding:0;min-width:0}
+.sky{padding:20px;border-radius:18px;text-align:center;background:radial-gradient(ellipse at top right,#68499d,#161431);color:white}
+.sky output{font-size:42px;font-weight:600;font-variant-numeric:tabular-nums}
+.sky p{color:white}.sky button{background:#ffe3ac;color:#201936;border:none}.sky button:disabled{opacity:.6}
 </style></head><body><main>
-<b>StudyRescue &nbsp; / &nbsp; 3-minute test</b>
+<b id="banner">StudyRescue &nbsp; / &nbsp; 3-minute test</b>
 <h1>What happens when you miss a study day?</h1>
-<p>Help Vivek improve the planner. Honest criticism is welcome. No sign-in or real study data needed.</p>
-<section><h2>1 &nbsp; Try the sample plan</h2>
-<ol><li>Open the app below and select <strong>How to use</strong>. Find the SQL interview example.</li>
+<p id="instructions">Help Vivek improve the planner. Honest criticism is welcome. No sign-in or real study data needed.</p>
+<section id="deviceCheck" hidden>
+<h2>Check the focus chime</h2>
+<p>This uses the same chime as the focus timer. It does not access your plan, log minutes or send notifications. Use a comfortable volume.</p>
+<ol><li>Tap <strong>Preview sound</strong>. Check that you hear three beeps.</li>
+<li>Tap <strong>Start 30 seconds</strong>, then lock your device. Wait 40 seconds before unlocking it. Record what you heard.</li>
+<li>Repeat with YouTube playing in another app instead of locking the screen. Return after 40 seconds.</li></ol>
+<div class="sky"><output id="countdown">00:30</output><p id="stage" role="status">Ready to try</p>
+<button type="button" id="listen">Preview sound</button>
+<button type="button" id="begin">Start 30 seconds</button>
+<button type="button" id="cancelRun" hidden>Cancel</button></div>
+<p>Your phone may suspend browser audio. Silence or a delayed sound is a useful result too.</p></section>
+<section id="sample"><h2>1 &nbsp; Try the sample plan</h2>
+<ol><li>Open the app below and select <strong>More → How to use</strong>. Find the SQL interview example.</li>
 <li>Select <strong>Skip today</strong>. What changed? Find a way to fit the remaining work before the interview.</li>
 <li>Close the guide. Find where you would search your own notes and where you would search the web. Return to this tab.</li></ol>
 <a href="./" target="_blank" rel="noopener">Open StudyRescue ↗</a>
 <p>The guide runs separately from your own plan. Leave “Edit this example” alone.</p></section>
-<form id="test"><h2>2 &nbsp; Tell us what happened</h2>
+<form id="test"><h2 id="questionTitle">2 &nbsp; Tell us what happened</h2>
 <label for="device">Which device did you use?</label>
 <select id="device" required><option value="">Choose one</option><option>Phone</option><option>Laptop or desktop</option><option>Tablet</option></select>
-<label for="outcome">Could you recover the schedule?</label>
+<fieldset id="studyQuestions"><label for="outcome">Could you recover the schedule?</label>
 <select id="outcome" required><option value="">Choose one</option><option>Yes, on my own</option><option>Yes, with help</option><option>No</option><option>Could not try it</option></select>
 <label for="gap">What did the planner tell you after skipping today?</label>
 <textarea id="gap" rows="2" maxlength="400" required></textarea>
@@ -28,23 +44,113 @@ h2{font-size:20px;margin:0}label{display:block;margin:18px 0 6px;font-weight:600
 <select id="find" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Only found one</option><option>Did not try</option></select>
 <label for="ease">How easy was the app to use?</label>
 <select id="ease" required><option value="">Choose one</option><option>1 – Very difficult</option><option>2 – Difficult</option><option>3 – Neutral</option><option>4 – Easy</option><option>5 – Very easy</option></select>
-<label for="change">What would you keep or change first?</label>
+</fieldset><fieldset disabled hidden id="resultsAudio"><label for="browser">Browser and operating system, e.g. Android Chrome</label><input id="browser" maxlength="70" required><label for="preview">Did you hear the preview?</label><select required id="preview"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Could not try</option></select><label for="lock">With the screen locked</label><select required id="lock"><option value="">Choose one</option><option>On time</option><option>Only after returning</option><option>No sound</option><option>Not tested</option></select><label for="youtube">While watching YouTube</label><select required id="youtube"><option value="">Choose one</option><option>On time</option><option>Only after returning</option><option>No sound</option><option>Not tested</option></select></fieldset><label id="changeLabel" for="change">What would you keep or change first?</label>
 <textarea id="change" rows="3" required maxlength="600"></textarea>
 <label for="consent">May Vivek include your feedback in public challenge evidence?</label>
 <select id="consent"><option>Private feedback only</option><option>Anonymous summary only</option><option>Anonymous summary and quotation</option></select>
 <p>Leave out names and contact details. Your answers stay here until you copy or share them. The messaging app you choose may identify you to the recipient.</p>
 <button type="submit">Preview my reply</button></form>
-<section id="result" hidden><h2>3 &nbsp; Reply to the person who invited you</h2>
+<section id="result" hidden><h2>Your reply</h2>
 <p>Send this text in the original chat. Nothing has been sent yet.</p>
 <textarea readonly id="reply" rows="11" aria-label="Feedback preview"></textarea>
 <button id="copy">Copy reply</button><button hidden id="share">Share reply</button><p role="status" id="status"></p></section>
 </main><script>
 const el=id=>document.getElementById(id)
-const fields={device:'Device',outcome:'Recovery',gap:'What changed',find:'Search clarity',ease:'Ease',change:'Suggestion',consent:'Permission'}
+const deviceOnly=location.hash==='#device'
+const profile={alarm:true}
+if(deviceOnly){
+ document.title='StudyRescue · Device check'
+ el('deviceCheck').hidden=el('resultsAudio').hidden=false
+ el('sample').hidden=el('studyQuestions').hidden=true
+ el('studyQuestions').disabled=true
+ el('resultsAudio').disabled=false
+ el('banner').textContent='StudyRescue   /   Device check'
+ document.querySelector('h1').textContent='Does the alarm ring in the background?'
+ el('instructions').textContent='Try this on a phone or tablet. No sign-in needed.'
+ el('change').required=false
+ el('changeLabel').textContent='Anything else you noticed? (optional)'
+ el('questionTitle').textContent='Record your results'
+ let handle,deadline=0
+ const reset=()=>{
+  clearInterval(handle)
+  el('listen').disabled=el('begin').disabled=false
+  el('cancelRun').hidden=true
+ }
+ el('listen').onclick=()=>{
+  ringAlarm()
+  el('stage').textContent=alarmContext?'Did you hear three beeps?':'Audio unavailable in this browser.'
+ }
+ el('begin').onclick=()=>{
+  deadline=Date.now()+30000
+  armTone({running:true,end:deadline})
+  el('listen').disabled=el('begin').disabled=true
+  el('cancelRun').hidden=false
+  el('stage').textContent='Ends at '+new Date(deadline).toLocaleTimeString()
+  const tick=()=>{
+   const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+   el('countdown').textContent='00:'+String(left).padStart(2,'0')
+   if(left===0){
+    if(!cancelTone(true))ringAlarm()
+    reset()
+    el('stage').textContent='Time is up. Record when you heard the sound below.'
+   }
+  }
+  handle=setInterval(tick,250)
+  tick()
+ }
+ el('cancelRun').onclick=()=>{
+  cancelTone();reset()
+  el('countdown').textContent='00:30'
+  el('stage').textContent='Cancelled'
+ }
+}
+
+let alarmContext
+function prepareAlarm(){
+ if(!profile.alarm)return
+ try{
+  if(!alarmContext)alarmContext=new AudioContext()
+  if(alarmContext.state==='suspended')alarmContext.resume().catch(()=>{})
+ }catch{}
+}
+// Schedule on the audio clock as well as checking wall time on resume.
+let scheduledTone
+function cancelTone(completing=false){
+ if(!scheduledTone)return false
+ const {at,nodes}=scheduledTone
+ scheduledTone=null
+ if(completing&&alarmContext.state==='running'&&alarmContext.currentTime>=at-.025)return true
+ for(const tone of nodes)tone.disconnect()
+ return false
+}
+function armTone(timer){
+ cancelTone()
+ if(profile.alarm&&timer?.running&&timer.end>Date.now())ringAlarm(timer.end)
+}
+function ringAlarm(deadline=0){
+ if(!profile.alarm)return
+ prepareAlarm()
+ if(!alarmContext)return
+ const ctx=alarmContext
+ const start=ctx.currentTime+Math.max(0,deadline-Date.now())/1000
+ if(deadline)scheduledTone={at:start,nodes:[]}
+ for(const delay of [0,.32,.64]){
+  const tone=ctx.createOscillator(),gain=ctx.createGain(),at=start+delay
+  if(deadline)scheduledTone.nodes.push(tone)
+  tone.frequency.value=830
+  gain.gain.setValueAtTime(0,at)
+  gain.gain.linearRampToValueAtTime(.16,at+.025)
+  gain.gain.exponentialRampToValueAtTime(.0001,at+.26)
+  tone.connect(gain).connect(ctx.destination)
+  tone.start(at);tone.stop(at+.27)
+ }
+}
+
+const fields=deviceOnly?{device:'Device',browser:'Browser',preview:'Preview',lock:'Locked',youtube:'YouTube',change:'Notes',consent:'Permission'}:{device:'Device',outcome:'Recovery',gap:'What changed',find:'Search clarity',ease:'Ease',change:'Suggestion',consent:'Permission'}
 el('test').oninput=()=>{el('result').hidden=true;el('status').textContent=''}
 el('test').onsubmit=e=>{
  e.preventDefault()
- el('reply').value=['StudyRescue test',...Object.entries(fields).map(([id,label])=>label+' — '+el(id).value.trim())].join('\n')
+ el('reply').value=[deviceOnly?'StudyRescue device check':'StudyRescue test',...Object.entries(fields).map(([id,label])=>label+' — '+el(id).value.trim())].join('\n')
  el('result').hidden=false
  el('result').scrollIntoView()
 }
