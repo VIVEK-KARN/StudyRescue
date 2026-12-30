@@ -182,7 +182,8 @@ $('timeline').onclick=()=>{
 }
 
 $('commands').onclick=()=>{
- const box=openPanel('Search StudyRescue')
+ const box=openPanel('Search my studies')
+ add(box,'small','Search your topics, notes and history on this device. Web searches are optional.')
  const query=add(box,'input','')
  query.type='search';query.placeholder='Search topics, notes, links or actions'
  query.setAttribute('aria-label','Search StudyRescue')
@@ -195,7 +196,7 @@ $('commands').onclick=()=>{
  web.id='webSearch'
  const hits=add(box,'div','');hits.id='searchHits'
  const rows=[]
- const actions={library:'Study library · notes and bookmarks',timeline:'Study history',simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Weekly report',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use',monthTab:'Study calendar',emergency:'Emergency rescue',revision:'Revision'}
+ const actions={library:'Study library · notes and bookmarks',timeline:'Study history',simulate:'What if?',edit:'Edit study plan',focusTab:'Focus timer',statsTab:'Study analytics',weekly:'Weekly report',streakView:'Streak calendar',syncButton:'Sync devices',prefsTab:'Settings & themes',tour:'Quick tour',help:'How to use',monthTab:'Study calendar',emergency:'Emergency rescue',revision:'Revision'}
  for(const [id,title] of Object.entries(actions))rows.push({type:'Action',title,open:()=>{$('panel').close();$(id).click()}})
  const next=new Map()
  for(const day of schedule(state,today()).days)for(const b of day.blocks)if(!next.has(b.name))next.set(b.name,day.day)

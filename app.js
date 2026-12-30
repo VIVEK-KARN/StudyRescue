@@ -190,7 +190,7 @@ function render(){
  $('empty').hidden=!!p.total
  $('empty').textContent='Open Edit study plan to add topics or try an example.'
  const missing=p.left.reduce((s,b)=>s+b.minutes,0)
- $('caption').textContent=(state.demo?'EXAMPLE PLAN':state.name||'YOUR PLAN')+' · Target '+state.exam
+ $('caption').textContent=(state.demo?'EXAMPLE PLAN':state.name||'YOUR PLAN')+' · Target '+new Date(state.exam+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
  $('summary').textContent=p.done+' / '+p.total+' min studied'
  $('meter').max=p.total||1
  $('meter').value=p.done
@@ -334,10 +334,10 @@ function render(){
  const pct=goal?Math.floor(studied*100/goal):0
  $('goalValue').textContent=pct+'%'
  $('goalRing').style.setProperty('--fill',pct+'%')
- $('briefTitle').textContent=(goal?durationText(studied)+' of '+durationText(goal)+' today':"Today’s briefing")+'  ·  '+(streak?streak+'-day streak':'Start a streak')
+ $('briefTitle').textContent=(goal?durationText(studied)+' of '+durationText(goal)+' today':"Today’s briefing")
  const next=blocks[0]
- const plan=next?'Next up: '+next.name+' for '+durationText(next.minutes)+'. ':p.done===p.total&&p.total?'All topics complete. ':p.days[0]?'Next study day: '+p.days[0].day+'. ':''
- $('briefText').textContent=plan+(missing?durationText(missing)+' won’t fit before your target. Review your available hours.':dueCount?dueCount+' recall checks due today.':next?'Your remaining work fits.':p.total&&p.done===p.total?'Take a look at your progress.':state.skip===now?'Today is skipped.':studied?'You’ve finished today’s plan.':p.days.length?'Enjoy your time off.':'Add a topic or adjust your dates.')
+ const plan=next?'':p.done===p.total&&p.total?'All topics complete. ':p.days[0]?'Next study day: '+p.days[0].day+'. ':''
+ $('briefText').textContent=plan+(missing?durationText(missing)+' won’t fit before your target. Review your available hours.':dueCount?dueCount+' recall checks due today.':next?blocks.length+(blocks.length===1?' block left today.':' blocks left today.'):p.total&&p.done===p.total?'Take a look at your progress.':state.skip===now?'Today is skipped.':studied?'You’ve finished today’s plan.':p.days.length?'Enjoy your time off.':'Add a topic or adjust your dates.')
  const task=missing?['Review plan','emergency']:dueCount?['Review now','revision']:next?['View calendar','monthTab']:p.total?['View progress','analytics']:['Edit plan',null]
  $('briefAction').textContent=task[0]
  $('briefAction').onclick=()=>{
@@ -346,6 +346,20 @@ function render(){
 
  }
  $('goalRing').onclick=()=>$('analytics').click()
+ const weekStart=offset(now,-((new Date(now).getUTCDay()+6)%7))
+ const weekly=Array.from({length:7},(_,i)=>byDay.get(offset(weekStart,i))||0)
+ $('weekSummary').textContent=durationText(weekly.reduce((n,m)=>n+m,0))
+ $('runSummary').textContent=streak+(streak===1?' day':' days')
+ $('weekSpark').replaceChildren()
+ $('runSpark').replaceChildren()
+ weekly.forEach((minutes,i)=>{
+  const bar=add($('weekSpark'),'i','')
+  bar.style.height=minutes/Math.max(1,...weekly)*100+'%'
+  if(minutes)bar.className='logged'
+  const point=add($('runSpark'),'i','')
+  if(byDay.has(offset(now,i-6)))point.className='logged'
+  if(i===6)point.classList.add('current')
+ })
  $('streak').textContent=streak+(streak===1?' day':' days')
  document.dispatchEvent(new Event('planupdate'))
  if(state.log.length)card('Completed · latest first',state.log.slice().reverse().map(x=>({...x,name:x.day+' · '+x.name+' · '+(x.source||'Manual')})))

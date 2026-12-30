@@ -82,9 +82,9 @@ Design goals
 
 ## Dashboard
 
-![Example dashboard showing study progress and seven days of planned minutes](docs/dashboard.png)
+![Galaxy dashboard with daily focus, weekly minutes and current streak](docs/dashboard.png)
 
-[View the narrow screen example](docs/mobile.png). The chart tracks remaining scheduled minutes. Completing a session reduces the scheduled minutes and increases overall progress.
+[View the narrow screen example](docs/mobile.png). Weekly report shows logged minutes since Monday. Streak calendar shows recent active days. Select either card for details.
 
 ## Using the planner
 
